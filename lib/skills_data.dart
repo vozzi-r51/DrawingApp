@@ -11,15 +11,31 @@ class DrawingSkill {
     required this.group,
     required this.promptEn,
     required this.character,
+    this.titleUr,
+    this.promptUr,
   });
 
   final String id;
   final String titleEn;
 
+  /// اردو نام (falls back to English when empty).
+  final String? titleUr;
+
   /// Skill group, e.g. 'Fine Motor', 'Colours', 'Storytelling'.
   final String group;
 
   final String promptEn;
+
+  /// اردو ہدایت (falls back to English when empty).
+  final String? promptUr;
+
+  /// Title in the chosen language.
+  String title(bool urdu) =>
+      urdu && (titleUr?.isNotEmpty ?? false) ? titleUr! : titleEn;
+
+  /// Prompt in the chosen language.
+  String prompt(bool urdu) =>
+      urdu && (promptUr?.isNotEmpty ?? false) ? promptUr! : promptEn;
 
   /// Who leads the activity: noor, coco, bobo, zimal or haroon.
   final String character;
@@ -28,6 +44,9 @@ class DrawingSkill {
 const List<DrawingSkill> kSkills = [
   DrawingSkill(
     id: "fm-01",
+    titleUr: "اُنگلی کے نقطے",
+    promptUr:
+        "انگلی رنگ میں ڈبو کر دس نقطے ایک لائن میں بناؤ، پھر اُنہیں لہراتی لکیر سے جوڑ دو۔",
     titleEn: "Finger Dots",
     group: "Fine Motor",
     promptEn:
@@ -36,6 +55,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-02",
+    titleUr: "دریا پر لکیر",
+    promptUr:
+        "دریا کی لہراتی لکیر پر آہستہ آہستہ لکیر کھینچو، کناروں کے اندر رہو۔",
     titleEn: "Trace the River",
     group: "Fine Motor",
     promptEn:
@@ -44,6 +66,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-03",
+    titleUr: "ستارے چپکاؤ",
+    promptUr:
+        "ہر کاغذی ستارہ دو انگلیوں سے پکڑو اور رات کے آسمان میں جہاں چاہو چپکا دو۔",
     titleEn: "Pinch and Stick Stars",
     group: "Fine Motor",
     promptEn:
@@ -52,6 +77,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-04",
+    titleUr: "بڑے اور چھوٹے دائرے",
+    promptUr:
+        "تین بڑے دائرے اور تین چھوٹے دائرے بناؤ۔ ایک چھوٹا دائرہ بڑے کے اندر رکھ سکتے ہو؟",
     titleEn: "Big Circles, Small Circles",
     group: "Fine Motor",
     promptEn:
@@ -60,6 +88,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-05",
+    titleUr: "راستے پر کاٹو",
+    promptUr:
+        "محفوظ قینچی سے نقطوں والے راستے پر کاٹتے جاؤ تاکہ خرگوش گاجر تک پہنچ جائے۔",
     titleEn: "Cut Along the Path",
     group: "Fine Motor",
     promptEn:
@@ -68,6 +99,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-06",
+    titleUr: "نقطوں کو جوڑو",
+    promptUr:
+        "۱ سے ۱۰ تک نقطے جوڑو اور دیکھو سمندر کا کون سا دوست بنتا ہے۔",
     titleEn: "Dot to Dot Fish",
     group: "Fine Motor",
     promptEn: "Join the dots from 1 to 10 and see which sea friend appears.",
@@ -75,6 +109,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "fm-07",
+    titleUr: "بادل گھماؤ",
+    promptUr:
+        "ہر بادل کو نرم گول گھماووں سے بھرو، روئی کی طرح گول گول۔",
     titleEn: "Scribble Clouds",
     group: "Fine Motor",
     promptEn:
@@ -83,6 +120,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-01",
+    titleUr: "سیدھی اور لہراتی لکیر",
+    promptUr:
+        "سڑک جیسی دو سیدھی لکیریں بناؤ، پھر سانپ جیسی دو لہراتی لکیریں۔",
     titleEn: "Straight and Wiggly",
     group: "Lines & Shapes",
     promptEn:
@@ -91,6 +131,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-02",
+    titleUr: "شکلوں کا گھر",
+    promptUr:
+        "ایک چوکور، تکون چھت اور گول کھڑکی سے گھر بناؤ۔",
     titleEn: "Shape House",
     group: "Lines & Shapes",
     promptEn:
@@ -99,6 +142,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-03",
+    titleUr: "ٹیڑھے پہاڑ",
+    promptUr:
+        "صفحے پر ٹیڑھی لکیریں بنا کر پورا پہاڑی سلسلہ اُگاؤ۔",
     titleEn: "Zigzag Mountains",
     group: "Lines & Shapes",
     promptEn:
@@ -107,6 +153,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-04",
+    titleUr: "گول سورج، تکون درخت",
+    promptUr:
+        "تکون کرنوں والا گول سورج بناؤ اور اُس کے پاس تکون درخت۔",
     titleEn: "Circle Sun, Triangle Tree",
     group: "Lines & Shapes",
     promptEn:
@@ -115,6 +164,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-05",
+    titleUr: "لمبوتری ریل",
+    promptUr:
+        "چار لمبوترے جوڑ کر ریل بناؤ، پھر گول پہیے لگاؤ۔",
     titleEn: "Rectangle Train",
     group: "Lines & Shapes",
     promptEn:
@@ -123,6 +175,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-06",
+    titleUr: "گھومتا گھونگا",
+    promptUr:
+        "گول گول گھومتی لکیر بناؤ، پھر گھونگے کا سر اور مسکراہٹ بنا دو۔",
     titleEn: "Spiral Snail",
     group: "Lines & Shapes",
     promptEn:
@@ -131,6 +186,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ls-07",
+    titleUr: "شکلوں کا روبوٹ",
+    promptUr:
+        "صرف چوکور، لمبوترے اور گول شکلوں سے روبوٹ بناؤ۔ کتنی شکلیں استعمال کیں؟",
     titleEn: "Shape Robot",
     group: "Lines & Shapes",
     promptEn:
@@ -139,6 +197,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-01",
+    titleUr: "قوسِ قزح کی ترتیب",
+    promptUr:
+        "قوسِ قزح کی پٹیاں ایک ایک کر کے رنگو۔ ہر رنگ کا نام زور سے بولو۔",
     titleEn: "Rainbow Order",
     group: "Colours",
     promptEn:
@@ -147,6 +208,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-02",
+    titleUr: "گرم سورج، ٹھنڈا سمندر",
+    promptUr:
+        "سورج کو گرم لال اور پیلے رنگ سے، سمندر کو ٹھنڈے نیلے اور ہرے سے رنگو۔",
     titleEn: "Warm Sun, Cool Sea",
     group: "Colours",
     promptEn:
@@ -155,6 +219,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-03",
+    titleUr: "نیا رنگ بناؤ",
+    promptUr:
+        "نیلا اور پیلا رنگ ملاؤ۔ کون سا نیا رنگ ملا؟ اُس سے ایک پتہ رنگو۔",
     titleEn: "Mix a New Colour",
     group: "Colours",
     promptEn:
@@ -163,6 +230,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-04",
+    titleUr: "ایک رنگ کی دنیا",
+    promptUr:
+        "اپنا پسندیدہ رنگ چنو اور پوری تصویر صرف اُس کے ہلکے اور گہرے سایوں سے بناؤ۔",
     titleEn: "One Colour World",
     group: "Colours",
     promptEn:
@@ -171,6 +241,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-05",
+    titleUr: "رنگ ڈھونڈو",
+    promptUr:
+        "ارد گرد کوئی لال، کوئی ہرا اور کوئی نیلی چیز ڈھونڈو، پھر تینوں بناؤ۔",
     titleEn: "Colour Hunt",
     group: "Colours",
     promptEn:
@@ -179,6 +252,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "co-06",
+    titleUr: "ڈھلتے سورج کا آسمان",
+    promptUr:
+        "نارنجی، گلابی اور جامنی رنگ آسمان پر ملاؤ اور سونے والا سورج بناؤ۔",
     titleEn: "Sunset Sky",
     group: "Colours",
     promptEn:
@@ -187,6 +263,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-01",
+    titleUr: "نقطہ نقطہ لکیر",
+    promptUr:
+        "کنارے پر نقطہ، نقطہ، لکیر دہراؤ تاکہ چاروں طرف پورا ہو جائے۔",
     titleEn: "Dot Dot Dash",
     group: "Patterns",
     promptEn:
@@ -195,6 +274,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-02",
+    titleUr: "دھاری دار مفلر",
+    promptUr:
+        "مفلر پر دہرائی ہوئی دھاریاں رنگو: لال، پیلا، لال، پیلا۔",
     titleEn: "Stripey Scarf",
     group: "Patterns",
     promptEn:
@@ -203,6 +285,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-03",
+    titleUr: "دھبے دار بھنورا",
+    promptUr:
+        "بھنورے کو نمونے میں دھبے دو: ہر پر پر بڑا، چھوٹا، بڑا، چھوٹا۔",
     titleEn: "Spotty Ladybird",
     group: "Patterns",
     promptEn:
@@ -211,6 +296,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-04",
+    titleUr: "خانے دار کمبل",
+    promptUr:
+        "کمبل کے خانے شطرنج کی طرح رنگو: ایک گہرا، ایک ہلکا، بار بار۔",
     titleEn: "Checker Blanket",
     group: "Patterns",
     promptEn:
@@ -219,6 +307,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-05",
+    titleUr: "پھولوں کی زنجیر",
+    promptUr:
+        "پھولوں کی دہرائی ہوئی زنجیر بناؤ: گلِ لالہ، ڈیزی، گلِ لالہ، ڈیزی۔",
     titleEn: "Flower Chain",
     group: "Patterns",
     promptEn:
@@ -227,6 +318,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "pa-06",
+    titleUr: "لہریں اور ٹیڑھی لکیریں",
+    promptUr:
+        "سمندر کو لہروں کی قطاروں سے بھرو، پھر باری باری ٹیڑھی لکیروں سے۔",
     titleEn: "Waves and Zigzags",
     group: "Patterns",
     promptEn:
@@ -235,6 +329,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-01",
+    titleUr: "میرا پسندیدہ درخت",
+    promptUr:
+        "موٹے تنے، بہت سی شاخوں اور لٹکتے پھلوں والا درخت بناؤ۔",
     titleEn: "My Favourite Tree",
     group: "Nature",
     promptEn:
@@ -243,6 +340,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-02",
+    titleUr: "بارش اور پانی کے تالاب",
+    promptUr:
+        "بادل سے بارش بناؤ اور چھلانگ لگانے کے لیے بڑے تالاب۔",
     titleEn: "Rain and Puddles",
     group: "Nature",
     promptEn:
@@ -251,6 +351,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-03",
+    titleUr: "پہاڑوں کی صبح",
+    promptUr:
+        "اونچے پہاڑ بناؤ، اوپر برف اور درمیان سے جھانکتا چھوٹا سورج۔",
     titleEn: "Mountain Morning",
     group: "Nature",
     promptEn:
@@ -259,6 +362,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-04",
+    titleUr: "پانچ پھولوں کا باغ",
+    promptUr:
+        "پانچ مختلف پھول بناؤ، ہر ایک کا اپنا رنگ اور اپنی شکل۔",
     titleEn: "Garden of Five Flowers",
     group: "Nature",
     promptEn:
@@ -267,6 +373,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-05",
+    titleUr: "دریا کا سفر",
+    promptUr:
+        "پہاڑوں سے نکلتا، درختوں کے پاس سے گزرتا دریا سمندر تک بناؤ۔",
     titleEn: "River Journey",
     group: "Nature",
     promptEn:
@@ -275,6 +384,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "na-06",
+    titleUr: "رات کا آسمان",
+    promptUr:
+        "چاند، دس ستارے اور لمبی دُم والا ایک ٹوٹتا ستارہ بناؤ۔",
     titleEn: "Night Sky",
     group: "Nature",
     promptEn:
@@ -283,6 +395,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-01",
+    titleUr: "خوش بلی کا چہرہ",
+    promptUr:
+        "تکون کانوں، مونچھوں اور بڑی مسکراہٹ والا بلی کا چہرہ بناؤ۔",
     titleEn: "Happy Cat Face",
     group: "Animals & People",
     promptEn: "Draw a cat face with triangle ears, whiskers, and a big smile.",
@@ -290,6 +405,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-02",
+    titleUr: "میرا خاندان",
+    promptUr:
+        "اپنے خاندان کے لوگ ہاتھ تھامے ہوئے بناؤ۔ سب سے لمبا کون ہے؟",
     titleEn: "My Family",
     group: "Animals & People",
     promptEn:
@@ -298,6 +416,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-03",
+    titleUr: "ٹہنی پر چڑیا",
+    promptUr:
+        "پتوں والی ٹہنی پر بیٹھی گول چڑیا بناؤ اور ایک چھوٹا سا گھونسلا۔",
     titleEn: "Bird on a Branch",
     group: "Animals & People",
     promptEn:
@@ -306,6 +427,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-04",
+    titleUr: "ہاتھیوں کی قطار",
+    promptUr:
+        "قطار میں چلتے دو ہاتھی بناؤ، ایک بڑا اور ایک چھوٹا۔",
     titleEn: "Elephant Parade",
     group: "Animals & People",
     promptEn: "Draw two elephants walking in a line, one big and one small.",
@@ -313,6 +437,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-05",
+    titleUr: "میں اور میرا دوست",
+    promptUr:
+        "خود کو اور اپنے بہترین دوست کو پسندیدہ کھیل کھیلتے ہوئے بناؤ۔",
     titleEn: "Me and My Friend",
     group: "Animals & People",
     promptEn: "Draw yourself and your best friend playing your favourite game.",
@@ -320,6 +447,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "ap-06",
+    titleUr: "مچھلی کے دوست",
+    promptUr:
+        "تین مچھلیاں ساتھ تیرتی ہوئی بناؤ، ہر ایک الگ سائز اور رنگ کی۔",
     titleEn: "Fish Friends",
     group: "Animals & People",
     promptEn:
@@ -328,6 +458,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-01",
+    titleUr: "بادلوں کا قلعہ",
+    promptUr:
+        "بادلوں پر تیرتا قلعہ بناؤ، جھنڈے اور قوسِ قزح کا پل۔",
     titleEn: "Castle in the Clouds",
     group: "Imagination",
     promptEn:
@@ -336,6 +469,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-02",
+    titleUr: "چاند کی طرف راکٹ",
+    promptUr:
+        "چاند کی طرف اُڑتا راکٹ بناؤ۔ کھڑکی سے کون ہاتھ ہلا رہا ہے؟",
     titleEn: "Rocket to the Moon",
     group: "Imagination",
     promptEn:
@@ -344,6 +480,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-03",
+    titleUr: "جادوئی باغ",
+    promptUr:
+        "گھروں سے اونچے پھول اور پرندوں جتنے بڑے تتلیے بناؤ۔",
     titleEn: "Magic Garden",
     group: "Imagination",
     promptEn:
@@ -352,6 +491,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-04",
+    titleUr: "پانی کے نیچے گھر",
+    promptUr:
+        "سمندر کے نیچے گھر بناؤ جس کی کھڑکیوں سے مچھلیاں جھانکتی ہیں۔",
     titleEn: "Underwater House",
     group: "Imagination",
     promptEn: "Draw a house under the sea where fish look through the windows.",
@@ -359,6 +501,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-05",
+    titleUr: "میں سپر ہیرو",
+    promptUr:
+        "خود کو کیپ والا سپر ہیرو بناؤ۔ تمہاری خاص طاقت کیا ہے؟",
     titleEn: "Superhero Me",
     group: "Imagination",
     promptEn:
@@ -367,6 +512,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "im-06",
+    titleUr: "دوست ڈریگن",
+    promptUr:
+        "دوستانہ ڈریگن بناؤ جو آگ کی جگہ بلبل چھوڑتا ہے۔",
     titleEn: "Dragon Friend",
     group: "Imagination",
     promptEn: "Draw a friendly dragon who breathes bubbles instead of fire.",
@@ -374,6 +522,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-01",
+    titleUr: "کھویا ہوا غبارہ",
+    promptUr:
+        "گھروں کے اوپر اُڑتا غبارہ بناؤ۔ یہ کہاں اُترے گا؟",
     titleEn: "The Lost Balloon",
     group: "Storytelling",
     promptEn: "Draw a balloon flying away over the houses. Where will it land?",
@@ -381,6 +532,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-02",
+    titleUr: "بھالو نے شہد ڈھونڈا",
+    promptUr:
+        "درخت کے نیچے شہد کا برتن ڈھونڈتا بوبو بناؤ۔ اُس کا خوش چہرہ دکھاؤ۔",
     titleEn: "Bear Finds Honey",
     group: "Storytelling",
     promptEn:
@@ -389,6 +543,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-03",
+    titleUr: "کوکو نے تیرنا سیکھا",
+    promptUr:
+        "تالاب میں بطخوں کے ساتھ چھپاک چھپاک کرتا کوکو طوطا بناؤ۔",
     titleEn: "Coco Learns to Swim",
     group: "Storytelling",
     promptEn: "Draw Coco the parrot splashing in a pond with duck friends.",
@@ -396,6 +553,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-04",
+    titleUr: "بارش میں پکنک",
+    promptUr:
+        "بڑی چھتری کے نیچے پکنک بناؤ جب چاروں طرف بارش ہو رہی ہو۔",
     titleEn: "The Rainy Picnic",
     group: "Storytelling",
     promptEn: "Draw a picnic under a big umbrella while rain falls all around.",
@@ -403,6 +563,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-05",
+    titleUr: "نور نے بیج بو دیا",
+    promptUr:
+        "نور کو چھوٹا بیج لگاتے بناؤ، پھر وہ پھول بناؤ جو اُس سے اُگے گا۔",
     titleEn: "Noor Plants a Seed",
     group: "Storytelling",
     promptEn:
@@ -411,6 +574,9 @@ const List<DrawingSkill> kSkills = [
   ),
   DrawingSkill(
     id: "st-06",
+    titleUr: "اپنا دن بناؤ",
+    promptUr:
+        "اپنے دن کی تین تصویریں بناؤ: صبح، دوپہر اور رات، کامک کی طرح۔",
     titleEn: "Draw Your Day",
     group: "Storytelling",
     promptEn:

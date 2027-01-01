@@ -5,7 +5,9 @@ import 'audio_service.dart';
 import 'characters.dart';
 import 'drawing_canvas.dart';
 import 'home.dart';
+import 'l10n.dart';
 import 'stories_data.dart';
+import 'ui_strings.dart';
 
 /// Colouring stories: colour a page, the story moves forward, and
 /// the narrator character tells that part of the story in their own
@@ -18,12 +20,15 @@ class StoriesScreen extends StatelessWidget {
     return Column(
       children: [
         const CharacterHeader(characterId: 'haroon'),
-        const Padding(
-          padding: EdgeInsets.all(12),
+        Padding(
+          padding: const EdgeInsets.all(12),
           child: Text(
-            'Colour and Listen!\n'
-            'Colour the page and the story will move forward.',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            isUrdu
+                ? 'رنگ بھرو اور سنو!\n'
+                    'صفحہ رنگو اور کہانی آگے بڑھے گی۔'
+                : 'Colour and Listen!\n'
+                    'Colour the page and the story will move forward.',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
         Expanded(
@@ -43,14 +48,19 @@ class StoriesScreen extends StatelessWidget {
                         backgroundImage: AssetImage(
                             characterById(story.narrator).imageAsset),
                       ),
-                      title: Text(story.titleEn,
+                      title: Text(story.title(isUrdu),
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w800)),
                       subtitle: Text(
-                        '${story.pages.length} pages · '
-                        'page ${ProgressStore.instance.unlockedPage(story.id) + 1} '
-                        'unlocked · '
-                        'told by ${characterById(story.narrator).nameEn}',
+                        isUrdu
+                            ? '${story.pages.length} صفحے · '
+                                'صفحہ ${ProgressStore.instance.unlockedPage(story.id) + 1} '
+                                'کھلا ہے · '
+                                '${characterById(story.narrator).name(true)} سناتے ہیں'
+                            : '${story.pages.length} pages · '
+                                'page ${ProgressStore.instance.unlockedPage(story.id) + 1} '
+                                'unlocked · '
+                                'told by ${characterById(story.narrator).nameEn}',
                       ),
                       trailing: const Icon(Icons.play_circle_fill, size: 40),
                       onTap: () => Navigator.push(
@@ -131,7 +141,10 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     return Scaffold(
       appBar: AppBar(
         title:
-            Text('${story.titleEn} — Page ${_page + 1}/${story.pages.length}'),
+            Text(
+              '${story.title(isUrdu)} — '
+              '${isUrdu ? 'صفحہ' : 'Page'} ${_page + 1}/${story.pages.length}',
+            ),
       ),
       body: SafeArea(
         child: Column(
@@ -140,7 +153,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Text(
-                page.titleEn,
+                page.title(isUrdu),
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
@@ -149,7 +162,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                 child: Text(
-                  page.narrationEn,
+                  page.narration(isUrdu),
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
@@ -172,9 +185,9 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                       onPressed: _coloured ? _narrate : null,
                       icon: const Icon(Icons.volume_up, size: 28),
                       label: Text(
-                        _coloured
+                        ui(_coloured
                             ? 'Listen to the Story!'
-                            : 'Colour the page first…',
+                            : 'Colour the page first…'),
                         style: const TextStyle(fontSize: 17),
                       ),
                       style: FilledButton.styleFrom(
@@ -189,7 +202,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                           _isLast ? Icons.celebration : Icons.arrow_forward,
                           size: 28),
                       label: Text(
-                        _isLast ? 'Story Finished!' : 'Next Page',
+                        ui(_isLast ? 'Story Finished!' : 'Next Page'),
                         style: const TextStyle(fontSize: 17),
                       ),
                       style: FilledButton.styleFrom(

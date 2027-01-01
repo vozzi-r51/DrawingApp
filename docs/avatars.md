@@ -1,6 +1,7 @@
 # Avatars — Kids Drawing
 
-Approved by owner on 2027-01-01: 3 to 5 cute, adorable, calm avatars in an
+Approved by owner on 2027-01-01: 5 cute, adorable, calm avatars
+(3 animals + 1 girl + 1 boy) in an
 original 3D animated-film style (Pixar-inspired look, but **original
 characters** — no copied film characters, names or designs). Each avatar has
 its own personality, dialogues, skills and a "brain" that talks with the
@@ -10,10 +11,11 @@ App name approved: **Kids Drawing**. One warm female human voice leads the
 app; avatar character voices are variations recorded by human artists,
 never robotic text-to-speech.
 
-## The six friends (recommendation)
+## The five friends (approved 2027-01-01)
 
-Launch with 4 (Noor, Coco, Bholu and the human child Zara), add Luna and
-Hathi in the next update so quality stays high.
+Total 5 avatars: 3 animals (Noor, Coco, Bholu) and 2 human children
+(Zara and Ayaan), all in the launch version with a small, high-quality
+animation set each.
 
 ### 1. Noor — the calm rabbit (main guide, launch)
 
@@ -52,32 +54,7 @@ Hathi in the next update so quality stays high.
   "Tum ne teen sitare banaye, shabash!" / "You made three stars, well done!"
 - Animations: counting fingers, belly laugh, thumbs up, sitting down calmly
 
-### 4. Luna — the creative cat (imagination, update 1)
-
-- Look: lavender-grey kitten, star hairclip, paint spots on paws
-- Personality: dreamy, imaginative, loves stamps and stickers
-- Skill: creativity, patterns, mixing colours, storytelling about the drawing
-- Catchphrase: "Socho, is drawing mein aur kya ho sakta hai?" /
-  "Imagine, what else could be in this drawing?"
-- Dialogues: "Neela aur peela mila to hara ban gaya, jadoo!" /
-  "Blue and yellow made green, magic!"
-  "Tumhari drawing mujhe ek kahani suna rahi hai." /
-  "Your drawing is telling me a story."
-- Animations: paw painting, tail swish, star sparkle, curious head tilt
-
-### 5. Hathi — the wise elephant (letters and memory, update 1)
-
-- Look: baby elephant, soft grey-blue, tiny round glasses, book under trunk
-- Personality: wise, encouraging, remembers what the child practised
-- Skill: English letters, Urdu haroof, tracing, memory games
-- Catchphrase: "Har harf ek chhota sa dost hai." / "Every letter is a little friend."
-- Dialogues: "Ye Alif hai, seedha aur mazboot, tumhari tarah." /
-  "This is Alif, straight and strong, just like you."
-  "Kal tum ne 'B' seekha tha, aaj phir kar ke dikhao?" /
-  "Yesterday you learned 'B', can you show me again today?"
-- Animations: trunk wave, ear flap, glasses push-up, proud nod
-
-### 6. Zara — the human child friend (peer learner, launch)
+### 4. Zara — the human child friend (peer learner, launch)
 
 Added by owner request on 2027-01-01: one human child avatar alongside
 the animal friends, so children also see a friend like themselves.
@@ -115,6 +92,46 @@ the animal friends, so children also see a friend like themselves.
   be a real child, never asks personal questions, and follows every avatar
   safety rule below.
 
+### 5. Ayaan — the human boy friend (curious learner, launch)
+
+Added by owner request on 2027-01-01, together with Zara: boy and girl
+human avatars plus 3 animals, total 5.
+
+- Look: 6-year-old boy, warm brown skin, big brown eyes, short wavy black
+  hair, paintbrush tucked behind one ear, green hoodie under denim
+  overalls, one shoe lace always a little loose. Original 3D animated-film
+  style design, cute, calm and curious.
+- Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
+  karein to?" and learns alongside the child, like Zara.
+- Skill he teaches: English letters and Urdu haroof tracing, curiosity,
+  problem-solving, memory ("kal hum ne konsa harf seekha tha?") and
+  patience when something is hard.
+- Catchphrase: "Chalo, try karke dekhte hain!" / "Come on, let's try and see!"
+- Dialogues: "Ye Alif hai, seedha aur mazboot, tumhari tarah." /
+  "This is Alif, straight and strong, just like you."
+  "Ye line mushkil hai, hum aaram aaram se banate hain." /
+  "This line is tricky, we will draw it slowly, slowly."
+  "Wah, tum ne 'B' pura bana liya! Ab meri baari, dekho main kaisa banata hoon." /
+  "Wow, you finished 'B'! Now my turn, watch how I draw it."
+  "Agar neela aur peela mila dein to kya hoga? Chalo dekhte hain… hara!" /
+  "What happens if we mix blue and yellow? Let's see… green!"
+- His brain: co-learner like Zara, with a curiosity twist. He suggests
+  small experiments (mix two colours, count the stars, trace one more
+  letter), remembers yesterday's letter on the device, and if tracing is
+  too hard he calmly suggests an easier letter instead of pushing.
+- Together with Zara: sometimes both human friends appear, take turns,
+  appreciate each other and invite the child in — modelling friendship,
+  turn-taking and kind words. Example: Zara: "Ayaan, tum pehle rang chuno."
+  Ayaan: "Shukriya Zara! Ab tumhari baari, dost, tum konsa rang chunoge?"
+- Animations: wave, curious head tilt, paintbrush twirl, tracing in the
+  air, proud nod, gentle high-five with Zara.
+- Voice: warm human artist in a gentle young boy variation, recorded by an
+  adult. No real child's voice is recorded.
+- Later customisation (parent-approved): skin tone, hairstyle and outfit
+  colour choices, same as Zara. No photo upload, ever.
+- Safety: clearly a fictional cartoon friend, never claims to be a real
+  child, follows every avatar safety rule below.
+
 ## Each avatar's "brain" — how they talk during activities
 
 The brain is a **scripted dialogue engine**, not open-ended AI chat.
@@ -131,8 +148,8 @@ How it works:
    picture, how many stars, which letter. Praise is specific, never empty:
    "Tum ne seb ko laal rang diya, shabash!" not just "Good."
 3. **Personality filter** — the same moment sounds different per avatar:
-   Noor soothes, Coco teaches the word, Bholu counts, Luna imagines,
-   Hathi connects to yesterday's learning.
+   Noor soothes, Coco teaches the word, Bholu counts, Zara shares the
+   feeling, Ayaan gets curious and connects to yesterday's learning.
 4. **No repetition** — each trigger has several lines per avatar per
    language; the brain rotates them and avoids repeating the last line.
 5. **Language** — Urdu, English or Both mode applies to avatars too.
@@ -143,8 +160,8 @@ How it works:
 7. **Memory (local only)** — the brain remembers on the device: favourite
    colour, last letter practised, drawings saved. No account, no cloud,
    no child data leaves the phone.
-8. **Difficulty sense** — if tracing is too hard, Hathi suggests an easier
-   letter; if colouring is finished quickly, Luna offers a small challenge.
+8. **Difficulty sense** — if tracing is too hard, Ayaan suggests an easier
+   letter; if colouring is finished quickly, Zara offers a small challenge.
 
 ### Safety rules for avatar dialogue (non-negotiable)
 
@@ -158,8 +175,8 @@ How it works:
 
 ## Production plan
 
-1. Concept art for all 6 (original designs, 3D animated-film look)
-2. Owner approves the 4 launch avatars' looks (Noor, Coco, Bholu, Zara)
+1. Concept art for all 5 (original designs, 3D animated-film look)
+2. Owner approves all 5 avatars' looks (Noor, Coco, Bholu, Zara, Ayaan)
 3. 3D models, rigging, and a small animation set per avatar:
    idle, wave, talk, clap/celebrate, think, sleepy
 4. Render as lightweight transparent animations for Flutter
@@ -172,7 +189,7 @@ How it works:
 
 ## Decisions for owner
 
-1. Avatar roster: Noor, Coco, Bholu, Zara at launch + Luna, Hathi later — approved?
-2. Human avatar: Zara (girl, recommended), a boy instead, or both boy and girl?
+1. Avatar roster approved: Noor, Coco, Bholu, Zara, Ayaan — total 5.
+2. Concept designs for all 5 next, owner approves looks before 3D work.
 3. Avatar voices: one female artist doing gentle variations (recommended),
    or a different artist per avatar?

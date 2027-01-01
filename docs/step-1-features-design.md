@@ -96,7 +96,7 @@ parent progress view. No social features, ever, for this age group.
 
 ## 9. Avatars (added 2027-01-01, owner request)
 
-6 cute, adorable, calm avatars (5 animals + 1 human child, Zara) in an original 3D animated-film style,
+5 cute, adorable, calm avatars (3 animals + girl Zara + boy Ayaan) in an original 3D animated-film style,
 each with its own personality, dialogues, skills and a scripted dialogue
 "brain" that appreciates and talks with the child during activities.
 Full plan: [avatars.md](avatars.md).

@@ -203,7 +203,11 @@ the first original Zimal design with only straight hair changed, saved
 as zimal-final.png. Owner then supplied the FINAL Haroon and Zimal
 pair design (concepts/haroon-zimal-final.png); individual finals saved
 as individual/haroon-final.png and individual/zimal-final.png and set
-as current haroon.png / zimal.png. These supersede all earlier looks. Bear renamed Bobo for easy pronunciation in Urdu and English;
+as current haroon.png / zimal.png. These supersede all earlier looks.
+Noor, Coco and Bobo were then finalised separately in the same style
+(grey studio background, backpacks, sneakers): individual/noor-final.png,
+coco-final.png, bobo-final.png. All-five team sheet:
+concepts/all-five-final.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

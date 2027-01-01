@@ -10,9 +10,10 @@ App name approved: **Kids Drawing**. One warm female human voice leads the
 app; avatar character voices are variations recorded by human artists,
 never robotic text-to-speech.
 
-## The five friends (recommendation)
+## The six friends (recommendation)
 
-Launch with 3, add the other 2 in the next update so quality stays high.
+Launch with 4 (Noor, Coco, Bholu and the human child Zara), add Luna and
+Hathi in the next update so quality stays high.
 
 ### 1. Noor — the calm rabbit (main guide, launch)
 
@@ -76,6 +77,44 @@ Launch with 3, add the other 2 in the next update so quality stays high.
   "Yesterday you learned 'B', can you show me again today?"
 - Animations: trunk wave, ear flap, glasses push-up, proud nod
 
+### 6. Zara — the human child friend (peer learner, launch)
+
+Added by owner request on 2027-01-01: one human child avatar alongside
+the animal friends, so children also see a friend like themselves.
+
+- Look: 6-year-old girl, warm brown skin, big brown eyes, dark curly hair
+  in two puff ponytails with star clips, teal shirt under mustard overalls,
+  a little paint splodge on her apron, gentle gap-tooth smile. Original
+  3D animated-film style design, cute and calm, never hyperactive.
+- Personality: curious peer, not a teacher. She learns *with* the child,
+  makes small mistakes, and tries again happily.
+- Skill she teaches: confidence, emotions and manners — naming feelings,
+  saying please / thank you / sorry in Urdu and English, turn-taking,
+  asking for help, and not giving up after a mistake.
+- Catchphrase: "Chalo, mil kar banate hain!" / "Come on, let's make it together!"
+- Dialogues: "Mujh se bhi ghalti hoti hai. Koi baat nahi, hum phir try karte hain." /
+  "I make mistakes too. It's okay, we try again."
+  "Tum ne meri madad ki, shukriya dost!" / "You helped me, thank you, friend!"
+  "Meri drawing ke liye konsa rang chunoon? Tum batao!" /
+  "Which colour should I choose for my drawing? You tell me!"
+  "Lagta hai tum khush ho. Main bhi khush hoon!" /
+  "You look happy. I am happy too!"
+- Her brain is different from the animals: she is a co-learner. Sometimes
+  she asks the child to choose a colour or stamp for *her* drawing and
+  appreciates the help; sometimes her line goes outside the shape and she
+  models calm recovery; she celebrates the child's work like a friend,
+  while Noor/Coco/Bholu guide and teach.
+- Animations: wave, painting stroke in the air, thinking with chin on hand,
+  small happy dance, clap, shrug-and-smile after a mistake, thumbs up.
+- Voice: the same warm female human artist in a gentle younger variation.
+  No real child's voice is recorded.
+- Later customisation (parent-approved): skin tone, hairstyle and outfit
+  colour choices for Zara, so more children see themselves. No photo upload,
+  ever.
+- Safety: Zara is clearly a fictional cartoon friend. She never claims to
+  be a real child, never asks personal questions, and follows every avatar
+  safety rule below.
+
 ## Each avatar's "brain" — how they talk during activities
 
 The brain is a **scripted dialogue engine**, not open-ended AI chat.
@@ -119,8 +158,8 @@ How it works:
 
 ## Production plan
 
-1. Concept art for all 5 (original designs, 3D animated-film look)
-2. Owner approves the 3 launch avatars' looks
+1. Concept art for all 6 (original designs, 3D animated-film look)
+2. Owner approves the 4 launch avatars' looks (Noor, Coco, Bholu, Zara)
 3. 3D models, rigging, and a small animation set per avatar:
    idle, wave, talk, clap/celebrate, think, sleepy
 4. Render as lightweight transparent animations for Flutter
@@ -133,7 +172,7 @@ How it works:
 
 ## Decisions for owner
 
-1. Avatar roster: Noor, Coco, Bholu at launch + Luna, Hathi later — approved?
-2. Animals only (recommended for all cultures), or one human child avatar too?
+1. Avatar roster: Noor, Coco, Bholu, Zara at launch + Luna, Hathi later — approved?
+2. Human avatar: Zara (girl, recommended), a boy instead, or both boy and girl?
 3. Avatar voices: one female artist doing gentle variations (recommended),
    or a different artist per avatar?

@@ -20,7 +20,7 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 - [Roadmap](ROADMAP.md)
 - [Step 1 — Features and design](docs/step-1-features-design.md)
-- [Avatars](docs/avatars.md) — 3–5 calm 3D-style friends who talk, appreciate and teach during activities
+- [Avatars](docs/avatars.md) — 6 calm 3D-style friends (5 animals + 1 human child) who talk, appreciate and teach during activities
 
 ## Status
 

@@ -75,7 +75,7 @@ class AudioService {
     if (lines.isEmpty) return;
     final at = index ?? _lineRotation++;
     final line = lines[at % lines.length];
-    lastLine.value = (character: characterId, en: line.text(isUrdu));
+    lastLine.value = (character: characterId, en: line.pick(isUrdu));
     await _playClip(characterId, _clipFor(category));
   }
 

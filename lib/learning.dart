@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'l10n.dart';
 import 'profile.dart';
+import 'theme3d.dart';
 import 'ui_strings.dart';
 
 /// Step 5 — Early learning: English letters and numbers.
@@ -84,7 +85,10 @@ class _LearningScreenState extends State<LearningScreen> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: ClipRRect(
+            child: DepthCard(
+              padding: EdgeInsets.zero,
+              radius: 24,
+              child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: GestureDetector(
                 onPanStart: (d) {
@@ -104,6 +108,7 @@ class _LearningScreenState extends State<LearningScreen> {
                   child: const SizedBox.expand(),
                 ),
               ),
+            ),
             ),
           ),
         ),

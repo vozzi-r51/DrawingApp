@@ -19,6 +19,7 @@ import 'audio_service.dart';
 import 'avatar_animation.dart';
 import 'characters.dart';
 import 'l10n.dart';
+import 'theme3d.dart';
 import 'ui_strings.dart';
 
 /// Called on wins / praise moments with a character id
@@ -158,6 +159,7 @@ class _GameScaffold extends StatelessWidget {
     required this.onReplay,
     required this.child,
     this.friendId = 'zimal',
+    this.accent = 'games',
   });
 
   final String titleEn;
@@ -167,12 +169,16 @@ class _GameScaffold extends StatelessWidget {
   /// Which friend reacts inside this game.
   final String friendId;
 
+  /// 3D accent palette for this game's backdrop.
+  final String accent;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _cream,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: _cream,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: _ink,
         leading: IconButton(
@@ -194,12 +200,18 @@ class _GameScaffold extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _FriendStrip(friendId: friendId),
-            Expanded(child: child),
-          ],
+      body: Screen3D(
+        accent: accent,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(top: kToolbarHeight + 4),
+            child: Column(
+              children: [
+                _FriendStrip(friendId: friendId),
+                Expanded(child: child),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -230,9 +242,14 @@ class _MessageCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.white, Color(0xFFFFF3DC)],
+            ),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFFFD54F), width: 3),
+            border: Border.all(color: Colors.white, width: 2.5),
+            boxShadow: K3D.depth(blur: 14, y: 6),
           ),
           child: Row(
             children: [
@@ -285,9 +302,14 @@ class _Celebration extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 420),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Color(0xFFFFF1D6)],
+              ),
               borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: const Color(0xFFFFD54F), width: 4),
+              border: Border.all(color: Colors.white, width: 4),
+              boxShadow: K3D.depth(blur: 28, y: 14),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -484,16 +506,27 @@ class _GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colour,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
+    return Container(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 96),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Row(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(colour, Colors.white, 0.32)!, colour],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 2),
+        boxShadow: K3D.depth(blur: 18, y: 9),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(28),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 96),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
             children: [
               Container(
                 width: 72,
@@ -534,6 +567,7 @@ class _GameCard extends StatelessWidget {
                 color: Colors.white,
               ),
             ],
+            ),
           ),
         ),
       ),

@@ -8,6 +8,7 @@ import 'characters.dart';
 import 'drawing_canvas.dart';
 import 'home.dart';
 import 'skills_data.dart';
+import 'theme3d.dart';
 import 'ui_strings.dart';
 
 /// 50 drawing & colouring skills. Each skill is a small gentle
@@ -105,8 +106,18 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
   Widget build(BuildContext context) {
     final skill = widget.skill;
     return Scaffold(
-      appBar: AppBar(title: Text(skill.title(isUrdu))),
-      body: SafeArea(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(skill.title(isUrdu)),
+      ),
+      body: Screen3D(
+        accent: 'skills',
+        child: Padding(
+          padding: const EdgeInsets.only(top: kToolbarHeight),
+          child: SafeArea(
         child: Column(
           children: [
             CharacterHeader(characterId: skill.character),
@@ -157,6 +168,8 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

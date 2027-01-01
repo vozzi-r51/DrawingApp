@@ -98,7 +98,7 @@ Added by owner request on 2027-01-01, together with Zimal: boy and girl
 human avatars plus 3 animals, total 5.
 
 - Look: 6-year-old boy, warm brown skin, big brown eyes, short wavy black
-  hair, paintbrush tucked behind one ear, green hoodie under denim
+  hair (nothing on his head or behind his ears), green hoodie under denim
   overalls, one shoe lace always a little loose. Original 3D animated-film
   style design, cute, calm and curious.
 - Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
@@ -189,7 +189,9 @@ How it works:
 
 Individual concept images (from concept sheet v1, saved locally):
 assets/avatars/individual/noor.png, coco.png, bobo.png, zimal.png,
-haroon.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
+haroon.png. Zimal and Haroon v2 concepts (cuter, more loving; Haroon's
+head paintbrushes removed) saved as zimal-v2.png and haroon-v2.png and
+set as the current zimal.png / haroon.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

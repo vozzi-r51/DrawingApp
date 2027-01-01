@@ -1,7 +1,7 @@
 name: kids_drawing
 description: Kids Drawing - a child-friendly drawing app for ages 3 to 7, in English.
 publish_to: "none"
-version: 1.2.0+5
+version: 1.2.1+6
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -12,7 +12,10 @@ dependencies:
   audioplayers: ^6.1.0
   shared_preferences: ^2.3.0
 
-  material_ui: any
+  # Official Flutter Material library (used by lib/catalog.dart).
+  # Pinned instead of "any" so the APK build always resolves the
+  # same, known-good version.
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

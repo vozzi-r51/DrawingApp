@@ -22,10 +22,21 @@ import 'stories_screen.dart';
 /// no child data, scripted dialogues only, fully offline.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppSettings.instance.load();
-  await ProgressStore.instance.load();
-  await AudioService.instance.init();
+  // Startup must never crash the app on a real device. If on-device
+  // storage or audio is missing/unavailable we simply continue with
+  // safe defaults, so the child always sees the home screen.
+  await _safeStartupStep(AppSettings.instance.load);
+  await _safeStartupStep(ProgressStore.instance.load);
+  await _safeStartupStep(AudioService.instance.init);
   runApp(const KidsDrawingApp());
+}
+
+Future<void> _safeStartupStep(Future<void> Function() step) async {
+  try {
+    await step();
+  } catch (error, stack) {
+    debugPrint('Startup step skipped: $error\n$stack');
+  }
 }
 
 class KidsDrawingApp extends StatelessWidget {

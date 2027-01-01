@@ -1,0 +1,58 @@
+# Copy this file to .github/workflows/build-apk.yml in the GitHub
+# web UI (Add file -> Create new file) to enable automatic APK
+# builds. The Muse GitHub App does not have workflows permission,
+# so it cannot create files under .github/workflows itself.
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode binary assets
+        # Avatar PNGs, English voice MP3s and music are stored
+        # base64-encoded under ci-assets/ (the repo sync route is
+        # text-only). Decode them into place before building.
+        run: |
+          set -e
+          find ci-assets -name '*.b64' | while read -r f; do
+            out="assets/${f#ci-assets/}"
+            out="${out%.b64}"
+            mkdir -p "$(dirname "$out")"
+            base64 -d "$f" > "$out"
+          done
+          echo "Decoded assets:"
+          find assets -type f | sort
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze and test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kids-drawing-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk

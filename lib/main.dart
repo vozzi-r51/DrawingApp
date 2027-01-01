@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'avatar_animation.dart';
+import 'colouring.dart';
+import 'gallery_parent.dart';
+import 'learning.dart';
 
 /// Kids Drawing — Step 2: drawing canvas MVP core.
 ///
@@ -27,7 +30,71 @@ class KidsDrawingApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFFFF8A65),
         scaffoldBackgroundColor: const Color(0xFFFFF7EC),
       ),
-      home: const DrawScreen(),
+      home: const AppShell(),
+    );
+  }
+}
+
+
+/// Home shell: Draw, Colour, Learn, Gallery. Parent settings sit
+/// behind the parent gate; nothing else leaves the child area.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _tab = 0;
+
+  static const List<Widget> _screens = [
+    DrawScreen(),
+    ColouringScreen(),
+    LearningScreen(),
+    GalleryScreen(),
+  ];
+
+  Future<void> _openParents() async {
+    if (await showParentGate(context) && mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: const Text('Parents')),
+            body: const ParentSettingsScreen(),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Kids Drawing'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.lock_outline),
+            tooltip: 'Parents',
+            onPressed: _openParents,
+          ),
+        ],
+      ),
+      body: SafeArea(child: _screens[_tab]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.brush), label: 'Draw'),
+          NavigationDestination(
+              icon: Icon(Icons.palette), label: 'Colour'),
+          NavigationDestination(icon: Icon(Icons.school), label: 'Learn'),
+          NavigationDestination(
+              icon: Icon(Icons.photo_library), label: 'Gallery'),
+        ],
+      ),
     );
   }
 }
@@ -170,6 +237,22 @@ class _DrawScreenState extends State<DrawScreen> {
     _say(NoorLines.pick(NoorLines.undo, _random));
   }
 
+  void _saveDrawing() {
+    if (_strokes.isEmpty) {
+      _say('Pehle kuch banao, phir save karte hain!');
+      return;
+    }
+    savedDrawings.value = [
+      ...savedDrawings.value,
+      [
+        for (final s in _strokes)
+          SavedStroke(s.colour, s.width, List.of(s.points)),
+      ],
+    ];
+    _say('Save ho gaya! Gallery mein dekh sakte ho. Shabash!',
+        celebrate: true);
+  }
+
   Future<void> _confirmClear() async {
     final clear = await showDialog<bool>(
       context: context,
@@ -199,17 +282,13 @@ class _DrawScreenState extends State<DrawScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(),
-            Expanded(child: _canvas()),
-            _colourBar(),
-            _toolBar(),
-          ],
-        ),
-      ),
+    return Column(
+      children: [
+        _topBar(),
+        Expanded(child: _canvas()),
+        _colourBar(),
+        _toolBar(),
+      ],
     );
   }
 
@@ -347,6 +426,11 @@ class _DrawScreenState extends State<DrawScreen> {
             selected: false,
             onTap: _undo,
             child: const Icon(Icons.undo, size: 30),
+          ),
+          _toolButton(
+            selected: false,
+            onTap: _saveDrawing,
+            child: const Icon(Icons.save_alt, size: 30),
           ),
           _toolButton(
             selected: false,

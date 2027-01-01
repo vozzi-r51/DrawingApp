@@ -30,21 +30,21 @@ Decisions locked on 2027-01-01:
 - First avatar (Noor) on screen: greeting, colour praise, calm guidance
 - Done when: a child can open the app and draw with no reading needed
 
-## Step 3 — Colouring pages and stamps
+## Step 3 — Colouring pages and stamps (code done)
 
 - Colouring pages: animals, fruits, vegetables, vehicles, home
 - Fill tool for closed shapes
 - Stamps/stickers: star, heart, flower, animals, vehicles
 - Done when: 5–7 mode can colour a page start to finish
 
-## Step 4 — Gallery and parent area
+## Step 4 — Gallery and parent area (code done)
 
 - Save artwork as image, in-app gallery
 - Parent gate (press-and-hold + simple maths question)
 - Parent settings: language, sound on/off, age mode, share/print artwork
 - Done when: nothing outside the child area is reachable by a child
 
-## Step 5 — Early learning
+## Step 5 — Early learning (code done)
 
 - Shapes tracing and naming (circle, square, triangle…)
 - English letters A–Z and Urdu haroof tracing with human voice

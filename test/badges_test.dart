@@ -53,7 +53,7 @@ void main() {
       final skillBadge = kBadges.firstWhere((b) => b.id == 'skill-5');
       expect(badgeUnlocked(skillBadge), isTrue);
 
-      store.gallery.add([<Map<String, dynamic>>{}]);
+      store.gallery.add([<String, dynamic>{}]);
       final firstPicture = kBadges.firstWhere((b) => b.id == 'draw-1');
       expect(badgeUnlocked(firstPicture), isTrue);
       final fivePictures = kBadges.firstWhere((b) => b.id == 'draw-5');

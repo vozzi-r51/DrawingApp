@@ -19,8 +19,8 @@ enum BadgeKind {
   streak,
 }
 
-class Badge {
-  const Badge({
+class RewardBadge {
+  const RewardBadge({
     required this.id,
     required this.emoji,
     required this.nameEn,
@@ -58,7 +58,7 @@ int _storyPagesRead(String storyId) {
 }
 
 /// How far along the child is on a badge right now (always ≥ 0).
-int badgeProgress(Badge badge) {
+int badgeProgress(RewardBadge badge) {
   final progress = ProgressStore.instance;
   final player = PlayerStore.instance;
   switch (badge.kind) {
@@ -91,11 +91,11 @@ int badgeProgress(Badge badge) {
   }
 }
 
-bool badgeUnlocked(Badge badge) => badgeProgress(badge) >= badge.target;
+bool badgeUnlocked(RewardBadge badge) => badgeProgress(badge) >= badge.target;
 
 /// The shelf, easiest first.
-const List<Badge> kBadges = [
-  Badge(
+const List<RewardBadge> kBadges = [
+  RewardBadge(
     id: 'step-1',
     emoji: '🧩',
     nameEn: 'First step',
@@ -105,7 +105,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.steps,
     target: 1,
   ),
-  Badge(
+  RewardBadge(
     id: 'draw-1',
     emoji: '🎨',
     nameEn: 'First picture',
@@ -115,7 +115,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.drawings,
     target: 1,
   ),
-  Badge(
+  RewardBadge(
     id: 'page-3',
     emoji: '📖',
     nameEn: 'Story pages',
@@ -125,7 +125,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.storyPages,
     target: 3,
   ),
-  Badge(
+  RewardBadge(
     id: 'streak-3',
     emoji: '🔥',
     nameEn: 'Three days',
@@ -135,7 +135,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.streak,
     target: 3,
   ),
-  Badge(
+  RewardBadge(
     id: 'star-10',
     emoji: '⭐',
     nameEn: 'Ten stars',
@@ -145,7 +145,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.stars,
     target: 10,
   ),
-  Badge(
+  RewardBadge(
     id: 'skill-5',
     emoji: '✏️',
     nameEn: 'Five skills',
@@ -155,7 +155,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.skillsTried,
     target: 5,
   ),
-  Badge(
+  RewardBadge(
     id: 'story-1',
     emoji: '🏅',
     nameEn: 'One whole story',
@@ -165,7 +165,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.storyFinished,
     target: 1,
   ),
-  Badge(
+  RewardBadge(
     id: 'draw-5',
     emoji: '🖼️',
     nameEn: 'Five pictures',
@@ -175,7 +175,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.drawings,
     target: 5,
   ),
-  Badge(
+  RewardBadge(
     id: 'step-all',
     emoji: '🗺️',
     nameEn: 'Whole adventure',
@@ -185,7 +185,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.steps,
     target: 8,
   ),
-  Badge(
+  RewardBadge(
     id: 'star-50',
     emoji: '🌟',
     nameEn: 'Fifty stars',
@@ -195,7 +195,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.stars,
     target: 50,
   ),
-  Badge(
+  RewardBadge(
     id: 'streak-7',
     emoji: '🚀',
     nameEn: 'Seven days',
@@ -205,7 +205,7 @@ const List<Badge> kBadges = [
     kind: BadgeKind.streak,
     target: 7,
   ),
-  Badge(
+  RewardBadge(
     id: 'stories-all',
     emoji: '🏛️',
     nameEn: 'Every story',
@@ -221,7 +221,7 @@ const List<Badge> kBadges = [
 int unlockedBadgeCount() => kBadges.where(badgeUnlocked).length;
 
 /// Badges the child can see progress on: locked ones, nearest first.
-List<Badge> badgesInProgress() {
+List<RewardBadge> badgesInProgress() {
   final locked = kBadges.where((b) => !badgeUnlocked(b)).toList()
     ..sort((a, b) =>
         (badgeProgress(b) / b.target).compareTo(badgeProgress(a) / a.target));

@@ -84,7 +84,7 @@ class BadgeShelfScreen extends StatelessWidget {
 class _BadgeTile extends StatelessWidget {
   const _BadgeTile({required this.badge});
 
-  final Badge badge;
+  final RewardBadge badge;
 
   @override
   Widget build(BuildContext context) {

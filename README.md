@@ -47,9 +47,11 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   (apple, fish, house, flower) for the littlest artists
 - 50 drawing/colouring skills with stars saved on device
 - 3 colouring stories (6 pages each), narrated page by page as the
-  child colours
-- 5 drawing/colouring games, learning (English letters and numbers
-  tracing), persistent gallery, parent gate and settings
+  child colours, each page with its own hand-drawn line art
+- 5 drawing/colouring games — each with its own animated friend inside
+  (Noor, Coco, Bobo, Zimal, Haroon talk and react while the child plays) —
+  plus learning (letters and numbers tracing), a persistent gallery, the
+  parent gate and settings
 
 ## Documents
 

@@ -97,6 +97,9 @@ class Dialogue {
   const Dialogue(this.en, [this.ur = '']);
   final String en;
   final String ur;
+
+  /// Text in the chosen language (falls back to English).
+  String text(bool urdu) => urdu && ur.isNotEmpty ? ur : en;
 }
 
 /// The six "core" lines per friend that the app uses most (greeting,

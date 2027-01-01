@@ -59,7 +59,7 @@ class AudioService {
   /// Shows the bubble text even if voice is muted by parents.
   Future<void> speak(String characterId, String key) async {
     final line = dialogueFor(characterId, key);
-    lastLine.value = (character: characterId, en: line.pick(isUrdu));
+    lastLine.value = (character: characterId, en: line.text(isUrdu));
     await _playClip(characterId, key);
   }
 
@@ -75,7 +75,7 @@ class AudioService {
     if (lines.isEmpty) return;
     final at = index ?? _lineRotation++;
     final line = lines[at % lines.length];
-    lastLine.value = (character: characterId, en: line.pick(isUrdu));
+    lastLine.value = (character: characterId, en: line.text(isUrdu));
     await _playClip(characterId, _clipFor(category));
   }
 

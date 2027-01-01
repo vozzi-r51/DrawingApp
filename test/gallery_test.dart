@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_drawing/app_state.dart';
 import 'package:kids_drawing/gallery_parent.dart';
+import 'package:kids_drawing/home.dart';
 import 'package:kids_drawing/theme3d.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,7 +36,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     // The friend is present above the grid.
-    expect(find.text('Haroon'), findsWidgets);
+    expect(find.byType(CharacterHeader), findsOneWidget);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pump();
@@ -52,7 +53,7 @@ void main() {
       MaterialApp(theme: K3D.theme(), home: const Scaffold(body: GalleryScreen())),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Haroon'), findsWidgets);
+    expect(find.byType(CharacterHeader), findsOneWidget);
     expect(find.textContaining('Your gallery is empty'), findsOneWidget);
   });
 }

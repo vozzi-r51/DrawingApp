@@ -6,6 +6,7 @@ import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
 import 'l10n.dart';
+import 'parent_report.dart';
 import 'profile.dart';
 
 /// Gallery (on-device persistence) and parent area.
@@ -223,6 +224,8 @@ class ParentSettingsScreen extends StatelessWidget {
             'Each character has its own friendly English voice '
             '(human-like, not robotic).',
           ),
+          const SizedBox(height: 16),
+          const ParentReport(),
           const SizedBox(height: 16),
           Row(
             children: [

@@ -47,7 +47,10 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 English-only release 1.2.0 (2027-01-01). Verified with
 `flutter analyze`, `flutter test` and `flutter build web --release`.
-Android APK is built by GitHub Actions
-(.github/workflows/build-apk.yml); binary assets are stored
-base64-encoded under ci-assets/ and decoded in CI before building.
+Android APK: binary assets are stored base64-encoded under
+ci-assets/ and decoded in CI before building. The workflow file
+is ready at docs/github-actions-build-apk.yml; copy it to
+.github/workflows/build-apk.yml in the GitHub web UI to enable
+automatic APK builds (the Muse GitHub App lacks workflows
+permission to create it directly).
 Repository: vozzi-r51/DrawingApp ("For kids age 3 to 7").

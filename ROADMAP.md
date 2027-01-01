@@ -14,8 +14,9 @@ Android and iPhone from one Flutter codebase, plus web.
 6. Elite upgrade: character English voices with lip-sync, calm
    background music, 50 skills, 3 colouring stories narrated page
    by page, 5 games
-7. English-only release 1.2.0: web build packaged for delivery,
-   GitHub Actions workflow builds the Android APK
+7. English-only release 1.2.0: web build packaged for delivery;
+   APK workflow ready (docs/github-actions-build-apk.yml), needs
+   one manual copy to .github/workflows/ in the GitHub web UI
 
 ## Next
 

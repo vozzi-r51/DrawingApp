@@ -67,10 +67,13 @@ English-only release 1.2.0: the app, voices and text are English only.
   Kids-Drawing-App.zip for delivery.
 - Android APK: local sandbox Java networking is broken (Gradle
   cannot download artifacts here), so the APK is built by GitHub
-  Actions (`.github/workflows/build-apk.yml`). Binary assets
+  Actions. Binary assets
   (avatar PNGs, voice MP3s, music) are stored base64-encoded under
   `ci-assets/` and decoded in CI before `flutter build apk --debug`;
-  the APK is uploaded as a workflow artifact.
+  the APK is uploaded as a workflow artifact. The workflow file
+  is at `docs/github-actions-build-apk.yml` and must be copied to
+  `.github/workflows/build-apk.yml` via the GitHub web UI, because
+  the Muse GitHub App has no workflows permission (403).
 
 ## Honest limitations
 - Designs are procedural outlines, not 1440 hand-drawn illustrations;

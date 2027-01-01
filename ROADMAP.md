@@ -13,7 +13,10 @@ Decisions locked on 2027-01-01:
 - Screens, layout, colours, fonts, big touch targets
 - Voice plan: phrase list in Urdu and English, recorded by a human voice artist
 - Safety and parent-gate rules
+- Avatars: 3–5 cute, calm, original 3D-style friends with own dialogues,
+  skills and a scripted dialogue brain (see docs/avatars.md)
 - Done when: owner approves features, screens and app name
+  (approved 2027-01-01: Kids Drawing, combo features, avatars added)
 
 ## Step 2 — Drawing canvas (MVP core)
 
@@ -21,6 +24,7 @@ Decisions locked on 2027-01-01:
 - Smooth finger drawing canvas, 12 big colours, 3 brush sizes
 - Eraser, undo, clear with child-safe confirmation
 - Human voice labels for colours and tools, Urdu / English / Both modes
+- First avatar (Noor) on screen: greeting, colour praise, calm guidance
 - Done when: a child can open the app and draw with no reading needed
 
 ## Step 3 — Colouring pages and stamps

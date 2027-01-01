@@ -1,4 +1,4 @@
-# Drawing App — Kids Drawing App
+# Kids Drawing
 
 A child-friendly drawing and early-learning app for children aged **3 to 7 years**.
 
@@ -20,8 +20,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 - [Roadmap](ROADMAP.md)
 - [Step 1 — Features and design](docs/step-1-features-design.md)
+- [Avatars](docs/avatars.md) — 3–5 calm 3D-style friends who talk, appreciate and teach during activities
 
 ## Status
 
-Step 1 (features and design) in progress. Repository: vozzi-r51/DrawingApp
+Step 1 (features and design) approved 2027-01-01, including avatars. Repository: vozzi-r51/DrawingApp
 ("For kids age 3 to 7").

@@ -2,13 +2,11 @@
 
 Kids drawing app, ages 3–7, Android + iPhone, Urdu + English human voices.
 
-## 1. App name (owner to approve)
+## 1. App name (approved 2027-01-01)
 
-Recommendation: **Rang Birang — Kids Drawing**
-
-Alternatives: Chhota Artist, Draw & Learn, Rangon ki Duniya.
-Reason: "Rang Birang" is easy for Urdu and English speakers, colourful,
-and memorable for parents searching the store.
+**Kids Drawing** — approved by the owner, together with the combo feature
+plan, Both (Urdu + English) language mode, one warm female human voice,
+and animals + fruits as the first colouring set.
 
 ## 2. Age modes
 
@@ -96,10 +94,15 @@ parent gate, Urdu/English/Both human voices, offline, no ads.
 Later: full Learn tracing set, more colouring packs, printable sheets,
 parent progress view. No social features, ever, for this age group.
 
-## 9. Step 1 decisions needed from owner
+## 9. Avatars (added 2027-01-01, owner request)
 
-1. App name: Rang Birang, or another from the list?
-2. Default language mode: Both (recommended), Urdu only, or English only?
-3. Voice: one warm female teacher voice for both languages (recommended),
-   or separate Urdu and English voices?
-4. First colouring set: animals + fruits (recommended) or vehicles first?
+3 to 5 cute, adorable, calm avatars in an original 3D animated-film style,
+each with its own personality, dialogues, skills and a scripted dialogue
+"brain" that appreciates and talks with the child during activities.
+Full plan: [avatars.md](avatars.md).
+
+## 10. Step 1 decisions
+
+Approved: name **Kids Drawing**, combo features, Both language mode,
+one warm female human voice, animals + fruits first colouring set,
+avatars as above. Avatar roster and voice casting: see avatars.md.

@@ -59,11 +59,12 @@ animation set each.
 Added by owner request on 2027-01-01: one human child avatar alongside
 the animal friends, so children also see a friend like themselves.
 
-- Look (final, owner choice): the first original design — 6-year-old girl,
-  warm brown skin, big brown eyes, teal shirt under mustard overalls,
-  paint-splodge apron, sneakers, gentle loving smile — with ONLY the hair
-  changed: long silky STRAIGHT dark brown hair (not curly) with two small
-  gold star clips. Realistic 3D Pixar style, cute and calm.
+- Look (FINAL, owner-supplied design 2027-01-01): 6-year-old girl, warm
+  skin, big brown eyes, brown wavy hair in a high side ponytail with a big
+  pink polka-dot bow and small flower clips, pink hooded jacket over a
+  white flower t-shirt, blue denim skirt with embroidered flowers, pink
+  backpack, pink frill socks and pink flower sneakers, rosy cheeks, hand
+  on cheek, gentle loving smile. Realistic 3D Pixar style.
 - Personality: curious peer, not a teacher. She learns *with* the child,
   makes small mistakes, and tries again happily.
 - Skill she teaches: confidence, emotions and manners — naming feelings,
@@ -98,12 +99,11 @@ the animal friends, so children also see a friend like themselves.
 Added by owner request on 2027-01-01, together with Zimal: boy and girl
 human avatars plus 3 animals, total 5.
 
-- Look (v3, owner-approved direction): 6-year-old boy, warm brown skin,
-  big brown eyes, neat short straight black hair with a soft side part
-  (nothing on his head or behind his ears), cute sky-blue knitted sweater
-  with a white star over a white collared shirt, beige trousers, white
-  sneakers with blue laces, holding a sketchbook and crayon, rosy cheeks
-  and a gentle loving smile. Original 3D animated-film style.
+- Look (FINAL, owner-supplied design 2027-01-01): 6-year-old boy, warm
+  skin, big brown eyes, curly brown hair (nothing on his head), blue and
+  white varsity jacket with an "H" over a white hoodie, blue jeans, blue
+  backpack, blue star sneakers, arms crossed, rosy cheeks, gentle loving
+  smile. Realistic 3D Pixar style.
 - Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
   karein to?" and learns alongside the child, like Zimal.
 - Skill he teaches: English letters and Urdu haroof tracing, curiosity,
@@ -200,7 +200,10 @@ sketchbook) saved as zimal-v3.png / haroon-v3.png. Haroon v3 approved by
 owner. Zimal v4: realistic 3D Pixar-style, natural child proportions,
 not doll-like, straight hair, saved as zimal-v4.png. Owner then chose
 the first original Zimal design with only straight hair changed, saved
-as zimal-final.png and set as current zimal.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
+as zimal-final.png. Owner then supplied the FINAL Haroon and Zimal
+pair design (concepts/haroon-zimal-final.png); individual finals saved
+as individual/haroon-final.png and individual/zimal-final.png and set
+as current haroon.png / zimal.png. These supersede all earlier looks. Bear renamed Bobo for easy pronunciation in Urdu and English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

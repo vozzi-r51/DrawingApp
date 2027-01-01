@@ -38,9 +38,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   gallery), with a "you unlocked something new" message
 - Smooth drawing canvas: 12 colours named aloud, 3 brush sizes,
   **bucket / quick fill**, stamps, eraser, undo, save to gallery
-- **20 new hand-drawn colouring pages** (replacing the old procedural
+- **32 hand-drawn colouring pages** (replacing the old procedural
   outlines) across Animals, Birds, Jungle, Scenery, Fairies, Superheroes,
-  Machines, Fruits & Food, Sea Life and Space. Thick black outlines on pure
+  Machines, Fruits & Food, Sea Life and Space (3-4 pages in every category). Thick black outlines on pure
   white, large fill-friendly regions, searchable, bilingual titles, and every
   page opens in the canvas with one-tap bucket fill.
 - **Quick Colour** uses the same canvas: four very simple first pages

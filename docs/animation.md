@@ -14,8 +14,9 @@ without approval at every step.
 
 ## What exists now
 
-- Full 3D character animation clips being produced from each final
-  design (Noor, Coco, Bobo, Zimal, Haroon): wave, bounce, clap, talk.
+- Full 3D character animation clips DONE for all five final designs
+  (Noor, Coco, Bobo, Zimal, Haroon): wave, bounce, clap, talk, blink.
+  Silent loop-friendly MP4s in assets/avatars/animations/.
 - In-app motion: `lib/avatar_animation.dart` (`AnimatedAvatar`) —
   idle bob, wave tilt, talk pulse, celebrate jump.
 - Browser demo: animated avatar header + all 5 friends selectable,

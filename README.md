@@ -3,10 +3,15 @@
 A child-friendly drawing and early-learning app for children aged **3 to 7 years**.
 
 - **Platforms:** Android and iPhone (one Flutter codebase), plus web build
-- **Language:** English only
+- **Languages:** Urdu (اردو) and English, switchable any time — the whole
+  layout flips to right-to-left in Urdu
 - **Voices:** Each of the 5 characters has their own English voice
   (72 clips) with lip-sync animation while speaking.
   See docs/voice-clips.md
+- **Dialogues:** **50 approved lines per friend** (250 in total), grouped by
+  feature — drawing, colouring, quick fill, games, stories, Art Lab,
+  learning, praise, encouragement, mistakes, goodbye — each line written in
+  **Urdu and English**. Scripted only, never open-ended chat.
 - **Music:** Calm background music loop, ducks under voices,
   parent mute and volume control
 - **Safety:** No ads, no chat, no external links in the child area,
@@ -22,10 +27,17 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 ## Features
 
-- 5 animated friends (Noor, Coco, Bobo, Zimal, Haroon) with own
-  voices, lip-sync, praise and encouragement so children stay engaged
+- 5 animated friends (Noor, Coco, Bobo, Zimal, Haroon) with close-up 3D
+  portraits, own voices, lip-sync and 50 lines each, everywhere in the app
+- Soft **3D look** across the whole app: warm gradient backgrounds, layered
+  depth cards, pressable buttons, per-section colour identities
+- **Onboarding** with an offline child profile (name, age, best friend,
+  language) — stored on the device only, no account, no photo
+- **Adventure path:** each finished step unlocks the next activity
+  (draw → quick colour → designs → stories → games → Art Lab → learn →
+  gallery), with a "you unlocked something new" message
 - Smooth drawing canvas: 12 colours named aloud, 3 brush sizes,
-  stamps, eraser, undo, save to gallery
+  **bucket / quick fill**, stamps, eraser, undo, save to gallery
 - 1440 ready-made colouring designs (10 categories x 144):
   Animals, Birds, Jungle, Mountains and Scenery, Fairies and
   Dressing, Superheroes, Machines and Vehicles, Fruits and Food,
@@ -45,7 +57,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 ## Status
 
-English-only release 1.2.0 (2027-01-01). Verified with
+Release 1.3.0 (2027-01-01): Urdu + English, 50 lines per friend,
+close-up 3D avatars, 3D theme, onboarding, offline profile, unlock path
+and bucket fill. Verified with
 `flutter analyze`, `flutter test` and `flutter build web --release`.
 Android APK: binary assets are stored base64-encoded under
 ci-assets/ and decoded in CI before building. The workflow file

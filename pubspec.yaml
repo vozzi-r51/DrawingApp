@@ -1,7 +1,7 @@
 name: kids_drawing
-description: Kids Drawing - a child-friendly drawing app for ages 3 to 7, in English.
+description: Kids Drawing - a child-friendly drawing app for ages 3 to 7, in Urdu and English.
 publish_to: "none"
-version: 1.2.1+6
+version: 1.3.0+7
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

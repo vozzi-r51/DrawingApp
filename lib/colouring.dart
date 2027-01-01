@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 /// Step 3 — Colouring pages and stamps.
@@ -39,10 +41,18 @@ const List<(String, String)> kStamps = [
 ];
 
 const List<Color> kPalette = [
-  Color(0xFFE53935), Color(0xFFFB8C00), Color(0xFFFDD835),
-  Color(0xFF43A047), Color(0xFF1E88E5), Color(0xFF8E24AA),
-  Color(0xFFEC407A), Color(0xFF6D4C41), Color(0xFF212121),
-  Color(0xFF00ACC1), Color(0xFF7CB342), Color(0xFFFF7043),
+  Color(0xFFE53935),
+  Color(0xFFFB8C00),
+  Color(0xFFFDD835),
+  Color(0xFF43A047),
+  Color(0xFF1E88E5),
+  Color(0xFF8E24AA),
+  Color(0xFFEC407A),
+  Color(0xFF6D4C41),
+  Color(0xFF212121),
+  Color(0xFF00ACC1),
+  Color(0xFF7CB342),
+  Color(0xFFFF7043),
 ];
 
 class _ColouringScreenState extends State<ColouringScreen> {
@@ -75,7 +85,8 @@ class _ColouringScreenState extends State<ColouringScreen> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(_praise,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              style:
+                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
         ),
         SizedBox(
           height: 56,
@@ -160,8 +171,8 @@ class _ColouringScreenState extends State<ColouringScreen> {
                           ? const Color(0xFFFFE0B2)
                           : Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                          color: const Color(0xFFFFCCBC), width: 3),
+                      border:
+                          Border.all(color: const Color(0xFFFFCCBC), width: 3),
                     ),
                     alignment: Alignment.center,
                     child: Text(emoji, style: const TextStyle(fontSize: 28)),
@@ -193,11 +204,12 @@ class _ColouringPainter extends CustomPainter {
     for (final mark in marks) {
       if (mark.stamp != null) {
         final tp = TextPainter(
-          text: TextSpan(
-              text: mark.stamp, style: const TextStyle(fontSize: 54)),
+          text:
+              TextSpan(text: mark.stamp, style: const TextStyle(fontSize: 54)),
           textDirection: TextDirection.ltr,
         )..layout();
-        tp.paint(canvas, mark.points.first - Offset(tp.width / 2, tp.height / 2));
+        tp.paint(
+            canvas, mark.points.first - Offset(tp.width / 2, tp.height / 2));
         continue;
       }
       final paint = Paint()
@@ -206,8 +218,7 @@ class _ColouringPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke;
-      final path = Path()
-        ..moveTo(mark.points.first.dx, mark.points.first.dy);
+      final path = Path()..moveTo(mark.points.first.dx, mark.points.first.dy);
       for (final p in mark.points.skip(1)) {
         path.lineTo(p.dx, p.dy);
       }
@@ -248,19 +259,19 @@ class _ColouringPainter extends CustomPainter {
         path.addOval(Rect.fromCircle(
             center: Offset(cx - s * 0.24, cy - s * 0.03), radius: s * 0.025));
       case 2: // house
-        path.addRect(Rect.fromLTWH(
-            cx - s * 0.26, cy - s * 0.02, s * 0.52, s * 0.36));
+        path.addRect(
+            Rect.fromLTWH(cx - s * 0.26, cy - s * 0.02, s * 0.52, s * 0.36));
         path.moveTo(cx - s * 0.34, cy - s * 0.02);
         path.lineTo(cx, cy - s * 0.34);
         path.lineTo(cx + s * 0.34, cy - s * 0.02);
-        path.addRect(Rect.fromLTWH(
-            cx - s * 0.08, cy + s * 0.12, s * 0.16, s * 0.22));
+        path.addRect(
+            Rect.fromLTWH(cx - s * 0.08, cy + s * 0.12, s * 0.16, s * 0.22));
       case 3: // flower
         for (var i = 0; i < 6; i++) {
           final a = i * 3.14159 / 3;
           path.addOval(Rect.fromCircle(
-            center: Offset(cx + s * 0.20 * _cos(a),
-                cy - s * 0.12 + s * 0.20 * _sin(a)),
+            center: Offset(
+                cx + s * 0.20 * cos(a), cy - s * 0.12 + s * 0.20 * sin(a)),
             radius: s * 0.13,
           ));
         }
@@ -271,9 +282,6 @@ class _ColouringPainter extends CustomPainter {
     }
     canvas.drawPath(path, paint);
   }
-
-  double _cos(double a) => [1, .5, -.5, -1, -.5, .5][(a / 1.047).round() % 6];
-  double _sin(double a) => [0, .866, .866, 0, -.866, -.866][(a / 1.047).round() % 6];
 
   @override
   bool shouldRepaint(_ColouringPainter old) => true;

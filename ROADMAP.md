@@ -64,3 +64,12 @@ Decisions locked on 2027-01-01:
 - Privacy policy: no data collection, no ads
 - Store listing in English and Urdu, screenshots, age rating
 - Release Android first, then iPhone
+
+
+## Elite upgrade (done 2027-01-01)
+
+Owner-ordered full professional upgrade: own character voices with
+lip-sync, calm music, 1440 designs (10 categories x 144), 50 skills,
+3 narrated colouring stories, 5 games, persistent gallery.
+See docs/elite-upgrade.md. Remaining: Urdu human voice recording,
+real-children testing (Step 6), store release (Step 7).

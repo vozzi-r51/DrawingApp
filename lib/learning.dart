@@ -13,21 +13,37 @@ class LearningScreen extends StatefulWidget {
 }
 
 const List<(String, String)> kLetters = [
-  ('A', 'A — Apple, Seb'), ('B', 'B — Ball, Gend'), ('C', 'C — Cat, Billi'),
-  ('D', 'D — Dog, Kutta'), ('E', 'E — Egg, Anda'), ('F', 'F — Fish, Machli'),
-  ('G', 'G — Grapes, Angoor'), ('H', 'H — House, Ghar'),
+  ('A', 'A — Apple, Seb'),
+  ('B', 'B — Ball, Gend'),
+  ('C', 'C — Cat, Billi'),
+  ('D', 'D — Dog, Kutta'),
+  ('E', 'E — Egg, Anda'),
+  ('F', 'F — Fish, Machli'),
+  ('G', 'G — Grapes, Angoor'),
+  ('H', 'H — House, Ghar'),
 ];
 
 const List<(String, String)> kHaroof = [
-  ('ا', 'Alif — Anaar'), ('ب', 'Bay — Bakri'), ('پ', 'Pay — Patang'),
-  ('ت', 'Tay — Titli'), ('ث', 'Say — Samar'), ('ج', 'Jeem — Jahaz'),
-  ('چ', 'Chay — Chirya'), ('ح', 'Hay — Halwa'),
+  ('ا', 'Alif — Anaar'),
+  ('ب', 'Bay — Bakri'),
+  ('پ', 'Pay — Patang'),
+  ('ت', 'Tay — Titli'),
+  ('ث', 'Say — Samar'),
+  ('ج', 'Jeem — Jahaz'),
+  ('چ', 'Chay — Chirya'),
+  ('ح', 'Hay — Halwa'),
 ];
 
 const List<(String, String)> kNumbers = [
-  ('1', 'Ek — One'), ('2', 'Do — Two'), ('3', 'Teen — Three'),
-  ('4', 'Chaar — Four'), ('5', 'Paanch — Five'), ('6', 'Chhay — Six'),
-  ('7', 'Saat — Seven'), ('8', 'Aath — Eight'), ('9', 'Nau — Nine'),
+  ('1', 'Ek — One'),
+  ('2', 'Do — Two'),
+  ('3', 'Teen — Three'),
+  ('4', 'Chaar — Four'),
+  ('5', 'Paanch — Five'),
+  ('6', 'Chhay — Six'),
+  ('7', 'Saat — Seven'),
+  ('8', 'Aath — Eight'),
+  ('9', 'Nau — Nine'),
   ('10', 'Das — Ten'),
 ];
 
@@ -37,8 +53,13 @@ class _LearningScreenState extends State<LearningScreen> {
   final List<List<Offset>> _traces = [];
   String _praise = 'Ungli se harf ke upar phero!';
 
-  List<(String, String)> get _items =>
-      [_tab == 0 ? kLetters : _tab == 1 ? kHaroof : kNumbers][0];
+  List<(String, String)> get _items => [
+        _tab == 0
+            ? kLetters
+            : _tab == 1
+                ? kHaroof
+                : kNumbers
+      ][0];
 
   void _next(int delta) {
     setState(() {
@@ -143,8 +164,10 @@ class _TracePainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    guide.paint(canvas,
-        Offset((size.width - guide.width) / 2, (size.height - guide.height) / 2));
+    guide.paint(
+        canvas,
+        Offset(
+            (size.width - guide.width) / 2, (size.height - guide.height) / 2));
     final paint = Paint()
       ..color = const Color(0xFF1E88E5)
       ..strokeWidth = 16

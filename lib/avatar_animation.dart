@@ -18,6 +18,7 @@ class AnimatedAvatar extends StatefulWidget {
     this.mood = AvatarMood.idle,
     this.size = 64,
     this.celebrateTick = 0,
+    this.speaking = false,
   });
 
   final String assetPath;
@@ -26,6 +27,11 @@ class AnimatedAvatar extends StatefulWidget {
 
   /// Increment to replay the celebrate jump (e.g. on praise).
   final int celebrateTick;
+
+  /// True while this character's voice clip is playing: drives
+  /// lip-sync (rapid gentle squash-and-stretch + head bob in time
+  /// with speech, synced to the audio player's state).
+  final bool speaking;
 
   @override
   State<AnimatedAvatar> createState() => _AnimatedAvatarState();
@@ -43,9 +49,27 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
     duration: const Duration(milliseconds: 650),
   );
 
+  // Lip-sync pulse: ~5 mouth movements per second while speaking.
+  late final AnimationController _mouth = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.speaking) _mouth.repeat(reverse: true);
+  }
+
   @override
   void didUpdateWidget(AnimatedAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.speaking && !_mouth.isAnimating) {
+      _mouth.repeat(reverse: true);
+    } else if (!widget.speaking && _mouth.isAnimating) {
+      _mouth.stop();
+      _mouth.value = 0;
+    }
     if (widget.celebrateTick != oldWidget.celebrateTick ||
         (widget.mood == AvatarMood.celebrate &&
             oldWidget.mood != AvatarMood.celebrate)) {
@@ -57,13 +81,14 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
   void dispose() {
     _idle.dispose();
     _jump.dispose();
+    _mouth.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([_idle, _jump]),
+      animation: Listenable.merge([_idle, _jump, _mouth]),
       builder: (context, child) {
         final t = _idle.value; // 0..1..0 gentle breathing
         final bob = -3.0 * sin(t * pi);
@@ -74,11 +99,21 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
         final talkPulse = widget.mood == AvatarMood.talk
             ? 1.0 + 0.04 * sin(t * pi * 6)
             : 1.0 + 0.015 * sin(t * pi);
+        // Lip-sync: squash-and-stretch + nod while the voice plays.
+        final mouth = widget.speaking ? sin(_mouth.value * pi) : 0.0;
         return Transform.translate(
-          offset: Offset(0, bob + jump),
+          offset: Offset(0, bob + jump - 2.0 * mouth),
           child: Transform.rotate(
-            angle: waveTilt,
-            child: Transform.scale(scale: talkPulse, child: child),
+            angle: waveTilt + 0.02 * mouth,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.diagonal3Values(
+                talkPulse * (1.0 + 0.03 * mouth),
+                talkPulse * (1.0 - 0.045 * mouth),
+                1.0,
+              ),
+              child: child,
+            ),
           ),
         );
       },

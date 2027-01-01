@@ -2,38 +2,30 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// Step 4 — Gallery and parent area.
+import 'app_state.dart';
+import 'audio_service.dart';
+
+/// Gallery (on-device persistence) and parent area.
 ///
 /// Artwork stays on the device. Nothing outside the child area is
 /// reachable without the parent gate: press-and-hold, then a simple
 /// maths question. No ads, no external links in the child area.
-class SavedStroke {
-  SavedStroke(this.colour, this.width, this.points);
-  final Color colour;
-  final double width;
-  final List<Offset> points;
-}
-
-/// In-memory gallery for this session; on-device file saving is wired
-/// with the phone build (image export + app documents folder).
-final ValueNotifier<List<List<SavedStroke>>> savedDrawings =
-    ValueNotifier<List<List<SavedStroke>>>([]);
-
 class GalleryScreen extends StatelessWidget {
   const GalleryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<List<SavedStroke>>>(
-      valueListenable: savedDrawings,
-      builder: (context, drawings, _) {
+    return AnimatedBuilder(
+      animation: ProgressStore.instance,
+      builder: (context, _) {
+        final drawings = ProgressStore.instance.gallery;
         if (drawings.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
                 'Abhi gallery khali hai.\nDrawing banao aur Save dabao, '
-                'tumhari tasveer yahan aayegi!',
+                'tumhari tasveer yahan hamesha ke liye mehfooz rahegi!',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
               ),
@@ -48,11 +40,24 @@ class GalleryScreen extends StatelessWidget {
             mainAxisSpacing: 12,
           ),
           itemCount: drawings.length,
-          itemBuilder: (_, i) => ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: CustomPaint(
-              painter: _ThumbPainter(drawings[i]),
-              child: const SizedBox.expand(),
+          itemBuilder: (context, i) => Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => _GalleryViewScreen(index: i),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: CustomPaint(
+                  painter: GalleryPainter(drawings[i]),
+                  child: const SizedBox.expand(),
+                ),
+              ),
             ),
           ),
         );
@@ -61,43 +66,77 @@ class GalleryScreen extends StatelessWidget {
   }
 }
 
-class _ThumbPainter extends CustomPainter {
-  _ThumbPainter(this.strokes);
-  final List<SavedStroke> strokes;
+class _GalleryViewScreen extends StatelessWidget {
+  const _GalleryViewScreen({required this.index});
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Meri Drawing'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Delete',
+            onPressed: () async {
+              await ProgressStore.instance.deleteDrawing(index);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: CustomPaint(
+            painter: GalleryPainter(ProgressStore.instance.gallery[index]),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Paints a saved drawing (JSON strokes) scaled to fit.
+class GalleryPainter extends CustomPainter {
+  GalleryPainter(this.strokes);
+  final List<Map<String, dynamic>> strokes;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
-    // Strokes were drawn on a larger canvas; scale them into the thumb.
     canvas.save();
     canvas.scale(size.width / 600, size.height / 600);
     for (final stroke in strokes) {
-      if (stroke.points.isEmpty) continue;
+      final points = (stroke['p'] as List<dynamic>? ?? [])
+          .map((v) => (v as num).toDouble())
+          .toList();
+      if (points.length < 2) continue;
       final paint = Paint()
-        ..color = stroke.colour
-        ..strokeWidth = stroke.width
+        ..color = Color((stroke['c'] as num?)?.toInt() ?? 0xFF000000)
+        ..strokeWidth = (stroke['w'] as num?)?.toDouble() ?? 10
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke;
-      final path = Path()
-        ..moveTo(stroke.points.first.dx, stroke.points.first.dy);
-      for (final p in stroke.points.skip(1)) {
-        path.lineTo(p.dx, p.dy);
+      final path = Path()..moveTo(points[0], points[1]);
+      for (var i = 2; i + 1 < points.length; i += 2) {
+        path.lineTo(points[i], points[i + 1]);
       }
-      if (stroke.points.length == 1) {
-        path.lineTo(stroke.points.first.dx + 0.1, stroke.points.first.dy);
-      }
+      if (points.length == 2) path.lineTo(points[0] + 0.1, points[1]);
       canvas.drawPath(path, paint);
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_ThumbPainter old) => true;
+  bool shouldRepaint(GalleryPainter old) => true;
 }
 
-/// Parent gate + settings. Returns true only after press-and-hold
-/// (2 seconds) and a correct simple maths answer.
+/// Parent gate. Returns true only after press-and-hold and a correct
+/// simple maths answer.
 Future<bool> showParentGate(BuildContext context) async {
   final random = Random();
   final a = 3 + random.nextInt(7);
@@ -160,47 +199,86 @@ Future<bool> showParentGate(BuildContext context) async {
   return result ?? false;
 }
 
-class ParentSettingsScreen extends StatefulWidget {
+/// Parent settings, persisted on device and wired to audio.
+class ParentSettingsScreen extends StatelessWidget {
   const ParentSettingsScreen({super.key});
 
   @override
-  State<ParentSettingsScreen> createState() => _ParentSettingsScreenState();
-}
-
-class _ParentSettingsScreenState extends State<ParentSettingsScreen> {
-  String _language = 'Both (Urdu + English)';
-  String _ageMode = 'Baray Artist (5–7)';
-  String _talk = 'Normal';
-  bool _sound = true;
-
-  @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text('Parent Settings',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        const Text(
-          'Kids Drawing mein koi ads, chat, external links ya bache ka '
-          'data nahi hai. Sab kuch offline aur device par rehta hai.',
-        ),
-        const SizedBox(height: 20),
-        _choice('Zuban / Language', _language,
-            ['Both (Urdu + English)', 'Sirf Urdu', 'English only'],
-            (v) => setState(() => _language = v)),
-        _choice('Age mode', _ageMode,
-            ['Chhotay Artist (3–4)', 'Baray Artist (5–7)'],
-            (v) => setState(() => _ageMode = v)),
-        _choice('Avatar ki baatein', _talk, ['Normal', 'Kam', 'Band'],
-            (v) => setState(() => _talk = v)),
-        SwitchListTile(
-          title: const Text('Awaz / Sound'),
-          subtitle: const Text('Human voice clips, robotic awaz kabhi nahi'),
-          value: _sound,
-          onChanged: (v) => setState(() => _sound = v),
-        ),
-      ],
+    final settings = AppSettings.instance;
+    return AnimatedBuilder(
+      animation: settings,
+      builder: (context, _) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Parent Settings',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text(
+            'Kids Drawing mein koi ads, chat, external links ya bache ka '
+            'data nahi hai. Sab kuch offline aur device par rehta hai. '
+            'Character voices English mein generated hain; Urdu lines '
+            'human recording ke liye tayyar hain.',
+          ),
+          const SizedBox(height: 20),
+          _choice('Zuban / Language', settings.language,
+              ['Both (Urdu + English)', 'Sirf Urdu', 'English only'], (v) {
+            settings.language = v;
+            settings.save();
+          }),
+          _choice('Age mode', settings.ageMode,
+              ['Chhotay Artist (3–4)', 'Baray Artist (5–7)'], (v) {
+            settings.ageMode = v;
+            settings.save();
+          }),
+          _choice('Avatar ki baatein', settings.talkAmount,
+              ['Normal', 'Kam', 'Band'], (v) {
+            settings.talkAmount = v;
+            settings.voiceOn = v != 'Band';
+            settings.save();
+          }),
+          SwitchListTile(
+            title: const Text('Character voices'),
+            subtitle: const Text('Har character ki apni awaz'),
+            value: settings.voiceOn,
+            onChanged: (v) {
+              settings.voiceOn = v;
+              settings.save();
+            },
+          ),
+          SwitchListTile(
+            title: const Text('Calm background music'),
+            subtitle: const Text('Halki si sukoon wali dhun'),
+            value: settings.musicOn,
+            onChanged: (v) async {
+              settings.musicOn = v;
+              await settings.save();
+              await AudioService.instance.applyMusicSettings();
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Icon(Icons.volume_down),
+                Expanded(
+                  child: Slider(
+                    value: settings.musicVolume,
+                    min: 0,
+                    max: 0.8,
+                    onChanged: (v) async {
+                      settings.musicVolume = v;
+                      await settings.save();
+                      await AudioService.instance.applyMusicSettings();
+                    },
+                  ),
+                ),
+                const Icon(Icons.volume_up),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -7,6 +7,7 @@ import 'drawing_canvas.dart';
 import 'home.dart';
 import 'l10n.dart';
 import 'stories_data.dart';
+import 'theme3d.dart';
 import 'ui_strings.dart';
 
 /// Colouring stories: colour a page, the story moves forward, and
@@ -139,14 +140,22 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     // New hand-drawn line-art page for this part of the story.
     final pageArt = storyPageAsset(story.id, _page);
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title:
             Text(
               '${story.title(isUrdu)} — '
               '${isUrdu ? 'صفحہ' : 'Page'} ${_page + 1}/${story.pages.length}',
             ),
       ),
-      body: SafeArea(
+      body: Screen3D(
+        accent: 'stories',
+        child: Padding(
+          padding: const EdgeInsets.only(top: kToolbarHeight),
+          child: SafeArea(
         child: Column(
           children: [
             CharacterHeader(characterId: story.narrator),
@@ -213,6 +222,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

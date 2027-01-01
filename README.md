@@ -32,7 +32,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - 5 animated friends (Noor, Coco, Bobo, Zimal, Haroon) with close-up 3D
   portraits, own voices, lip-sync and 50 lines each, everywhere in the app
 - Soft **3D look** across the whole app: warm gradient backgrounds, layered
-  depth cards, pressable buttons, per-section colour identities
+  depth cards, pressable buttons, per-section colour identities — and every
+  activity screen (all 7 games, the story reader, Art Lab activities and the
+  learning board) sits on its own 3D gradient with a floating app bar
 - **Onboarding** with an offline child profile (name, age, best friend,
   language) — stored on the device only, no account, no photo
 - **Adventure path:** each finished step unlocks the next activity

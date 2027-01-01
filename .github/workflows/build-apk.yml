@@ -44,7 +44,11 @@ jobs:
           flutter analyze --no-fatal-infos > analyze.log 2>&1
           ANALYZE=$?
           cat analyze.log
-          grep -E "error •" analyze.log | head -30 | while IFS= read -r line; do
+          # Analyzer issues use "severity • message • file • code"; raw
+          # compiler/parser failures use "Error: ...". Surface both, plus
+          # warnings, so a red run always explains itself on the run page.
+          grep -E "error •|warning •|^Error:|^ *Error:" analyze.log \
+            | head -30 | while IFS= read -r line; do
             echo "::error::$line"
           done
           flutter test > test.log 2>&1

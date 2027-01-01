@@ -13,8 +13,8 @@ never robotic text-to-speech.
 
 ## The five friends (approved 2027-01-01)
 
-Total 5 avatars: 3 animals (Noor, Coco, Bholu) and 2 human children
-(Zara and Ayaan), all in the launch version with a small, high-quality
+Total 5 avatars: 3 animals (Noor, Coco, Bobo) and 2 human children
+(Zimal and Haroon), all in the launch version with a small, high-quality
 animation set each.
 
 ### 1. Noor — the calm rabbit (main guide, launch)
@@ -43,7 +43,7 @@ animation set each.
   "Well done! You chose exactly the right colour!"
 - Animations: head bob while talking, feather flutter, happy spin
 
-### 3. Bholu — the kind bear (shapes and numbers, launch)
+### 3. Bobo — the kind bear (shapes and numbers, launch)
 
 - Look: chubby honey-brown bear cub, blue overalls, round belly
 - Personality: slow, kind, counts on his fingers, celebrates small steps
@@ -54,7 +54,7 @@ animation set each.
   "Tum ne teen sitare banaye, shabash!" / "You made three stars, well done!"
 - Animations: counting fingers, belly laugh, thumbs up, sitting down calmly
 
-### 4. Zara — the human child friend (peer learner, launch)
+### 4. Zimal (زِمَل) — the human girl friend (peer learner, launch)
 
 Added by owner request on 2027-01-01: one human child avatar alongside
 the animal friends, so children also see a friend like themselves.
@@ -80,21 +80,21 @@ the animal friends, so children also see a friend like themselves.
   she asks the child to choose a colour or stamp for *her* drawing and
   appreciates the help; sometimes her line goes outside the shape and she
   models calm recovery; she celebrates the child's work like a friend,
-  while Noor/Coco/Bholu guide and teach.
+  while Noor/Coco/Bobo guide and teach.
 - Animations: wave, painting stroke in the air, thinking with chin on hand,
   small happy dance, clap, shrug-and-smile after a mistake, thumbs up.
 - Voice: the same warm female human artist in a gentle younger variation.
   No real child's voice is recorded.
 - Later customisation (parent-approved): skin tone, hairstyle and outfit
-  colour choices for Zara, so more children see themselves. No photo upload,
+  colour choices for Zimal, so more children see themselves. No photo upload,
   ever.
-- Safety: Zara is clearly a fictional cartoon friend. She never claims to
+- Safety: Zimal is clearly a fictional cartoon friend. She never claims to
   be a real child, never asks personal questions, and follows every avatar
   safety rule below.
 
-### 5. Ayaan — the human boy friend (curious learner, launch)
+### 5. Haroon — the human boy friend (curious learner, launch)
 
-Added by owner request on 2027-01-01, together with Zara: boy and girl
+Added by owner request on 2027-01-01, together with Zimal: boy and girl
 human avatars plus 3 animals, total 5.
 
 - Look: 6-year-old boy, warm brown skin, big brown eyes, short wavy black
@@ -102,7 +102,7 @@ human avatars plus 3 animals, total 5.
   overalls, one shoe lace always a little loose. Original 3D animated-film
   style design, cute, calm and curious.
 - Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
-  karein to?" and learns alongside the child, like Zara.
+  karein to?" and learns alongside the child, like Zimal.
 - Skill he teaches: English letters and Urdu haroof tracing, curiosity,
   problem-solving, memory ("kal hum ne konsa harf seekha tha?") and
   patience when something is hard.
@@ -115,20 +115,20 @@ human avatars plus 3 animals, total 5.
   "Wow, you finished 'B'! Now my turn, watch how I draw it."
   "Agar neela aur peela mila dein to kya hoga? Chalo dekhte hain… hara!" /
   "What happens if we mix blue and yellow? Let's see… green!"
-- His brain: co-learner like Zara, with a curiosity twist. He suggests
+- His brain: co-learner like Zimal, with a curiosity twist. He suggests
   small experiments (mix two colours, count the stars, trace one more
   letter), remembers yesterday's letter on the device, and if tracing is
   too hard he calmly suggests an easier letter instead of pushing.
-- Together with Zara: sometimes both human friends appear, take turns,
+- Together with Zimal: sometimes both human friends appear, take turns,
   appreciate each other and invite the child in — modelling friendship,
-  turn-taking and kind words. Example: Zara: "Ayaan, tum pehle rang chuno."
-  Ayaan: "Shukriya Zara! Ab tumhari baari, dost, tum konsa rang chunoge?"
+  turn-taking and kind words. Example: Zimal: "Haroon, tum pehle rang chuno."
+  Haroon: "Shukriya Zimal! Ab tumhari baari, dost, tum konsa rang chunoge?"
 - Animations: wave, curious head tilt, paintbrush twirl, tracing in the
-  air, proud nod, gentle high-five with Zara.
+  air, proud nod, gentle high-five with Zimal.
 - Voice: warm human artist in a gentle young boy variation, recorded by an
   adult. No real child's voice is recorded.
 - Later customisation (parent-approved): skin tone, hairstyle and outfit
-  colour choices, same as Zara. No photo upload, ever.
+  colour choices, same as Zimal. No photo upload, ever.
 - Safety: clearly a fictional cartoon friend, never claims to be a real
   child, follows every avatar safety rule below.
 
@@ -148,8 +148,8 @@ How it works:
    picture, how many stars, which letter. Praise is specific, never empty:
    "Tum ne seb ko laal rang diya, shabash!" not just "Good."
 3. **Personality filter** — the same moment sounds different per avatar:
-   Noor soothes, Coco teaches the word, Bholu counts, Zara shares the
-   feeling, Ayaan gets curious and connects to yesterday's learning.
+   Noor soothes, Coco teaches the word, Bobo counts, Zimal shares the
+   feeling, Haroon gets curious and connects to yesterday's learning.
 4. **No repetition** — each trigger has several lines per avatar per
    language; the brain rotates them and avoids repeating the last line.
 5. **Language** — Urdu, English or Both mode applies to avatars too.
@@ -160,8 +160,8 @@ How it works:
 7. **Memory (local only)** — the brain remembers on the device: favourite
    colour, last letter practised, drawings saved. No account, no cloud,
    no child data leaves the phone.
-8. **Difficulty sense** — if tracing is too hard, Ayaan suggests an easier
-   letter; if colouring is finished quickly, Zara offers a small challenge.
+8. **Difficulty sense** — if tracing is too hard, Haroon suggests an easier
+   letter; if colouring is finished quickly, Zimal offers a small challenge.
 
 ### Safety rules for avatar dialogue (non-negotiable)
 
@@ -176,7 +176,7 @@ How it works:
 ## Production plan
 
 1. Concept art for all 5 (original designs, 3D animated-film look)
-2. Owner approves all 5 avatars' looks (Noor, Coco, Bholu, Zara, Ayaan)
+2. Owner approves all 5 avatars' looks (Noor, Coco, Bobo, Zimal, Haroon)
 3. 3D models, rigging, and a small animation set per avatar:
    idle, wave, talk, clap/celebrate, think, sleepy
 4. Render as lightweight transparent animations for Flutter
@@ -187,9 +187,14 @@ How it works:
    variations per avatar, consistent volume, written artist consent
 7. Test with real children: do they understand, smile, and stay calm?
 
+Individual concept images (from concept sheet v1, saved locally):
+assets/avatars/individual/noor.png, coco.png, bobo.png, zimal.png,
+haroon.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
+girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
+
 ## Decisions for owner
 
-1. Avatar roster approved: Noor, Coco, Bholu, Zara, Ayaan — total 5.
+1. Avatar roster approved: Noor, Coco, Bobo, Zimal, Haroon — total 5.
 2. Concept designs for all 5 next, owner approves looks before 3D work.
 3. Avatar voices: one female artist doing gentle variations (recommended),
    or a different artist per avatar?

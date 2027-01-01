@@ -13,7 +13,7 @@ Decisions locked on 2027-01-01:
 - Screens, layout, colours, fonts, big touch targets
 - Voice plan: phrase list in Urdu and English, recorded by a human voice artist
 - Safety and parent-gate rules
-- Avatars: 5 cute, calm, original 3D-style friends (3 animals + girl Zara + boy Ayaan) with own dialogues,
+- Avatars: 5 cute, calm, original 3D-style friends (3 animals + girl Zimal + boy Haroon) with own dialogues,
   skills and a scripted dialogue brain (see docs/avatars.md)
 - Done when: owner approves features, screens and app name
   (approved 2027-01-01: Kids Drawing, combo features, avatars added)

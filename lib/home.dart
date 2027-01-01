@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
+import 'badges.dart';
+import 'badges_screen.dart';
 import 'avatar_animation.dart';
 import 'characters.dart';
 import 'daily.dart';
@@ -154,6 +156,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 14),
+            _BadgeStrip(),
           ],
         );
       },
@@ -482,6 +486,98 @@ class _DailyCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+/// A small shelf of the newest reward badges, with a tap into the full
+/// shelf. Locked badges show gentle progress, never a red cross.
+class _BadgeStrip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ProgressStore.instance,
+      builder: (context, _) {
+        final earned = kBadges.where(badgeUnlocked).toList();
+        final next = badgesInProgress();
+        final showcase = [
+          ...earned.reversed.take(4),
+          ...next.take(2),
+        ];
+        return GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const BadgeShelfScreen()),
+          ),
+          child: DepthCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon3D(emoji: '🏆', size: 42),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        isUrdu
+                            ? 'انعام: ${num3(earned.length)} / ${num3(kBadges.length)}'
+                            : 'Rewards: ${earned.length} of ${kBadges.length}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: K3D.ink,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: K3D.inkSoft,
+                      size: 26,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final badge in showcase)
+                      Container(
+                        width: 46,
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: badgeUnlocked(badge)
+                                ? K3D.mint
+                                : K3D.creamDeep,
+                            width: 2.5,
+                          ),
+                        ),
+                        child: Opacity(
+                          opacity: badgeUnlocked(badge) ? 1 : 0.4,
+                          child: Text(badge.emoji,
+                              style: const TextStyle(fontSize: 22)),
+                        ),
+                      ),
+                    if (showcase.isEmpty)
+                      Text(
+                        isUrdu
+                            ? 'پہلا انعام جیتنے کے لیے ایک قدم مکمل کرو!'
+                            : 'Finish one step to win your first badge!',
+                        style: const TextStyle(
+                            fontSize: 13, color: K3D.inkSoft),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -65,6 +65,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   Art Lab skill, a story, a game or a drawing prompt) picked by the date, so it
   changes every day with no network and no account — plus a gentle 🔥 streak
   that never punishes a missed day
+- **Reward badges:** a shelf of 12 trophies earned from real progress
+  (first drawing, ten stars, three days in a row, a whole story…) with plain
+  progress bars — earned badges are never taken away
 - **Parent report:** the parent area opens with "what your child has
   finished" — stars, drawings saved, first steps ticked off, story pages read
   and Art Lab skills practised — read from the device, never uploaded

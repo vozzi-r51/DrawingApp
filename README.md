@@ -5,7 +5,7 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - **Platforms:** Android and iPhone (one Flutter codebase), plus web build
 - **Languages:** Urdu (اردو) and English, switchable any time — the whole
   layout flips to right-to-left in Urdu, and **every** child-facing line is
-  translated: games, Art Lab (all 50 skills), stories (all 18 pages), the
+  translated: games, Art Lab (all 50 skills), stories (all 24 pages), the
   learning tracker and the story reader
 - **Voices:** Each of the 5 characters has their own English voice
   (72 clips) with lip-sync animation while speaking.
@@ -50,8 +50,10 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - **Quick Colour** uses the same canvas: four very simple first pages
   (apple, fish, house, flower) for the littlest artists
 - 50 drawing/colouring skills with stars saved on device
-- 3 colouring stories (6 pages each), narrated page by page as the
-  child colours, each page with its own hand-drawn line art
+- 4 colouring stories (6 pages each, **24 hand-drawn pages**), narrated page
+  by page as the child colours and fully bilingual: *Noor and the Lost Star*,
+  *Haroon and the Rainbow Rocket*, *Zimal and the Fairy Garden* and
+  *Bobo and the Honey Hunt*
 - 10 child-friendly games (Colour by Number, Guess the Colour, Shape Hunt,
   Memory Match, Finish the Picture, Bubble Pop, Odd One Out, **Count and Tap**,
   **First Letter**, **Pattern Path**) — each with its own animated friend and

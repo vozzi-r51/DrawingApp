@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
+import 'home.dart';
 import 'l10n.dart';
 import 'parent_report.dart';
 import 'profile.dart';
@@ -23,47 +24,70 @@ class GalleryScreen extends StatelessWidget {
       animation: ProgressStore.instance,
       builder: (context, _) {
         final drawings = ProgressStore.instance.gallery;
+        // A friend is always present, even before the first drawing.
+        final header = const CharacterHeader(
+          characterId: 'haroon',
+          feature: 'draw',
+        );
         if (drawings.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'Your gallery is empty.\nMake a drawing and tap Save, '
-                'and your picture will stay safe here!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+          return Column(
+            children: [
+              header,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      isUrdu
+                          ? 'گیلری ابھی خالی ہے۔\nایک ڈرائنگ بناؤ اور محفوظ کرو، '
+                              'تمہاری تصویر یہاں محفوظ رہے گی!'
+                          : 'Your gallery is empty.\nMake a drawing and tap Save, '
+                              'and your picture will stay safe here!',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 19, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           );
         }
-        return GridView.builder(
-          padding: const EdgeInsets.all(12),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-          ),
-          itemCount: drawings.length,
-          itemBuilder: (context, i) => Card(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => _GalleryViewScreen(index: i),
+        return Column(
+          children: [
+            header,
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: CustomPaint(
-                  painter: GalleryPainter(drawings[i]),
-                  child: const SizedBox.expand(),
+                itemCount: drawings.length,
+                itemBuilder: (context, i) => Card(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => _GalleryViewScreen(index: i),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: CustomPaint(
+                        painter: GalleryPainter(drawings[i]),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       },
     );
@@ -78,11 +102,11 @@ class _GalleryViewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Drawing'),
+        title: Text(isUrdu ? 'میری ڈرائنگ' : 'My Drawing'),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete',
+            tooltip: isUrdu ? 'مٹا دو' : 'Delete',
             onPressed: () async {
               await ProgressStore.instance.deleteDrawing(index);
               if (context.mounted) Navigator.pop(context);

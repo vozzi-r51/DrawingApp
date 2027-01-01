@@ -373,8 +373,17 @@ class _MenuTile extends StatelessWidget {
 
 /// The friend header used at the top of every activity screen.
 class CharacterHeader extends StatelessWidget {
-  const CharacterHeader({super.key, required this.characterId});
+  const CharacterHeader({
+    super.key,
+    required this.characterId,
+    this.feature = 'home',
+  });
+
   final String characterId;
+
+  /// Which feature's approved lines this friend speaks on tap
+  /// (draw, colour, fill, games, stories, skills, learn, home…).
+  final String feature;
 
   @override
   Widget build(BuildContext context) {
@@ -391,8 +400,7 @@ class CharacterHeader extends StatelessWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () =>
-                        AudioService.instance.say(characterId, 'home'),
+                    onTap: () => AudioService.instance.say(characterId, feature),
                     child: AnimatedAvatar(
                       assetPath: character.imageAsset,
                       size: 62,

@@ -28,7 +28,7 @@ class _DesignsScreenState extends State<DesignsScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const CharacterHeader(characterId: 'zimal'),
+        const CharacterHeader(characterId: 'zimal', feature: 'colour'),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: TextField(

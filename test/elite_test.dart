@@ -40,8 +40,8 @@ void main() {
     }
   });
 
-  test('3 colouring stories with 5+ narrated pages each', () {
-    expect(kStories.length, 3);
+  test('4 colouring stories with 5+ narrated pages each', () {
+    expect(kStories.length, 4);
     for (final story in kStories) {
       expect(story.pages.length, greaterThanOrEqualTo(5));
       for (final page in story.pages) {

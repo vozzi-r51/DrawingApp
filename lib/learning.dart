@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'home.dart';
 import 'l10n.dart';
 import 'profile.dart';
 import 'theme3d.dart';
@@ -63,6 +64,12 @@ class _LearningScreenState extends State<LearningScreen> {
     final item = _items[_index];
     return Column(
       children: [
+        // An animated friend leads every subject: Coco for letters, Bobo
+        // for numbers. Tapping speaks a learning line in their own voice.
+        CharacterHeader(
+          characterId: _tab == 0 ? 'coco' : 'bobo',
+          feature: 'learn',
+        ),
         Padding(
           padding: const EdgeInsets.all(12),
           child: SegmentedButton<int>(

@@ -653,6 +653,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
     final flat = _pattern.expand((row) => row).toList();
     return _GameScaffold(
       titleEn: 'Colour by Number',
+      accent: 'colour',
       friendId: 'noor',
       onReplay: _reset,
       child: Stack(
@@ -962,6 +963,7 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     final character = _characters[_praiseIndex % _characters.length];
     return _GameScaffold(
       titleEn: 'Guess the Colour',
+      accent: 'designs',
       friendId: 'coco',
       onReplay: _reset,
       child: Stack(
@@ -1259,6 +1261,7 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Shape Hunt',
+      accent: 'skills',
       friendId: 'bobo',
       onReplay: _reset,
       child: Stack(
@@ -1450,6 +1453,7 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     final pairsFound = _matched.length ~/ 2;
     return _GameScaffold(
       titleEn: 'Memory Match',
+      accent: 'games',
       friendId: 'zimal',
       onReplay: _reset,
       child: Stack(
@@ -1624,6 +1628,7 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Finish the Picture',
+      accent: 'draw',
       friendId: 'haroon',
       onReplay: _reset,
       child: Stack(
@@ -2082,6 +2087,7 @@ class _BubblePopGameState extends State<_BubblePopGame> {
     final target = _bubbleColours[_targetIndex];
     return _GameScaffold(
       titleEn: 'Bubble Pop',
+      accent: 'stories',
       friendId: 'coco',
       onReplay: _reset,
       child: Column(
@@ -2215,6 +2221,7 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Odd One Out',
+      accent: 'gallery',
       friendId: 'noor',
       onReplay: _reset,
       child: Column(

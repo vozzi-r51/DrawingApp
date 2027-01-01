@@ -1,9 +1,15 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
 import 'main.dart' show KidColour, kColours, kBrushSizes;
+import 'l10n.dart';
+import 'profile.dart';
 
 /// Smooth shared drawing/colouring canvas used by Draw, Designs,
 /// Stories and Skills. RepaintBoundary + point thinning keep it fast
@@ -53,6 +59,16 @@ class DrawingCanvas extends StatefulWidget {
 
 class DrawingCanvasState extends State<DrawingCanvas> {
   final List<CanvasStroke> strokes = [];
+
+  /// Rasterised layer that holds everything already bucket-filled, so a
+  /// fill survives further drawing (and undo never removes a fill).
+  ui.Image? _base;
+
+  /// Bucket ("quick fill") tool: tap a region and it fills with colour.
+  bool _fillMode = false;
+  bool _filling = false;
+  Size _canvasSize = Size.zero;
+
   KidColour _selected = kColours.first;
   double _brushSize = kBrushSizes[1];
   bool _eraser = false;
@@ -61,7 +77,114 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 
   int get totalPoints => strokes.fold(0, (sum, s) => sum + s.points.length);
 
-  void clear() => setState(strokes.clear);
+  void clear() => setState(() {
+        strokes.clear();
+        _base?.dispose();
+        _base = null;
+      });
+
+  @override
+  void dispose() {
+    _base?.dispose();
+    super.dispose();
+  }
+
+  /// Tap-to-fill: rasterise what is on the page, flood-fill the tapped
+  /// region with the chosen colour, and keep the result as the new base
+  /// layer. Works for free drawing, designs, colouring pages and stories
+  /// — the same canvas is used everywhere.
+  Future<void> _bucketFill(Offset point) async {
+    if (_filling) return;
+    final size = _canvasSize;
+    if (size.width < 4 || size.height < 4) return;
+    setState(() => _filling = true);
+    try {
+      final w = size.width.round();
+      final h = size.height.round();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder, Offset.zero & size);
+      _StrokesPainter(strokes, _base).paint(canvas, size);
+      widget.outlinePainter?.paint(canvas, size);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(w, h);
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      picture.dispose();
+      if (data == null) return;
+
+      final pixels = data.buffer.asUint8List();
+      final sx = point.dx.round().clamp(0, w - 1);
+      final sy = point.dy.round().clamp(0, h - 1);
+      final argb = _selected.colour.toARGB32();
+      _floodFill(
+        pixels,
+        w,
+        h,
+        sx,
+        sy,
+        (argb >> 16) & 0xFF,
+        (argb >> 8) & 0xFF,
+        argb & 0xFF,
+      );
+
+      final completer = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        pixels,
+        w,
+        h,
+        ui.PixelFormat.rgba8888,
+        completer.complete,
+      );
+      final filled = await completer.future;
+      if (!mounted) {
+        filled.dispose();
+        return;
+      }
+      setState(() {
+        _base?.dispose();
+        _base = filled;
+        strokes.clear();
+      });
+      _notify();
+      AudioService.instance.say(widget.voiceCharacter, 'fill');
+    } catch (_) {
+      // Filling is a bonus: if this device cannot rasterise, keep drawing.
+    } finally {
+      if (mounted) setState(() => _filling = false);
+    }
+  }
+
+  /// Scanline-style flood fill with a tolerance for anti-aliased edges.
+  static void _floodFill(Uint8List px, int w, int h, int sx, int sy, int fr,
+      int fg, int fb) {
+    final start = (sy * w + sx) * 4;
+    final tr = px[start];
+    final tg = px[start + 1];
+    final tb = px[start + 2];
+    const tolerance = 64;
+    final seen = Uint8List(w * h);
+    final stack = <int>[sy * w + sx];
+    while (stack.isNotEmpty) {
+      final p = stack.removeLast();
+      if (seen[p] == 1) continue;
+      seen[p] = 1;
+      final i = p * 4;
+      final dr = (px[i] - tr).abs();
+      final dg = (px[i + 1] - tg).abs();
+      final db = (px[i + 2] - tb).abs();
+      if (dr + dg + db > tolerance) continue;
+      px[i] = fr;
+      px[i + 1] = fg;
+      px[i + 2] = fb;
+      px[i + 3] = 255;
+      final x = p % w;
+      final y = p ~/ w;
+      if (x > 0) stack.add(p - 1);
+      if (x < w - 1) stack.add(p + 1);
+      if (y > 0) stack.add(p - w);
+      if (y < h - 1) stack.add(p + w);
+    }
+  }
 
   Future<void> saveToGallery() async {
     if (strokes.isEmpty) return;
@@ -75,6 +198,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   void _notify() => widget.onStrokeCount?.call(totalPoints, strokes.length);
 
   void _down(Offset point) {
+    // Finishing any real stroke moves the adventure path forward.
+    PlayerStore.instance
+        .complete(widget.outlinePainter == null ? 'draw1' : 'designs1');
     setState(() {
       if (_stamp != null) {
         strokes.add(CanvasStroke(_selected.colour, 0, stamp: _stamp)
@@ -114,7 +240,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       AudioService.instance.speakClip(
         widget.voiceCharacter,
         clip,
-        en: 'This is ${colour.english}. Well done!',
+        en: isUrdu
+            ? 'یہ ${colour.name} ہے۔ شاباش!'
+            : 'This is ${colour.english}. Well done!',
       );
     }
   }
@@ -126,34 +254,52 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: RepaintBoundary(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: GestureDetector(
-                  onPanStart: (d) => _down(d.localPosition),
-                  onPanUpdate: (d) => _move(d.localPosition),
-                  onTapDown: (d) {
-                    if (_stamp != null) _down(d.localPosition);
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CustomPaint(
-                        painter: _StrokesPainter(strokes),
-                        child: const SizedBox.expand(),
-                      ),
-                      if (widget.outlinePainter != null)
-                        IgnorePointer(
-                          child: CustomPaint(
-                            painter: widget.outlinePainter,
-                            child: const SizedBox.expand(),
-                          ),
+            child: LayoutBuilder(builder: (context, constraints) {
+              _canvasSize = constraints.biggest;
+              return RepaintBoundary(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: GestureDetector(
+                    onPanStart: (d) {
+                      if (!_fillMode) _down(d.localPosition);
+                    },
+                    onPanUpdate: (d) {
+                      if (!_fillMode) _move(d.localPosition);
+                    },
+                    onTapDown: (d) {
+                      if (_fillMode) {
+                        _bucketFill(d.localPosition);
+                        return;
+                      }
+                      if (_stamp != null) _down(d.localPosition);
+                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CustomPaint(
+                          painter: _StrokesPainter(strokes, _base),
+                          child: const SizedBox.expand(),
                         ),
-                    ],
+                        if (widget.outlinePainter != null)
+                          IgnorePointer(
+                            child: CustomPaint(
+                              painter: widget.outlinePainter,
+                              child: const SizedBox.expand(),
+                            ),
+                          ),
+                        if (_filling)
+                          const ColoredBox(
+                            color: Color(0x22FFFFFF),
+                            child: Center(
+                              child: CircularProgressIndicator(strokeWidth: 3),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
         ),
         _colourBar(),
@@ -211,13 +357,24 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
+            _tool(
+              selected: _fillMode,
+              onTap: () => setState(() {
+                _fillMode = !_fillMode;
+                _eraser = false;
+                _stamp = null;
+              }),
+              child: const Icon(Icons.format_color_fill_rounded, size: 28),
+            ),
             for (final size in kBrushSizes)
               _tool(
-                selected: _brushSize == size && !_eraser && _stamp == null,
+                selected:
+                    _brushSize == size && !_eraser && _stamp == null && !_fillMode,
                 onTap: () => setState(() {
                   _brushSize = size;
                   _eraser = false;
                   _stamp = null;
+                  _fillMode = false;
                 }),
                 child: Container(
                   width: size + 8,
@@ -235,6 +392,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                   onTap: () => setState(() {
                     _stamp = emoji;
                     _eraser = false;
+                    _fillMode = false;
                   }),
                   child: Text(emoji, style: const TextStyle(fontSize: 26)),
                 ),
@@ -243,6 +401,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
               onTap: () => setState(() {
                 _eraser = true;
                 _stamp = null;
+                _fillMode = false;
               }),
               child: const Icon(Icons.auto_fix_off, size: 28),
             ),
@@ -298,12 +457,24 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 }
 
 class _StrokesPainter extends CustomPainter {
-  _StrokesPainter(this.strokes);
+  _StrokesPainter(this.strokes, [this.base]);
   final List<CanvasStroke> strokes;
+
+  /// Already-filled layer (bucket fill), painted under the strokes.
+  final ui.Image? base;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    final image = base;
+    if (image != null) {
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        Offset.zero & size,
+        Paint()..filterQuality = FilterQuality.low,
+      );
+    }
     for (final stroke in strokes) {
       if (stroke.stamp != null) {
         final tp = TextPainter(

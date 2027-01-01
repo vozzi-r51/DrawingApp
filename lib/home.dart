@@ -4,104 +4,204 @@ import 'app_state.dart';
 import 'audio_service.dart';
 import 'avatar_animation.dart';
 import 'characters.dart';
+import 'l10n.dart';
+import 'profile.dart';
+import 'theme3d.dart';
 
-/// Home: all five animated friends, tap one to hear their own voice
-/// (with lip-sync), plus big menu cards into every activity.
+/// Home: the child's name, all five animated friends, today's adventure
+/// step, the star count and the big 3D menu into every activity.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpen});
 
   /// Opens a section by id: draw, designs, games, stories, skills,
-  /// learn, gallery.
+  /// learn, gallery, colour.
   final void Function(String section) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text(
-          'Hello, little artist!',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-        ),
-        const Text(
-          'Tap a friend to hear their voice!',
-          style: TextStyle(fontSize: 16),
-        ),
-        const SizedBox(height: 14),
-        _FriendsRow(),
-        const SizedBox(height: 10),
-        _SpeechBubble(),
-        const SizedBox(height: 18),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.25,
+    final profile = PlayerStore.instance.profile;
+    final childName = profile.name.trim();
+    return AnimatedBuilder(
+      animation: PlayerStore.instance,
+      builder: (context, _) {
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
           children: [
-            _MenuCard('🎨', 'Draw', 'Make a drawing', () => onOpen('draw')),
-            _MenuCard('🖼️', 'Designs', '1200+ pictures to colour',
-                () => onOpen('designs')),
-            _MenuCard('🎮', 'Games', 'Colourful games', () => onOpen('games')),
-            _MenuCard('📖', 'Stories', 'Colour and hear a story',
-                () => onOpen('stories')),
-            _MenuCard('⭐', '50 Skills', 'Learn drawing, win stars',
-                () => onOpen('skills')),
-            _MenuCard(
-                '🔤', 'Learn', 'Letters and numbers', () => onOpen('learn')),
-            _MenuCard(
-                '💾', 'My Gallery', 'Saved artwork', () => onOpen('gallery')),
-            _MenuCard('🦋', 'Quick Colour', 'Apple, fish, house, flower',
-                () => onOpen('colour')),
-          ],
-        ),
-        const SizedBox(height: 16),
-        AnimatedBuilder(
-          animation: ProgressStore.instance,
-          builder: (context, _) => Card(
-            child: ListTile(
-              leading: const Text('⭐', style: TextStyle(fontSize: 30)),
-              title: Text('Your stars: ${ProgressStore.instance.totalStars}'),
-              subtitle: const Text('Finish skills and collect stars!'),
+            DepthCard(
+              colors: const [Color(0xFFFFF1DC), Color(0xFFFFE2C4)],
+              child: Row(
+                children: [
+                  const Icon3D(emoji: '🌟', size: 56),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          childName.isEmpty
+                              ? t('home.hello')
+                              : '${t('home.hello')}, $childName!',
+                          style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: K3D.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(t('home.tapFriend'),
+                            style: const TextStyle(
+                                fontSize: 14, color: K3D.inkSoft)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
-      ],
+            const SizedBox(height: 14),
+            _FriendsRow(),
+            const SizedBox(height: 10),
+            const _SpeechBubble(),
+            const SizedBox(height: 16),
+            _AdventureCard(onOpen: onOpen),
+            const SizedBox(height: 16),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.92,
+              children: [
+                _MenuTile(
+                    section: 'draw',
+                    emoji: '🎨',
+                    titleKey: 'menu.draw',
+                    subKey: 'menu.drawSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'colour',
+                    emoji: '🖌️',
+                    titleKey: 'menu.colour',
+                    subKey: 'menu.colourSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'designs',
+                    emoji: '🖼️',
+                    titleKey: 'menu.designs',
+                    subKey: 'menu.designsSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'stories',
+                    emoji: '📖',
+                    titleKey: 'menu.stories',
+                    subKey: 'menu.storiesSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'games',
+                    emoji: '🎮',
+                    titleKey: 'menu.games',
+                    subKey: 'menu.gamesSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'skills',
+                    emoji: '⭐',
+                    titleKey: 'menu.skills',
+                    subKey: 'menu.skillsSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'learn',
+                    emoji: '🔤',
+                    titleKey: 'menu.learn',
+                    subKey: 'menu.learnSub',
+                    onOpen: onOpen),
+                _MenuTile(
+                    section: 'gallery',
+                    emoji: '💾',
+                    titleKey: 'menu.gallery',
+                    subKey: 'menu.gallerySub',
+                    onOpen: onOpen),
+              ],
+            ),
+            const SizedBox(height: 14),
+            AnimatedBuilder(
+              animation: ProgressStore.instance,
+              builder: (context, _) => DepthCard(
+                child: Row(
+                  children: [
+                    const Icon3D(emoji: '⭐', size: 48),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${t('home.stars')}: ${num3(ProgressStore.instance.totalStars)}',
+                            style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: K3D.ink),
+                          ),
+                          Text(t('home.starsSub'),
+                              style: const TextStyle(
+                                  fontSize: 14, color: K3D.inkSoft)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
+/// The five friends, big and tappable, with lip-sync while talking.
 class _FriendsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String?>(
       valueListenable: AudioService.instance.speakingCharacter,
       builder: (context, speaking, _) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            for (final character in kCharacters)
-              GestureDetector(
-                onTap: () =>
-                    AudioService.instance.speak(character.id, 'greeting'),
-                child: Column(
-                  children: [
-                    AnimatedAvatar(
-                      assetPath: character.imageAsset,
-                      size: speaking == character.id ? 76 : 64,
-                      mood: speaking == character.id
-                          ? AvatarMood.talk
-                          : AvatarMood.idle,
-                      speaking: speaking == character.id,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(character.nameEn,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ],
+        return SizedBox(
+          height: 112,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            itemCount: kCharacters.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (context, i) {
+              final character = kCharacters[i];
+              final isSpeaking = speaking == character.id;
+              return GestureDetector(
+                onTap: () => AudioService.instance.say(character.id, 'home'),
+                child: SizedBox(
+                  width: 78,
+                  child: Column(
+                    children: [
+                      AnimatedAvatar(
+                        assetPath: character.imageAsset,
+                        size: 78,
+                        speaking: isSpeaking,
+                        mood: isSpeaking ? AvatarMood.talk : AvatarMood.idle,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        character.name(isUrdu),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            color: K3D.ink),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+              );
+            },
+          ),
         );
       },
     );
@@ -109,6 +209,8 @@ class _FriendsRow extends StatelessWidget {
 }
 
 class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble();
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -116,19 +218,22 @@ class _SpeechBubble extends StatelessWidget {
       builder: (context, line, _) {
         if (line == null) return const SizedBox.shrink();
         final character = characterById(line.character);
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFFFCCBC), width: 2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        return DepthCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          colors: const [Colors.white, Color(0xFFFFF7EC)],
+          child: Row(
             children: [
-              Text('${character.nameEn}: ${line.en}',
+              Text(character.name(isUrdu),
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
+                      fontWeight: FontWeight.w900, color: Color(0xFFF2734F))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(line.en,
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: K3D.ink)),
+              ),
             ],
           ),
         );
@@ -137,44 +242,136 @@ class _SpeechBubble extends StatelessWidget {
   }
 }
 
-class _MenuCard extends StatelessWidget {
-  const _MenuCard(this.emoji, this.title, this.subtitle, this.onTap);
-  final String emoji;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+/// Today's unlocked adventure step + progress along the path.
+class _AdventureCard extends StatelessWidget {
+  const _AdventureCard({required this.onOpen});
+  final void Function(String section) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final store = PlayerStore.instance;
+    final next = store.nextStep;
+    return DepthCard(
+      colors: const [Color(0xFFEAF7FF), Color(0xFFDDEEFF)],
+      onTap: next == null ? null : () => onOpen(next.section),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 38)),
-              const SizedBox(height: 6),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800)),
-              Text(subtitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13)),
+              Text(next?.emoji ?? '🏆', style: const TextStyle(fontSize: 26)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('home.today'),
+                        style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: K3D.inkSoft)),
+                    Text(
+                      next == null
+                          ? (isUrdu ? 'سب مہمیں مکمل!' : 'All adventures done!')
+                          : next.title(isUrdu),
+                      style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: K3D.ink),
+                    ),
+                  ],
+                ),
+              ),
+              if (next != null)
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Color(0xFF3E8ED0), size: 34),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: store.pathProgress,
+              minHeight: 10,
+              backgroundColor: Colors.white,
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFF64B5F6)),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${num3(store.finishedSteps)} / ${num3(store.totalSteps)}',
+            style: const TextStyle(fontSize: 13, color: K3D.inkSoft),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Small avatar + bubble header reused on activity screens, with
-/// lip-sync while that character's voice clip plays.
+/// One big 3D menu tile. Locked tiles show a padlock and a soft hint.
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.section,
+    required this.emoji,
+    required this.titleKey,
+    required this.subKey,
+    required this.onOpen,
+  });
+
+  final String section;
+  final String emoji;
+  final String titleKey;
+  final String subKey;
+  final void Function(String section) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final locked = !PlayerStore.instance.isUnlocked(section);
+    final colors = K3D.colorsFor(section);
+    return DepthCard(
+      locked: locked,
+      onTap: () => onOpen(section),
+      padding: const EdgeInsets.all(12),
+      colors: [
+        Color.lerp(Colors.white, colors.first, 0.10)!,
+        Color.lerp(Colors.white, colors.last, 0.18)!,
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon3D(
+                emoji: locked ? '🔒' : emoji,
+                size: 46,
+                colors: [colors.first, colors.last],
+              ),
+              const Spacer(),
+              if (!locked)
+                const Icon(Icons.chevron_right_rounded, color: K3D.inkSoft),
+            ],
+          ),
+          const Spacer(),
+          Text(t(titleKey),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 17, fontWeight: FontWeight.w900, color: K3D.ink)),
+          const SizedBox(height: 2),
+          Text(
+            locked ? t('home.lockedHint') : t(subKey),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12.5, color: K3D.inkSoft),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The friend header used at the top of every activity screen.
 class CharacterHeader extends StatelessWidget {
   const CharacterHeader({super.key, required this.characterId});
   final String characterId;
@@ -195,7 +392,7 @@ class CharacterHeader extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () =>
-                        AudioService.instance.speak(characterId, 'greeting'),
+                        AudioService.instance.say(characterId, 'home'),
                     child: AnimatedAvatar(
                       assetPath: character.imageAsset,
                       size: 62,
@@ -211,15 +408,24 @@ class CharacterHeader extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Colors.white, Color(0xFFFFF3E3)],
+                        ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                             color: const Color(0xFFFFCCBC), width: 2),
+                        boxShadow: K3D.depth(blur: 8, y: 4),
                       ),
                       child: Text(
-                        showLine ? line.en : character.catchphraseEn,
+                        showLine
+                            ? line.en
+                            : character.catchphrase(isUrdu),
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: K3D.ink),
                       ),
                     ),
                   ),

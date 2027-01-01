@@ -1,0 +1,140 @@
+import 'package:flutter/widgets.dart';
+
+import 'app_state.dart';
+
+/// Two languages for the whole app: English and Urdu.
+///
+/// Every visible string that is translated lives in [_strings]; the
+/// first value is English, the second is Urdu. [t] reads the language
+/// the parent (or onboarding) chose, so switching language rebuilds
+/// the app in one place (MaterialApp is wrapped in an AnimatedBuilder
+/// on AppSettings, see main.dart).
+class L10n {
+  L10n._();
+
+  /// key: [English, اردو]
+  static const Map<String, List<String>> _strings = {
+    // App shell
+    'app.title': ['Kids Drawing', 'بچوں کی ڈرائنگ'],
+    'nav.home': ['Home', 'گھر'],
+    'nav.draw': ['Draw', 'ڈرائنگ'],
+    'nav.designs': ['Designs', 'تصویریں'],
+    'nav.games': ['Games', 'کھیل'],
+    'nav.gallery': ['Gallery', 'گیلری'],
+    'appbar.music': ['Music on/off', 'موسیقی آن/آف'],
+    'appbar.parents': ['Parents', 'والدین'],
+    'common.locked': ['Locked', 'بند ہے'],
+    'common.unlocked': ['Open', 'کھلا ہے'],
+    'common.next': ['Next', 'آگے'],
+    'common.back': ['Back', 'پیچھے'],
+    'common.start': ['Start', 'شروع کریں'],
+    'common.save': ['Save', 'محفوظ کریں'],
+    'common.done': ['Done', 'ہو گیا'],
+
+    // Onboarding
+    'onb.welcome': ['Hello, little artist!', 'سلام، چھوٹے فنکار!'],
+    'onb.welcomeSub': [
+      'Let\'s meet your five friends. Everything stays on this device.',
+      'آئیں اپنے پانچ دوستوں سے ملیں۔ سب کچھ اسی موبائل میں رہتا ہے۔'
+    ],
+    'onb.name': ['What is your name?', 'تمہارا نام کیا ہے؟'],
+    'onb.nameHint': ['Type your name', 'اپنا نام لکھو'],
+    'onb.age': ['How old are you?', 'تم کتنے سال کے ہو؟'],
+    'onb.ageSub': [
+      'Little Artist 3–4 or Big Artist 5–7',
+      'چھوٹا فنکار ۳–۴ یا بڑا فنکار ۵–۷'
+    ],
+    'onb.friend': ['Pick your best friend', 'اپنا بہترین دوست چنو'],
+    'onb.language': ['Choose language', 'زبان چنیں'],
+    'onb.ready': ['All set!', 'سب تیار ہے!'],
+    'onb.readySub': [
+      'Tap a friend to hear their voice and start drawing.',
+      'دوست پر ہاتھ لگاؤ، اُس کی آواز سنو اور ڈرائنگ شروع کرو۔'
+    ],
+
+    // Home
+    'home.hello': ['Hello', 'سلام'],
+    'home.tapFriend': ['Tap a friend to hear their voice!', 'دوست پر ہاتھ لگاؤ اور اُس کی آواز سنو!'],
+    'home.stars': ['Your stars', 'تمہارے ستارے'],
+    'home.starsSub': ['Finish activities and collect stars!', 'کام مکمل کرو اور ستارے جمع کرو!'],
+    'home.today': ['Today\'s adventure', 'آج کی مہم'],
+    'home.lockedHint': ['Finish the step before it', 'پہلے والا کام مکمل کرو'],
+    'home.grown': ['You unlocked something new!', 'تم نے کچھ نیا کھول لیا!'],
+
+    // Menu cards
+    'menu.draw': ['Draw', 'ڈرائنگ'],
+    'menu.drawSub': ['Make a drawing', 'اپنی تصویر بناؤ'],
+    'menu.designs': ['Colouring', 'رنگ بھرو'],
+    'menu.designsSub': ['1000+ pictures to colour', '۱۰۰۰ سے زیادہ تصویریں'],
+    'menu.games': ['Games', 'کھیل'],
+    'menu.gamesSub': ['Fun and friendly games', 'مزے دار دوستانہ کھیل'],
+    'menu.stories': ['Stories', 'کہانیاں'],
+    'menu.storiesSub': ['Colour and hear a story', 'رنگ بھرو اور کہانی سنو'],
+    'menu.skills': ['Art Lab', 'آرٹ لیب'],
+    'menu.skillsSub': ['50 skills, win stars', '۵۰ ہنر، ستارے جیتو'],
+    'menu.learn': ['Learn', 'سیکھو'],
+    'menu.learnSub': ['Letters and numbers', 'حروف اور گنتی'],
+    'menu.gallery': ['My Gallery', 'میری گیلری'],
+    'menu.gallerySub': ['Saved artwork', 'محفوظ تصویریں'],
+    'menu.colour': ['Quick Colour', 'جلدی رنگ'],
+    'menu.colourSub': ['Apple, fish, house, flower', 'سیب، مچھلی، گھر، پھول'],
+
+    // Sections
+    'draw.hint': ['Draw with your finger', 'اپنی اُنگلی سے بناؤ'],
+    'designs.search': ['Search designs… fairy, rocket, fish', 'تصویر ڈھونڈو… پری، راکٹ، مچھلی'],
+    'designs.empty': ['No designs found. Try something else!', 'کچھ نہیں ملا۔ کچھ اور ڈھونڈو!'],
+    'gallery.empty': [
+      'Your gallery is empty.\nMake a drawing and tap Save!',
+      'گیلری خالی ہے۔\nڈرائنگ بنا کر محفوظ کریں!'
+    ],
+    'skills.title': ['Art Lab', 'آرٹ لیب'],
+    'stories.title': ['Stories', 'کہانیاں'],
+    'learn.title': ['Learn', 'سیکھو'],
+    'colour.title': ['Quick Colour', 'جلدی رنگ'],
+
+    // Parents
+    'parents.title': ['Parents', 'والدین'],
+    'parents.language': ['App language', 'ایپ کی زبان'],
+    'parents.voice': ['Character voices', 'کرداروں کی آواز'],
+    'parents.music': ['Background music', 'پس منظر موسیقی'],
+    'parents.volume': ['Music volume', 'موسیقی کی آواز'],
+    'parents.ageMode': ['Age mode', 'عمر کا انداز'],
+    'parents.talk': ['How much they talk', 'کتنی بات کریں'],
+    'parents.profile': ['Child profile (stays on device)', 'بچے کی پروفائل (اسی موبائل میں)'],
+    'parents.reset': ['Reset progress', 'پیش رفت صاف کریں'],
+    'parents.english': ['English', 'English'],
+    'parents.urdu': ['Urdu', 'اردو'],
+  };
+
+  static List<String> _pair(String key) =>
+      _strings[key] ?? const <String>['', ''];
+
+  /// Translated string for [key] in the currently chosen language.
+  static String text(String key) {
+    final pair = _pair(key);
+    final urdu = AppSettings.instance.language == 'ur';
+    final value = urdu ? pair[1] : pair[0];
+    return value.isEmpty ? pair[0] : value;
+  }
+}
+
+/// Short alias used all over the UI: `t('menu.draw')`.
+String t(String key) => L10n.text(key);
+
+/// True when the app is in Urdu: enables right-to-left layout.
+bool get isUrdu => AppSettings.instance.language == 'ur';
+
+TextDirection get appTextDirection =>
+    isUrdu ? TextDirection.rtl : TextDirection.ltr;
+
+/// A gentle numeric label in the chosen script (Urdu digits are
+/// familiar to children reading Urdu).
+String num3(int value) {
+  if (!isUrdu) return '$value';
+  const digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  return value
+      .toString()
+      .split('')
+      .map((d) => digits[int.parse(d)])
+      .join();
+}

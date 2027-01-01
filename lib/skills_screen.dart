@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
+
 import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
@@ -27,8 +29,9 @@ class SkillsScreen extends StatelessWidget {
           builder: (context, _) => Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              '50 Skills — your stars: '
-              '${ProgressStore.instance.totalStars} ⭐',
+              '${t('skills.title')} — '
+              '${isUrdu ? 'تمہارے ستارے' : 'your stars'}: '
+              '${num3(ProgressStore.instance.totalStars)} ⭐',
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
             ),
           ),

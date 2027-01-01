@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'profile.dart';
+
 /// Step 5 — Early learning: English letters and numbers.
 ///
 /// The child traces over a big soft character with a finger. Every item
@@ -83,8 +85,10 @@ class _LearningScreenState extends State<LearningScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: GestureDetector(
-                onPanStart: (d) =>
-                    setState(() => _traces.add([d.localPosition])),
+                onPanStart: (d) {
+                  PlayerStore.instance.complete('learn1');
+                  setState(() => _traces.add([d.localPosition]));
+                },
                 onPanUpdate: (d) => setState(() {
                   if (_traces.isNotEmpty) _traces.last.add(d.localPosition);
                   if (_traces.expand((t) => t).length == 40) {

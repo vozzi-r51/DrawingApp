@@ -36,10 +36,29 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # Analyse + test, and re-print any failure as a GitHub annotation so
+      # the exact compile/test error is visible on the run page.
       - name: Analyze and test
         run: |
-          flutter analyze --no-fatal-infos
-          flutter test
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          ANALYZE=$?
+          cat analyze.log
+          grep -E "error •" analyze.log | head -30 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+          flutter test > test.log 2>&1
+          TEST=$?
+          cat test.log
+          if [ $TEST -ne 0 ]; then
+            grep -E "Error|error •|Expected:|Actual:|failed" test.log | head -20 | while IFS= read -r line; do
+              echo "::error::test: $line"
+            done
+          fi
+          if [ $ANALYZE -ne 0 ] || [ $TEST -ne 0 ]; then
+            echo "::error::analyze=$ANALYZE test=$TEST"
+            exit 1
+          fi
 
       - name: Build debug APK
         run: flutter build apk --debug

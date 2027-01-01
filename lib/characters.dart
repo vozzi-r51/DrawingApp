@@ -1,55 +1,88 @@
+import 'dialogues.dart';
+
 /// The five avatar friends: identity, personality, scripted dialogues.
 ///
-/// Voice clips are generated per character (own voice each) in
-/// English under assets/audio/voices/<id>/.
+/// Voice clips are generated per character (own voice each) under
+/// assets/audio/voices/<id>/. Every friend has **50 approved lines** in
+/// English and Urdu, grouped by feature — see dialogues.dart.
 class Character {
   const Character({
     required this.id,
     required this.nameEn,
+    required this.nameUr,
     required this.roleEn,
+    required this.roleUr,
     required this.catchphraseEn,
+    required this.catchphraseUr,
   });
 
   final String id;
   final String nameEn;
+
+  /// Urdu name in Urdu script, e.g. نور, زِمَل.
+  final String nameUr;
   final String roleEn;
+  final String roleUr;
   final String catchphraseEn;
+  final String catchphraseUr;
+
+  String name(bool urdu) => urdu ? nameUr : nameEn;
+  String role(bool urdu) => urdu ? roleUr : roleEn;
+  String catchphrase(bool urdu) => urdu ? catchphraseUr : catchphraseEn;
 
   String get imageAsset => 'assets/avatars/individual/$id-final.png';
   String get animationAsset => 'assets/avatars/animations/$id-animation.mp4';
   String voiceClip(String key) => 'audio/voices/$id/$key.mp3';
+
+  /// Number of approved lines for this friend (shown in the parent area).
+  int get dialogueCount => kVoices[id]?.total ?? 0;
 }
 
 const List<Character> kCharacters = [
   Character(
     id: 'noor',
     nameEn: 'Noor',
+    nameUr: 'نور',
     roleEn: 'Calm guide — colours and focus',
+    roleUr: 'پُرسکون ساتھی — رنگ اور توجہ',
     catchphraseEn: 'Slowly, colours are your friends.',
+    catchphraseUr: 'آرام سے، رنگ تمہارے دوست ہیں۔',
   ),
   Character(
     id: 'coco',
     nameEn: 'Coco',
+    nameUr: 'کوکو',
     roleEn: 'Words and colours friend',
+    roleUr: 'الفاظ اور رنگوں کا دوست',
     catchphraseEn: 'Say it with me: Red!',
+    catchphraseUr: 'میرے ساتھ کہو: لال!',
   ),
   Character(
     id: 'bobo',
     nameEn: 'Bobo',
+    nameUr: 'بوبو',
     roleEn: 'Shapes and numbers bear',
+    roleUr: 'شکلوں اور گنتی کا بھالو',
     catchphraseEn: "One, two, three… let's count together.",
+    catchphraseUr: 'ایک، دو، تین… آؤ مل کر گنیں۔',
   ),
   Character(
     id: 'zimal',
     nameEn: 'Zimal',
+    nameUr: 'زِمَل',
     roleEn: 'Confidence, feelings and manners',
+    roleUr: 'اعتماد، جذبات اور اخلاق',
     catchphraseEn: "Come on, let's make it together!",
+    catchphraseUr: 'آؤ، مل کر بناتے ہیں!',
   ),
   Character(
     id: 'haroon',
     nameEn: 'Haroon',
+    nameUr: 'ہارون',
     roleEn: 'Curiosity and letters',
+    roleUr: 'تجسس اور حروف',
     catchphraseEn: "Come on, let's try and see!",
+    catchphraseUr: 'آؤ، کوشش کر کے دیکھتے ہیں!',
   ),
 ];
 
@@ -57,120 +90,65 @@ Character characterById(String id) =>
     kCharacters.firstWhere((c) => c.id == id, orElse: () => kCharacters.first);
 
 /// Scripted dialogue bank. Every line a character can say, in English
-/// (voiced; also shown as bubble text).
+/// and Urdu (voiced where a recorded clip exists; the bubble text is
+/// always shown in the chosen language).
 /// No open AI chat with children — only these approved lines.
 class Dialogue {
-  const Dialogue(this.en);
+  const Dialogue(this.en, [this.ur = '']);
   final String en;
+  final String ur;
+
+  /// Text in the chosen language (falls back to English).
+  String text(bool urdu) => urdu && ur.isNotEmpty ? ur : en;
 }
 
-const Map<String, Map<String, Dialogue>> kDialogues = {
-  'noor': {
-    'greeting': Dialogue(
-      "Hello! I am Noor. Let's add some colours together!",
-    ),
-    'praise1': Dialogue(
-      'Wow! Your first line. Well done, little artist!',
-    ),
-    'praise2': Dialogue(
-      'Beautiful! Slowly, colours are your friends.',
-    ),
-    'praise3': Dialogue(
-      'Well done! You finished it. I am so proud of you!',
-    ),
-    'encourage': Dialogue(
-      "It's okay. Mistakes help us learn. Try again, gently.",
-    ),
-    'goodbye': Dialogue(
-      'Rest your eyes, drink some water, and show your artwork to your parents!',
-    ),
-  },
-  'coco': {
-    'greeting': Dialogue(
-      'Hello hello! I am Coco! Say it with me: Red!',
-    ),
-    'praise1': Dialogue(
-      'Great speaking! You said it so well!',
-    ),
-    'praise2': Dialogue(
-      'Wow wow! What a colourful picture!',
-    ),
-    'praise3': Dialogue(
-      'You are a colour superstar!',
-    ),
-    'encourage': Dialogue(
-      'Try again, my friend. Coco believes in you!',
-    ),
-    'goodbye': Dialogue(
-      'Bye bye! Rest your eyes and come back soon!',
-    ),
-  },
-  'bobo': {
-    'greeting': Dialogue(
-      "Hello! I am Bobo. One, two, three, let's count together!",
-    ),
-    'praise1': Dialogue(
-      'You counted right! Well done!',
-    ),
-    'praise2': Dialogue(
-      'Big hug for my clever artist!',
-    ),
-    'praise3': Dialogue(
-      'Shapes, numbers, colours — you can do it all!',
-    ),
-    'encourage': Dialogue(
-      'Slowly, slowly. Bobo is right here with you.',
-    ),
-    'goodbye': Dialogue(
-      'Time for a little rest. Show your drawing to your family!',
-    ),
-  },
-  'zimal': {
-    'greeting': Dialogue(
-      "Hello! I am Zimal. Come on, let's make it together!",
-    ),
-    'praise1': Dialogue(
-      'That is so pretty! You have a kind and clever heart.',
-    ),
-    'praise2': Dialogue(
-      'Thank you for sharing your colours with me!',
-    ),
-    'praise3': Dialogue(
-      'You did it! Please take a bow, superstar!',
-    ),
-    'encourage': Dialogue(
-      "It's okay to feel stuck. Ask for help, then try again.",
-    ),
-    'goodbye': Dialogue(
-      'Please rest your eyes. I will wait here for you.',
-    ),
-  },
-  'haroon': {
-    'greeting': Dialogue(
-      "Hello! I am Haroon. Come on, let's try and see!",
-    ),
-    'praise1': Dialogue(
-      'Wow! You found it yourself!',
-    ),
-    'praise2': Dialogue(
-      'Brilliant idea! What shall we discover next?',
-    ),
-    'praise3': Dialogue(
-      'Mission complete, Captain Artist!',
-    ),
-    'encourage': Dialogue(
-      'Every explorer tries again. You can do it!',
-    ),
-    'goodbye': Dialogue(
-      'Rest time, explorer. Show your discovery to your parents!',
-    ),
-  },
+/// The six "core" lines per friend that the app uses most (greeting,
+/// praise, encouragement, goodbye). Built from the 50-line bank so the
+/// two can never drift apart.
+final Map<String, Map<String, Dialogue>> kDialogues = {
+  for (final entry in kVoices.entries)
+    entry.key: {
+      'greeting': Dialogue(
+        entry.value.home.first.en,
+        entry.value.home.first.ur,
+      ),
+      'praise1': Dialogue(
+        entry.value.praise[0].en,
+        entry.value.praise[0].ur,
+      ),
+      'praise2': Dialogue(
+        entry.value.praise[1].en,
+        entry.value.praise[1].ur,
+      ),
+      'praise3': Dialogue(
+        entry.value.praise[2].en,
+        entry.value.praise[2].ur,
+      ),
+      'encourage': Dialogue(
+        entry.value.encourage.first.en,
+        entry.value.encourage.first.ur,
+      ),
+      'goodbye': Dialogue(
+        entry.value.goodbye.first.en,
+        entry.value.goodbye.first.ur,
+      ),
+    },
 };
 
 Dialogue dialogueFor(String characterId, String key) =>
     kDialogues[characterId]?[key] ??
     kDialogues['noor']![key] ??
-    const Dialogue('Well done!');
+    const Dialogue('Well done!', 'شاباش!');
+
+/// A feature-specific line in the chosen language.
+String lineFor(String characterId, String category,
+    {int index = 0, bool urdu = false}) {
+  final voice = kVoices[characterId] ?? kVoices['noor']!;
+  final lines = voice.of(category);
+  if (lines.isEmpty) return dialogueFor(characterId, 'praise1').en;
+  final line = lines[index % lines.length];
+  return line.pick(urdu);
+}
 
 /// Colour name clip keys shared by Noor and Coco.
 const Map<String, String> kColourClipKeys = {
@@ -186,4 +164,20 @@ const Map<String, String> kColourClipKeys = {
   'Sky Blue': 'colour_sky',
   'Light Green': 'colour_lightgreen',
   'Peach': 'colour_peach',
+};
+
+/// Urdu names for the twelve colours (used in bubbles and labels).
+const Map<String, String> kColourUrdu = {
+  'Red': 'لال',
+  'Orange': 'نارنجی',
+  'Yellow': 'پیلا',
+  'Green': 'ہرا',
+  'Blue': 'نیلا',
+  'Purple': 'جامنی',
+  'Pink': 'گلابی',
+  'Brown': 'بھورا',
+  'Black': 'کالا',
+  'Sky Blue': 'آسمانی',
+  'Light Green': 'ہلکا ہرا',
+  'Peach': 'آڑو رنگ',
 };

@@ -9,6 +9,7 @@ import 'home.dart';
 import 'l10n.dart';
 import 'parent_report.dart';
 import 'profile.dart';
+import 'theme3d.dart';
 
 /// Gallery (on-device persistence) and parent area.
 ///
@@ -94,34 +95,195 @@ class GalleryScreen extends StatelessWidget {
   }
 }
 
-class _GalleryViewScreen extends StatelessWidget {
+/// "Show off" view: the child's art in a warm frame, one picture per
+/// page, with a friend standing beside it.
+class _GalleryViewScreen extends StatefulWidget {
   const _GalleryViewScreen({required this.index});
   final int index;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(isUrdu ? 'میری ڈرائنگ' : 'My Drawing'),
+  State<_GalleryViewScreen> createState() => _GalleryViewScreenState();
+}
+
+class _GalleryViewScreenState extends State<_GalleryViewScreen> {
+  late final PageController _controller =
+      PageController(initialPage: widget.index);
+  late int _page = widget.index;
+
+  Future<void> _confirmDelete(int index) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isUrdu ? 'مٹا دیں؟' : 'Delete this drawing?'),
+        content: Text(
+          isUrdu
+              ? 'یہ تصویر گیلری سے ہٹ جائے گی۔'
+              : 'It will be removed from the gallery.',
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: isUrdu ? 'مٹا دو' : 'Delete',
-            onPressed: () async {
-              await ProgressStore.instance.deleteDrawing(index);
-              if (context.mounted) Navigator.pop(context);
-            },
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(isUrdu ? 'نہیں' : 'Keep it'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(isUrdu ? 'مٹا دو' : 'Delete'),
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: CustomPaint(
-            painter: GalleryPainter(ProgressStore.instance.gallery[index]),
-            child: const SizedBox.expand(),
+    );
+    if (yes != true) return;
+    await ProgressStore.instance.deleteDrawing(index);
+    if (!mounted) return;
+    if (ProgressStore.instance.gallery.isEmpty) {
+      Navigator.pop(context);
+    } else {
+      setState(() {
+        _page = 0;
+        if (_controller.hasClients) _controller.jumpToPage(0);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ProgressStore.instance,
+      builder: (context, _) {
+        final drawings = ProgressStore.instance.gallery;
+        if (drawings.isEmpty) return const SizedBox.shrink();
+        final name = PlayerStore.instance.profile.name.trim();
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Text(isUrdu ? 'میری ڈرائنگ' : 'My art'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: isUrdu ? 'مٹا دو' : 'Delete',
+                onPressed: () => _confirmDelete(_page),
+              ),
+            ],
           ),
+          body: Screen3D(
+            accent: 'gallery',
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(top: kToolbarHeight),
+                child: Column(
+                  children: [
+                    const CharacterHeader(
+                      characterId: 'haroon',
+                      feature: 'draw',
+                    ),
+                    Expanded(
+                      child: PageView.builder(
+                        controller: _controller,
+                        itemCount: drawings.length,
+                        onPageChanged: (page) => setState(() => _page = page),
+                        itemBuilder: (context, i) => _FramedArt(
+                          strokes: drawings[i],
+                          caption: name.isEmpty
+                              ? (isUrdu
+                                  ? 'میرا فن ${num3(i + 1)}'
+                                  : 'My art ${i + 1}')
+                              : (isUrdu
+                                  ? '${name} کا فن ${num3(i + 1)}'
+                                  : '$name\'s art ${i + 1}'),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < drawings.length; i++)
+                            Container(
+                              width: i == _page ? 20 : 9,
+                              height: 9,
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                color: i == _page
+                                    ? K3D.ink
+                                    : K3D.ink.withValues(alpha: 0.25),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One drawing on a warm paper frame, with the child's name underneath.
+class _FramedArt extends StatelessWidget {
+  const _FramedArt({required this.strokes, required this.caption});
+
+  final List<Map<String, dynamic>> strokes;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFFF6E9), Color(0xFFF3DFC0)],
+                  ),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: Colors.white, width: 3),
+                  boxShadow: K3D.depth(blur: 26, y: 13),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: CustomPaint(
+                      painter: GalleryPainter(strokes),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              caption,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: K3D.ink,
+              ),
+            ),
+          ],
         ),
       ),
     );

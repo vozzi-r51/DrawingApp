@@ -61,7 +61,7 @@ the animal friends, so children also see a friend like themselves.
 
 - Look (v3, owner-approved direction): 6-year-old girl, warm brown skin,
   big brown eyes, long silky STRAIGHT dark brown hair (not curly) with a
-  pink bow headband, cute pastel pink polka-dot frock with white collar,
+  small pink bow clip, cute pastel pink frock with white collar,
   cream cardigan, white leggings, pink Mary Jane shoes, rosy cheeks and a
   gentle loving smile. Original 3D animated-film style, cute and calm.
 - Personality: curious peer, not a teacher. She learns *with* the child,
@@ -196,7 +196,9 @@ haroon.png. Zimal and Haroon v2 concepts (cuter, more loving; Haroon's
 head paintbrushes removed) saved as zimal-v2.png and haroon-v2.png and
 set as the current zimal.png / haroon.png. v3 completely new looks
 (Zimal straight hair and pink frock, Haroon blue star sweater and
-sketchbook) saved as zimal-v3.png / haroon-v3.png and set as current. Bear renamed Bobo for easy pronunciation in Urdu and English;
+sketchbook) saved as zimal-v3.png / haroon-v3.png. Haroon v3 approved by
+owner. Zimal v4: realistic 3D Pixar-style, natural child proportions,
+not doll-like, straight hair, saved as zimal-v4.png and set as current. Bear renamed Bobo for easy pronunciation in Urdu and English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

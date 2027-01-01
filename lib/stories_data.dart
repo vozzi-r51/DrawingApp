@@ -180,9 +180,7 @@ const List<ColouringStory> kStories = [
 
 /// Line-art page art for each story page (new hand-drawn artwork).
 ///
-/// Pages 5-6 of "Haroon and the Rainbow Rocket" and all of "Zimal and the
-/// Fairy Garden" currently reuse the closest matching colouring page while
-/// their own art is being drawn; they are replaced one by one.
+/// All 18 pages now have their own hand-drawn line art.
 const Map<String, List<String>> kStoryPageAssets = {
   'lost-star': [
     'assets/art/stories/story1-p1.png',
@@ -197,16 +195,16 @@ const Map<String, List<String>> kStoryPageAssets = {
     'assets/art/stories/story2-p2.png',
     'assets/art/stories/story2-p3.png',
     'assets/art/stories/story2-p4.png',
-    'assets/art/pages/space-rocket.png',
-    'assets/art/pages/space-astronaut.png',
+    'assets/art/stories/story2-p5.png',
+    'assets/art/stories/story2-p6.png',
   ],
   'fairy-garden': [
-    'assets/art/pages/quick-house.png',
-    'assets/art/pages/fairy-dress.png',
-    'assets/art/pages/quick-flower.png',
-    'assets/art/pages/quick-flower.png',
-    'assets/art/pages/fairy-dress.png',
-    'assets/art/pages/quick-flower.png',
+    'assets/art/stories/story3-p1.png',
+    'assets/art/stories/story3-p2.png',
+    'assets/art/stories/story3-p3.png',
+    'assets/art/stories/story3-p4.png',
+    'assets/art/stories/story3-p5.png',
+    'assets/art/stories/story3-p6.png',
   ],
 };
 

@@ -48,7 +48,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - 50 drawing/colouring skills with stars saved on device
 - 3 colouring stories (6 pages each), narrated page by page as the
   child colours, each page with its own hand-drawn line art
-- 5 drawing/colouring games — each with its own animated friend inside
+- 7 child-friendly games (Colour by Number, Guess the Colour, Shape Hunt,
+  Memory Match, Finish the Picture, Bubble Pop, Odd One Out) — each with its
+  own animated friend inside
   (Noor, Coco, Bobo, Zimal, Haroon talk and react while the child plays) —
   plus learning (letters and numbers tracing), a persistent gallery, the
   parent gate and settings

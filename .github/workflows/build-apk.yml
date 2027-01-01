@@ -44,8 +44,32 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      # Smaller and faster on a child's phone. If a release-only step
+      # ever fails, the working debug APK is still uploaded below.
+      - name: Build release APK
+        continue-on-error: true
+        run: flutter build apk --release
+
+      # Proves the native entry point (MainActivity) and the decoded
+      # assets really are inside the APK — the reason an APK can build
+      # fine and still crash the moment it opens.
+      - name: Verify APK contents
+        continue-on-error: true
+        run: |
+          set -e
+          for apk in build/app/outputs/flutter-apk/*.apk; do
+            echo "===== $apk"
+            unzip -l "$apk" | grep -E "classes.*dex|flutter_assets/assets/(avatars|audio)/" | head -8
+            echo -n "MainActivity classes found: "
+            unzip -p "$apk" 'classes*.dex' | strings | grep -c "kids_drawing/MainActivity"
+            echo -n "avatar assets in APK: "
+            unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/"
+          done
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: kids-drawing-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-release.apk

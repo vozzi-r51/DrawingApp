@@ -21,7 +21,12 @@ class AppSettings extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     voiceOn = _prefs!.getBool('voiceOn') ?? true;
     musicOn = _prefs!.getBool('musicOn') ?? true;
-    musicVolume = _prefs!.getDouble('musicVolume') ?? 0.25;
+    // Tolerant read: an older build may have stored the volume as an
+    // int, which would otherwise throw when read as a double.
+    final rawVolume = _prefs!.get('musicVolume');
+    musicVolume = rawVolume is num
+        ? rawVolume.toDouble().clamp(0.0, 1.0).toDouble()
+        : 0.25;
     ageMode = _prefs!.getString('ageMode') ?? ageMode;
     if (!ageMode.startsWith('Little') && !ageMode.startsWith('Big')) {
       // Older saved value: keep the same age band, English label.
@@ -63,22 +68,37 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
+    // Each block is read defensively: one damaged entry must never
+    // stop the app from opening or wipe the other saved progress.
     final stars = _prefs!.getString('skillStars');
     if (stars != null) {
-      (jsonDecode(stars) as Map<String, dynamic>)
-          .forEach((k, v) => skillStars[k] = (v as num).toInt());
+      try {
+        (jsonDecode(stars) as Map<String, dynamic>)
+            .forEach((k, v) => skillStars[k] = (v as num).toInt());
+      } catch (_) {
+        // Ignore damaged star data; keep the rest.
+      }
     }
     final stories = _prefs!.getString('storyPage');
     if (stories != null) {
-      (jsonDecode(stories) as Map<String, dynamic>)
-          .forEach((k, v) => storyPage[k] = (v as num).toInt());
+      try {
+        (jsonDecode(stories) as Map<String, dynamic>)
+            .forEach((k, v) => storyPage[k] = (v as num).toInt());
+      } catch (_) {
+        // Ignore damaged story data; keep the rest.
+      }
     }
     final saved = _prefs!.getString('gallery');
     if (saved != null) {
-      for (final drawing in jsonDecode(saved) as List<dynamic>) {
-        gallery.add([
-          for (final s in drawing as List<dynamic>) (s as Map<String, dynamic>),
-        ]);
+      try {
+        for (final drawing in jsonDecode(saved) as List<dynamic>) {
+          gallery.add([
+            for (final s in drawing as List<dynamic>)
+              (s as Map<String, dynamic>),
+          ]);
+        }
+      } catch (_) {
+        // Ignore damaged saved artwork; keep the rest.
       }
     }
     notifyListeners();

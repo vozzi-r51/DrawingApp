@@ -165,6 +165,20 @@ const List<ColouringPage> kColouringPages = [
     emoji: '🏖️',
   ),
   ColouringPage(
+    id: 'hero-flying',
+    categoryId: 'superheroes',
+    titleEn: 'Flying Hero',
+    titleUr: 'اُڑتا ہیرو',
+    emoji: '🦸‍♀️',
+  ),
+  ColouringPage(
+    id: 'hero-robot',
+    categoryId: 'superheroes',
+    titleEn: 'Robot Friend',
+    titleUr: 'روبوٹ دوست',
+    emoji: '🤖',
+  ),
+  ColouringPage(
     id: 'machines-car',
     categoryId: 'machines',
     titleEn: 'Friendly Car',

@@ -405,6 +405,20 @@ class GamesScreen extends StatelessWidget {
         const Color(0xFFFFA726),
         _FinishPictureGame(onPraise: onPraise),
       ),
+      (
+        '🫧',
+        'Bubble Pop',
+        'Pop all the bubbles of one colour!',
+        const Color(0xFF29B6F6),
+        _BubblePopGame(onPraise: onPraise),
+      ),
+      (
+        '👀',
+        'Odd One Out',
+        'Find the picture that is different!',
+        const Color(0xFF8D6E63),
+        _OddOneOutGame(onPraise: onPraise),
+      ),
     ];
 
     return Scaffold(
@@ -1880,4 +1894,282 @@ class _ButterflyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ButterflyPainter old) => true;
+}
+
+
+// ---------------------------------------------------------------------------
+// Bubble Pop — tap every bubble of the colour the friend asks for.
+// No timer, no losing; a wrong tap only gets a kind hint.
+// ---------------------------------------------------------------------------
+class _BubblePopGame extends StatefulWidget {
+  const _BubblePopGame({this.onPraise});
+  final PraiseCallback? onPraise;
+
+  @override
+  State<_BubblePopGame> createState() => _BubblePopGameState();
+}
+
+class _BubblePopGameState extends State<_BubblePopGame> {
+  /// (colour, English name, Urdu name)
+  static const List<(Color, String, String)> _bubbleColours = [
+    (Color(0xFFEF5350), 'red', 'لال'),
+    (Color(0xFF42A5F5), 'blue', 'نیلا'),
+    (Color(0xFFFFCA28), 'yellow', 'پیلا'),
+    (Color(0xFF66BB6A), 'green', 'ہرا'),
+    (Color(0xFFAB47BC), 'purple', 'جامنی'),
+  ];
+  static const int _bubbleCount = 12;
+  static const int _targetBubbles = 4;
+
+  final Random _random = Random();
+  late int _targetIndex;
+  late List<int> _bubbles;
+  final Set<int> _popped = {};
+  bool _done = false;
+  int _praiseIndex = 4;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _start() {
+    _targetIndex = _random.nextInt(_bubbleColours.length);
+    _bubbles = [
+      for (var i = 0; i < _targetBubbles; i++) _targetIndex,
+      for (var i = _targetBubbles; i < _bubbleCount; i++)
+        (_targetIndex + 1 + _random.nextInt(_bubbleColours.length - 1)) %
+            _bubbleColours.length,
+    ]..shuffle(_random);
+    _popped.clear();
+    _done = false;
+    _hint = null;
+  }
+
+  void _reset() => setState(_start);
+
+  void _tap(int index) {
+    if (_done || _popped.contains(index)) return;
+    if (_bubbles[index] == _targetIndex) {
+      _praiseIndex++;
+      setState(() {
+        _popped.add(index);
+        final target = _bubbleColours[_targetIndex];
+        final left = _bubbles.where((c) => c == _targetIndex).length -
+            _popped.where((i) => _bubbles[i] == _targetIndex).length;
+        _hint = isUrdu
+            ? 'شاباش! ${target.$3} بلبل مل گیا ⭐'
+            : 'Found one ${target.$2} bubble! Keep going ⭐';
+        if (left == 0) {
+          _done = true;
+          _hint = isUrdu
+              ? 'سب بلبل مل گئے! بہت خوب 🎉'
+              : 'You popped them all! Well done 🎉';
+        }
+      });
+      _sendPraise(widget.onPraise, _praiseIndex);
+    } else {
+      final target = _bubbleColours[_targetIndex];
+      setState(() {
+        _hint = isUrdu
+            ? 'یہ نہیں۔ ${target.$3} رنگ والا بلبل ڈھونڈو!'
+            : 'Not this one. Look for a ${target.$2} bubble!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final target = _bubbleColours[_targetIndex];
+    return _GameScaffold(
+      titleEn: 'Bubble Pop',
+      friendId: 'coco',
+      onReplay: _reset,
+      child: Column(
+        children: [
+          _MessageCard(
+            emoji: '🫧',
+            textEn: _done
+                ? 'All bubbles popped! 🎉'
+                : (_hint ??
+                    (isUrdu
+                        ? 'تمام ${target.$3} بلبل پر ہاتھ لگاؤ!'
+                        : 'Pop every ${target.$2} bubble!')),
+          ),
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: 3,
+              padding: const EdgeInsets.all(16),
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              children: [
+                for (var i = 0; i < _bubbles.length; i++)
+                  GestureDetector(
+                    onTap: () => _tap(i),
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 180),
+                      opacity: _popped.contains(i) ? 0.18 : 1,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: _bubbleColours[_bubbles[i]].$1,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 6,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: _popped.contains(i)
+                            ? const Text('⭐', style: TextStyle(fontSize: 24))
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Odd One Out — three pictures are the same, one is different.
+// ---------------------------------------------------------------------------
+class _OddOneOutGame extends StatefulWidget {
+  const _OddOneOutGame({this.onPraise});
+  final PraiseCallback? onPraise;
+
+  @override
+  State<_OddOneOutGame> createState() => _OddOneOutGameState();
+}
+
+class _OddOneOutGameState extends State<_OddOneOutGame> {
+  static const List<String> _pictures = [
+    '🍎', '🍌', '🍇', '🍓', '🚗', '🐟', '🌞', '⭐', '🦋', '🌸', '🐸', '🎈',
+  ];
+  static const int _rounds = 5;
+
+  final Random _random = Random();
+  late String _common;
+  late String _odd;
+  late int _oddIndex;
+  int _round = 0;
+  bool _done = false;
+  int _praiseIndex = 1;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _nextRound() {
+    final pool = [..._pictures]..shuffle(_random);
+    _common = pool.first;
+    _odd = pool[1];
+    _oddIndex = _random.nextInt(4);
+  }
+
+  void _start() {
+    _nextRound();
+    _round = 0;
+    _done = false;
+    _hint = null;
+  }
+
+  void _reset() => setState(_start);
+
+  void _tap(int index) {
+    if (_done) return;
+    if (index == _oddIndex) {
+      _praiseIndex++;
+      setState(() {
+        _round++;
+        if (_round >= _rounds) {
+          _done = true;
+          _hint = isUrdu ? 'سب مل گئے! شاندار 🎉' : 'You found them all! Brilliant 🎉';
+        } else {
+          _nextRound();
+          _hint = isUrdu
+              ? 'صحیح! اب ${_round + 1} / $_rounds'
+              : 'Correct! Now ${_round + 1} of $_rounds';
+        }
+      });
+      _sendPraise(widget.onPraise, _praiseIndex);
+    } else {
+      setState(() {
+        _hint = isUrdu
+            ? 'غور سے دیکھو۔ تین ایک جیسے ہیں، ایک مختلف!'
+            : 'Look carefully. Three are the same, one is different!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _GameScaffold(
+      titleEn: 'Odd One Out',
+      friendId: 'noor',
+      onReplay: _reset,
+      child: Column(
+        children: [
+          _MessageCard(
+            emoji: '👀',
+            textEn: _done
+                ? 'All ${_rounds} rounds done! 🎉'
+                : (_hint ??
+                    (isUrdu
+                        ? 'جو تصویر مختلف ہے اُس پر ہاتھ لگاؤ!'
+                        : 'Find the picture that is different!')),
+          ),
+          Expanded(
+            child: Center(
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    GestureDetector(
+                      onTap: () => _tap(i),
+                      child: Container(
+                        width: 118,
+                        height: 118,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                              color: const Color(0xFFFFCCBC), width: 3),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 8,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          i == _oddIndex ? _odd : _common,
+                          style: const TextStyle(fontSize: 50),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

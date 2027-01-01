@@ -15,6 +15,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'audio_service.dart';
+import 'avatar_animation.dart';
+import 'characters.dart';
+import 'l10n.dart';
+
 /// Called on wins / praise moments with a character id
 /// (`noor`, `coco`, `bobo`, `zimal` or `haroon`) and an English line.
 typedef PraiseCallback = void Function(String character, String lineEn);
@@ -52,16 +57,111 @@ void _sendPraise(PraiseCallback? callback, int praiseIndex) {
 }
 
 /// Scaffold shared by every game: friendly title bar, replay + back.
+/// The five friends, tappable, so the characters are part of the games too.
+class _FriendsBanner extends StatelessWidget {
+  const _FriendsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String?>(
+      valueListenable: AudioService.instance.speakingCharacter,
+      builder: (context, speaking, _) => SizedBox(
+        height: 96,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          itemCount: kCharacters.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, i) {
+            final character = kCharacters[i];
+            final active = speaking == character.id;
+            return GestureDetector(
+              onTap: () => AudioService.instance.say(character.id, 'games'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedAvatar(
+                    assetPath: character.imageAsset,
+                    size: 64,
+                    speaking: active,
+                    mood: active ? AvatarMood.talk : AvatarMood.idle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    character.name(isUrdu),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w800, color: _ink),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// A single friend who reacts inside every game, with a games line.
+class _FriendStrip extends StatelessWidget {
+  const _FriendStrip({required this.friendId});
+  final String friendId;
+
+  @override
+  Widget build(BuildContext context) {
+    final character = characterById(friendId);
+    return ValueListenableBuilder<String?>(
+      valueListenable: AudioService.instance.speakingCharacter,
+      builder: (context, speaking, _) {
+        final active = speaking == character.id;
+        return GestureDetector(
+          onTap: () => AudioService.instance.say(character.id, 'games'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+            child: Row(
+              children: [
+                AnimatedAvatar(
+                  assetPath: character.imageAsset,
+                  size: 50,
+                  speaking: active,
+                  mood: active ? AvatarMood.talk : AvatarMood.idle,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${character.name(isUrdu)}: '
+                    '${active ? lineFor(character.id, 'games', urdu: isUrdu) : character.catchphrase(isUrdu)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _GameScaffold extends StatelessWidget {
   const _GameScaffold({
     required this.titleEn,
     required this.onReplay,
     required this.child,
+    this.friendId = 'zimal',
   });
 
   final String titleEn;
   final VoidCallback onReplay;
   final Widget child;
+
+  /// Which friend reacts inside this game.
+  final String friendId;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +190,14 @@ class _GameScaffold extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(child: child),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _FriendStrip(friendId: friendId),
+            Expanded(child: child),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -315,6 +422,8 @@ class GamesScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const _FriendsBanner(),
+            const SizedBox(height: 10),
             const _MessageCard(
               emoji: '🐰',
               textEn: 'Pick a game to play!',
@@ -486,6 +595,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
     final flat = _pattern.expand((row) => row).toList();
     return _GameScaffold(
       titleEn: 'Colour by Number',
+      friendId: 'noor',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -770,6 +880,7 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     final character = _characters[_praiseIndex % _characters.length];
     return _GameScaffold(
       titleEn: 'Guess the Colour',
+      friendId: 'coco',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -1043,6 +1154,7 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Shape Hunt',
+      friendId: 'bobo',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -1229,6 +1341,7 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     final pairsFound = _matched.length ~/ 2;
     return _GameScaffold(
       titleEn: 'Memory Match',
+      friendId: 'zimal',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -1400,6 +1513,7 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Finish the Picture',
+      friendId: 'haroon',
       onReplay: _reset,
       child: Stack(
         children: [

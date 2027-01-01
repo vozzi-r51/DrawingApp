@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_drawing/art_library.dart';
+import 'package:kids_drawing/stories_data.dart';
 
 void main() {
   group('new artwork library', () {
@@ -39,6 +40,18 @@ void main() {
       for (final page in kQuickPages) {
         expect(page.titleUr.trim(), isNotEmpty);
       }
+    });
+
+    test('every story page has line art', () {
+      expect(kStoryPageAssets.length, kStories.length);
+      for (final story in kStories) {
+        for (var i = 0; i < story.pages.length; i++) {
+          final asset = storyPageAsset(story.id, i);
+          expect(asset, startsWith('assets/art/'));
+          expect(asset, endsWith('.png'));
+        }
+      }
+      expect(kStoryPageAssets['lost-star']!.length, 6);
     });
 
     test('search finds pages by English, Urdu and category', () {

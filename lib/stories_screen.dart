@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
-import 'catalog.dart';
 import 'characters.dart';
 import 'drawing_canvas.dart';
 import 'home.dart';
@@ -127,14 +126,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // A lightweight design whose outline matches the story scene.
-    final sceneDesign = ColouringDesign(
-      id: '${story.id}-page-$_page',
-      categoryId: 'scenery',
-      nameEn: page.titleEn,
-      motif: page.motif,
-      seed: page.seed,
-    );
+    // New hand-drawn line-art page for this part of the story.
+    final pageArt = storyPageAsset(story.id, _page);
     return Scaffold(
       appBar: AppBar(
         title:
@@ -163,7 +156,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
             Expanded(
               child: DrawingCanvas(
                 key: ValueKey('${story.id}-$_page'),
-                outlinePainter: DesignOutlinePainter(design: sceneDesign),
+                backgroundAsset: pageArt,
                 voiceCharacter: 'noor',
                 onStrokeCount: (points, strokes) {
                   if (points != _points) setState(() => _points = points);

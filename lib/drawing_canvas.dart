@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -126,8 +127,15 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         argb & 0xFF,
       );
 
-      final filled = await ui.decodeImageFromPixels(
-          pixels, w, h, ui.PixelFormat.rgba8888);
+      final completer = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        pixels,
+        w,
+        h,
+        ui.PixelFormat.rgba8888,
+        completer.complete,
+      );
+      final filled = await completer.future;
       if (!mounted) {
         filled.dispose();
         return;

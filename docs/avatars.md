@@ -59,10 +59,11 @@ animation set each.
 Added by owner request on 2027-01-01: one human child avatar alongside
 the animal friends, so children also see a friend like themselves.
 
-- Look: 6-year-old girl, warm brown skin, big brown eyes, dark curly hair
-  in two puff ponytails with star clips, teal shirt under mustard overalls,
-  a little paint splodge on her apron, gentle gap-tooth smile. Original
-  3D animated-film style design, cute and calm, never hyperactive.
+- Look (v3, owner-approved direction): 6-year-old girl, warm brown skin,
+  big brown eyes, long silky STRAIGHT dark brown hair (not curly) with a
+  pink bow headband, cute pastel pink polka-dot frock with white collar,
+  cream cardigan, white leggings, pink Mary Jane shoes, rosy cheeks and a
+  gentle loving smile. Original 3D animated-film style, cute and calm.
 - Personality: curious peer, not a teacher. She learns *with* the child,
   makes small mistakes, and tries again happily.
 - Skill she teaches: confidence, emotions and manners — naming feelings,
@@ -97,10 +98,12 @@ the animal friends, so children also see a friend like themselves.
 Added by owner request on 2027-01-01, together with Zimal: boy and girl
 human avatars plus 3 animals, total 5.
 
-- Look: 6-year-old boy, warm brown skin, big brown eyes, short wavy black
-  hair (nothing on his head or behind his ears), green hoodie under denim
-  overalls, one shoe lace always a little loose. Original 3D animated-film
-  style design, cute, calm and curious.
+- Look (v3, owner-approved direction): 6-year-old boy, warm brown skin,
+  big brown eyes, neat short straight black hair with a soft side part
+  (nothing on his head or behind his ears), cute sky-blue knitted sweater
+  with a white star over a white collared shirt, beige trousers, white
+  sneakers with blue laces, holding a sketchbook and crayon, rosy cheeks
+  and a gentle loving smile. Original 3D animated-film style.
 - Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
   karein to?" and learns alongside the child, like Zimal.
 - Skill he teaches: English letters and Urdu haroof tracing, curiosity,
@@ -191,7 +194,9 @@ Individual concept images (from concept sheet v1, saved locally):
 assets/avatars/individual/noor.png, coco.png, bobo.png, zimal.png,
 haroon.png. Zimal and Haroon v2 concepts (cuter, more loving; Haroon's
 head paintbrushes removed) saved as zimal-v2.png and haroon-v2.png and
-set as the current zimal.png / haroon.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
+set as the current zimal.png / haroon.png. v3 completely new looks
+(Zimal straight hair and pink frock, Haroon blue star sweater and
+sketchbook) saved as zimal-v3.png / haroon-v3.png and set as current. Bear renamed Bobo for easy pronunciation in Urdu and English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

@@ -4,9 +4,11 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 - **Platforms:** Android and iPhone (one Flutter codebase)
 - **Languages:** Urdu and English
-- **Voices:** Each of the 5 characters has their own generated English voice
-  (72 clips) with lip-sync; Urdu lines show as text and await human recording
-  (Urdu is not a supported TTS language — no Urdu voice is claimed)
+- **Voices:** Each of the 5 characters has their own voice in **Urdu and
+  English** (72 + 72 clips) with lip-sync. Urdu uses human-like Microsoft
+  neural voices (ur-PK Uzma/Asad, distinct pitch/rate per character) —
+  not robotic TTS. Parent language setting: Urdu only, English only, or
+  Both (Urdu first, then English). See docs/urdu-voice-clips.md
 - **Safety:** No ads, no chat, no external links in the child area, no child account,
   no personal data collection, works offline
 - **Parent controls:** Settings, language, sound, sharing and printing sit behind a parent gate

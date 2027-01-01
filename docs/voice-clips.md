@@ -1,5 +1,7 @@
 # Voice Clips & Background Music — Kids Drawing (Elite Upgrade)
 
+> **Update 2027-01-01:** Urdu voice is now generated too — 72 human-like neural Urdu clips mirroring this inventory. See `docs/urdu-voice-clips.md`. The Urdu-status note below is superseded.
+
 Generated 2027-01-01. All clips are **English only**, synthesised with the Muse TTS CLI (`/opt/hatch/bin/tts speak --language en`), one distinct voice per character.
 
 > **Urdu voice — honest status:** Urdu is **not** a supported TTS language, so no Urdu/Roman-Urdu audio was generated and none is claimed. The Urdu lines remain as text in `docs/voice-lines.md`, ready for **human voice recording** (recommended: one warm female voice artist for Noor/main guide, plus character voices as cast). Until then, the app should show Urdu text on screen and use these English clips only in English mode.

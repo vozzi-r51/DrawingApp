@@ -1,9 +1,10 @@
 /// The five avatar friends: identity, personality, scripted dialogues.
 ///
-/// English voice clips are generated per character (own voice each) and
-/// bundled under assets/audio/voices/<id>/. Urdu lines are kept as text
-/// here, ready for human recording — Urdu is not a supported TTS
-/// language, so no Urdu voice is claimed.
+/// Voice clips are generated per character (own voice each) in BOTH
+/// languages: English under assets/audio/voices/<id>/ and human-like
+/// neural Urdu (ur-PK Uzma/Asad, distinct pitch/rate per character,
+/// not robotic) under assets/audio/voices_ur/<id>/, mirroring the
+/// same keys. See docs/urdu-voice-clips.md.
 class Character {
   const Character({
     required this.id,
@@ -25,7 +26,8 @@ class Character {
 
   String get imageAsset => 'assets/avatars/individual/$id-final.png';
   String get animationAsset => 'assets/avatars/animations/$id-animation.mp4';
-  String voiceClip(String key) => 'audio/voices/$id/$key.mp3';
+  String voiceClip(String key, {bool urdu = false}) =>
+      'audio/${urdu ? 'voices_ur' : 'voices'}/$id/$key.mp3';
 }
 
 const List<Character> kCharacters = [
@@ -80,7 +82,7 @@ Character characterById(String id) =>
     kCharacters.firstWhere((c) => c.id == id, orElse: () => kCharacters.first);
 
 /// Scripted dialogue bank. Every line a character can say, in English
-/// (voiced) and Roman Urdu (text now, human recording later).
+/// (voiced) and Roman Urdu (voiced in Urdu neural voice; bubble text).
 /// No open AI chat with children — only these approved lines.
 class Dialogue {
   const Dialogue(this.en, this.ur);

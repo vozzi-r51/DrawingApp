@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_drawing/app_state.dart';
 import 'package:kids_drawing/catalog.dart';
 import 'package:kids_drawing/characters.dart';
 import 'package:kids_drawing/skills_data.dart';
@@ -68,5 +69,43 @@ void main() {
             reason: '${character.id} missing $key');
       }
     }
+  });
+
+  test('Urdu voice clips mirror English keys for every character', () {
+    for (final character in kCharacters) {
+      for (final key in [
+        'greeting',
+        'praise1',
+        'praise2',
+        'praise3',
+        'encourage',
+        'goodbye',
+      ]) {
+        expect(character.voiceClip(key, urdu: true),
+            'audio/voices_ur/${character.id}/$key.mp3');
+        expect(character.voiceClip(key),
+            'audio/voices/${character.id}/$key.mp3');
+      }
+    }
+    // Colour clips exist in Urdu for Noor and Coco.
+    for (final id in ['noor', 'coco']) {
+      for (final clip in kColourClipKeys.values) {
+        expect(characterById(id).voiceClip(clip, urdu: true),
+            'audio/voices_ur/$id/$clip.mp3');
+      }
+    }
+  });
+
+  test('language setting controls Urdu/English voice playback', () {
+    final settings = AppSettings.instance;
+    settings.language = 'Sirf Urdu';
+    expect(settings.playUrduVoice, isTrue);
+    expect(settings.playEnglishVoice, isFalse);
+    settings.language = 'English only';
+    expect(settings.playUrduVoice, isFalse);
+    expect(settings.playEnglishVoice, isTrue);
+    settings.language = 'Both (Urdu + English)';
+    expect(settings.playUrduVoice, isTrue);
+    expect(settings.playEnglishVoice, isTrue);
   });
 }

@@ -217,8 +217,9 @@ class ParentSettingsScreen extends StatelessWidget {
           const Text(
             'Kids Drawing mein koi ads, chat, external links ya bache ka '
             'data nahi hai. Sab kuch offline aur device par rehta hai. '
-            'Character voices English mein generated hain; Urdu lines '
-            'human recording ke liye tayyar hain.',
+            'Har character ki apni Urdu aur English voice hai '
+            '(human-like neural voice, robotic nahi). Language '
+            'setting se Urdu, English ya dono chal sakti hain.',
           ),
           const SizedBox(height: 20),
           _choice('Zuban / Language', settings.language,

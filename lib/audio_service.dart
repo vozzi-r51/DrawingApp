@@ -6,7 +6,10 @@ import 'characters.dart';
 
 /// Character voices + calm background music.
 ///
-/// Each character has its own generated English voice clips. While a
+/// Each character has its own generated voice clips in Urdu
+/// (human-like neural ur-PK voices, not robotic) and English.
+/// Language setting decides: Urdu only, English only, or Both
+/// (Urdu clip first, then the English clip). While a
 /// clip plays, [speakingCharacter] holds that character's id so the UI
 /// can lip-sync (talk mood + mouth pulse) in sync with playback state.
 /// Music ducks under voices and loops quietly; parents control mute
@@ -28,22 +31,51 @@ class AudioService {
   bool _musicStarted = false;
   int _praiseCounter = 0;
 
+  /// Remaining clips in a Both-mode sequence (Urdu, then English).
+  final List<String> _pendingClips = [];
+  String? _pendingCharacter;
+
   Future<void> init() async {
     await _voice.setReleaseMode(ReleaseMode.stop);
     await _music.setReleaseMode(ReleaseMode.loop);
-    _voice.onPlayerComplete.listen((_) => _onVoiceDone());
+    _voice.onPlayerComplete.listen((_) => _onClipComplete());
     _voice.onPlayerStateChanged.listen((state) {
-      if (state == PlayerState.stopped || state == PlayerState.completed) {
+      // 'stopped' also fires when we stop() before playing the next
+      // clip; only treat it as done when no sequence is pending.
+      if (state == PlayerState.stopped && _pendingClips.isEmpty) {
         _onVoiceDone();
       }
     });
   }
 
   void _onVoiceDone() {
+    _pendingClips.clear();
+    _pendingCharacter = null;
     if (speakingCharacter.value != null) {
       speakingCharacter.value = null;
       _restoreMusicVolume();
     }
+  }
+
+  /// A clip finished: play the next language clip if queued (Both
+  /// mode), keeping lip-sync on the same character throughout.
+  Future<void> _onClipComplete() async {
+    if (_pendingClips.isNotEmpty && _pendingCharacter != null) {
+      final next = _pendingClips.removeAt(0);
+      await _playAsset(_pendingCharacter!, next);
+    } else {
+      _onVoiceDone();
+    }
+  }
+
+  /// Clip paths for a key in the parent's language setting.
+  List<String> _clipsFor(String characterId, String key) {
+    final character = characterById(characterId);
+    final settings = AppSettings.instance;
+    return [
+      if (settings.playUrduVoice) character.voiceClip(key, urdu: true),
+      if (settings.playEnglishVoice) character.voiceClip(key),
+    ];
   }
 
   Future<void> _duckMusic() async {
@@ -63,7 +95,7 @@ class AudioService {
   Future<void> speak(String characterId, String key) async {
     final line = dialogueFor(characterId, key);
     lastLine.value = (character: characterId, en: line.en, ur: line.ur);
-    await _playClip(characterId, characterById(characterId).voiceClip(key));
+    await _playSequence(characterId, _clipsFor(characterId, key));
   }
 
   /// Play an arbitrary bundled clip for a character with bubble text,
@@ -75,11 +107,19 @@ class AudioService {
     required String ur,
   }) async {
     lastLine.value = (character: characterId, en: en, ur: ur);
-    await _playClip(characterId, characterById(characterId).voiceClip(clipKey));
+    await _playSequence(characterId, _clipsFor(characterId, clipKey));
   }
 
-  Future<void> _playClip(String characterId, String assetPath) async {
-    if (!AppSettings.instance.voiceOn) return;
+  Future<void> _playSequence(String characterId, List<String> paths) async {
+    if (!AppSettings.instance.voiceOn || paths.isEmpty) return;
+    _pendingClips
+      ..clear()
+      ..addAll(paths.skip(1));
+    _pendingCharacter = characterId;
+    await _playAsset(characterId, paths.first);
+  }
+
+  Future<void> _playAsset(String characterId, String assetPath) async {
     try {
       speakingCharacter.value = characterId;
       await _duckMusic();
@@ -88,8 +128,7 @@ class AudioService {
     } catch (_) {
       // Missing clip or platform issue: bubble text still shows,
       // the app must never crash for a child.
-      speakingCharacter.value = null;
-      await _restoreMusicVolume();
+      _onVoiceDone();
     }
   }
 
@@ -127,6 +166,8 @@ class AudioService {
   }
 
   Future<void> stopVoice() async {
+    _pendingClips.clear();
+    _pendingCharacter = null;
     await _voice.stop();
     _onVoiceDone();
   }

@@ -42,6 +42,12 @@ class AppSettings extends ChangeNotifier {
   }
 
   bool get isYoungMode => ageMode.startsWith('Chhotay');
+
+  /// Voice language from the parent language setting:
+  /// 'Sirf Urdu' -> Urdu clips only, 'English only' -> English only,
+  /// 'Both (Urdu + English)' -> Urdu clip first, then English.
+  bool get playUrduVoice => language != 'English only';
+  bool get playEnglishVoice => language != 'Sirf Urdu';
 }
 
 /// Stars per skill, story progress and saved gallery artwork,

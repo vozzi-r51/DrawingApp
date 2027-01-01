@@ -47,6 +47,7 @@ class ColouringPage {
     required this.titleEn,
     required this.titleUr,
     required this.emoji,
+    this.quick = false,
   });
 
   final String id;
@@ -54,6 +55,9 @@ class ColouringPage {
   final String titleEn;
   final String titleUr;
   final String emoji;
+
+  /// True for the four very simple pages shown in Quick Colour.
+  final bool quick;
 
   /// Line-art illustration (black outlines on white).
   String get asset => 'assets/art/pages/$id.png';
@@ -132,6 +136,80 @@ const List<ColouringPage> kColouringPages = [
     titleUr: 'راکٹ خلا میں',
     emoji: '🚀',
   ),
+  ColouringPage(
+    id: 'animals-dog',
+    categoryId: 'animals',
+    titleEn: 'Happy Puppy',
+    titleUr: 'خوش پِلّا',
+    emoji: '🐶',
+  ),
+  ColouringPage(
+    id: 'birds-owl',
+    categoryId: 'birds',
+    titleEn: 'Sleepy Owl',
+    titleUr: 'نیند بھرا اُلّو',
+    emoji: '🦉',
+  ),
+  ColouringPage(
+    id: 'jungle-tiger',
+    categoryId: 'jungle',
+    titleEn: 'Tiger Cub',
+    titleUr: 'چیتے کا بچہ',
+    emoji: '🐯',
+  ),
+  ColouringPage(
+    id: 'scenery-beach',
+    categoryId: 'scenery',
+    titleEn: 'Sunny Beach',
+    titleUr: 'دھوپ والا ساحل',
+    emoji: '🏖️',
+  ),
+  ColouringPage(
+    id: 'machines-car',
+    categoryId: 'machines',
+    titleEn: 'Friendly Car',
+    titleUr: 'پیاری گاڑی',
+    emoji: '🚗',
+  ),
+  ColouringPage(
+    id: 'space-astronaut',
+    categoryId: 'space',
+    titleEn: 'Little Astronaut',
+    titleUr: 'چھوٹا خلا باز',
+    emoji: '👨‍🚀',
+  ),
+  ColouringPage(
+    id: 'quick-apple',
+    categoryId: 'food',
+    titleEn: 'Apple',
+    titleUr: 'سیب',
+    emoji: '🍎',
+    quick: true,
+  ),
+  ColouringPage(
+    id: 'quick-fish',
+    categoryId: 'sea',
+    titleEn: 'Fish',
+    titleUr: 'مچھلی',
+    emoji: '🐟',
+    quick: true,
+  ),
+  ColouringPage(
+    id: 'quick-house',
+    categoryId: 'scenery',
+    titleEn: 'House',
+    titleUr: 'گھر',
+    emoji: '🏠',
+    quick: true,
+  ),
+  ColouringPage(
+    id: 'quick-flower',
+    categoryId: 'fairies',
+    titleEn: 'Flower',
+    titleUr: 'پھول',
+    emoji: '🌸',
+    quick: true,
+  ),
 ];
 
 List<ColouringPage> pagesForCategory(String categoryId) =>
@@ -148,6 +226,10 @@ List<ColouringPage> searchPages(String query) {
         artCategoryById(p.categoryId).nameEn.toLowerCase().contains(q);
   }).toList();
 }
+
+/// The four very simple first pages used by Quick Colour.
+List<ColouringPage> get kQuickPages =>
+    kColouringPages.where((p) => p.quick).toList();
 
 /// How many pages exist (shown on the home card).
 int get totalColouringPages => kColouringPages.length;

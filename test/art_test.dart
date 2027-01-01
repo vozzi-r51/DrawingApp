@@ -32,6 +32,15 @@ void main() {
       }
     });
 
+    test('quick colour has four simple pages, library has twenty', () {
+      expect(kColouringPages.length, 20);
+      expect(kQuickPages.length, 4);
+      expect(kQuickPages.every((p) => p.quick), isTrue);
+      for (final page in kQuickPages) {
+        expect(page.titleUr.trim(), isNotEmpty);
+      }
+    });
+
     test('search finds pages by English, Urdu and category', () {
       expect(searchPages('cat'), isNotEmpty);
       expect(searchPages('space'), isNotEmpty);

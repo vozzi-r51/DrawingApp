@@ -20,7 +20,7 @@ class StoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const CharacterHeader(characterId: 'haroon'),
+        const CharacterHeader(characterId: 'haroon', feature: 'stories'),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
@@ -158,7 +158,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
           child: SafeArea(
         child: Column(
           children: [
-            CharacterHeader(characterId: story.narrator),
+            CharacterHeader(characterId: story.narrator, feature: 'stories'),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Text(

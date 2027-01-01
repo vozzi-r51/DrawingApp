@@ -25,7 +25,7 @@ class SkillsScreen extends StatelessWidget {
     }
     return Column(
       children: [
-        const CharacterHeader(characterId: 'bobo'),
+        const CharacterHeader(characterId: 'bobo', feature: 'skills'),
         AnimatedBuilder(
           animation: ProgressStore.instance,
           builder: (context, _) => Padding(
@@ -120,7 +120,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
           child: SafeArea(
         child: Column(
           children: [
-            CharacterHeader(characterId: skill.character),
+            CharacterHeader(characterId: skill.character, feature: 'skills'),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(

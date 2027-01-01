@@ -19,7 +19,7 @@ class ColouringScreen extends StatelessWidget {
       accent: 'colour',
       child: Column(
         children: [
-          const CharacterHeader(characterId: 'noor'),
+          const CharacterHeader(characterId: 'noor', feature: 'fill'),
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 100),

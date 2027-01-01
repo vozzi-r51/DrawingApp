@@ -21,7 +21,7 @@ void main() {
       }
     });
 
-    test('all 18 story pages are told in Urdu as well as English', () {
+    test('every story page is told in Urdu as well as English', () {
       var pages = 0;
       for (final story in kStories) {
         expect(story.titleUr?.trim().isNotEmpty, isTrue, reason: story.id);
@@ -34,7 +34,7 @@ void main() {
           expect(page.narration(true), page.narrationUr);
         }
       }
-      expect(pages, 18);
+      expect(pages, 24);
     });
 
     test('every game and activity line has an Urdu string', () {

@@ -252,6 +252,72 @@ const List<ColouringStory> kStories = [
       ),
     ],
   ),
+  ColouringStory(
+    id: 'honey-hunt',
+    titleEn: 'Bobo and the Honey Hunt',
+    titleUr: 'بوبو اور شہد کی تلاش',
+    narrator: 'bobo',
+    pages: [
+      StoryPage(
+        titleEn: 'The Empty Jar',
+        titleUr: 'خالی برتن',
+        narrationUr:
+            'بوبو کا شہد کا برتن خالی تھا۔ وہ پیٹ پر ہاتھ رکھ کر حیران رہ گیا۔',
+        narrationEn:
+            'Bobo found his honey jar empty. He put his paw on his tummy and wondered.',
+        motif: 'bigTree',
+        seed: 7401,
+      ),
+      StoryPage(
+        titleEn: 'Follow the Bees',
+        titleUr: 'مکھیوں کے پیچھے',
+        narrationUr:
+            'تین چھوٹی مکھیاں اُڑیں اور بوبو جنگل کے راستے پر اُن کے پیچھے چل پڑا۔',
+        narrationEn:
+            'Three little bees buzzed past, and Bobo followed them along the forest path.',
+        motif: 'flowerBush',
+        seed: 7402,
+      ),
+      StoryPage(
+        titleEn: 'The Tall Tree',
+        titleUr: 'اونچا درخت',
+        narrationUr:
+            'مکھیاں سب سے اونچے درخت پر رہتی تھیں۔ بوبو اوپر دیکھتا رہ گیا۔',
+        narrationEn:
+            'The bees lived high in the tallest tree. Bobo looked up and up and up.',
+        motif: 'bigTree',
+        seed: 7403,
+      ),
+      StoryPage(
+        titleEn: 'Coco Helps',
+        titleUr: 'کوکو نے مدد کی',
+        narrationUr: 'کوکو اُڑ کر اوپر گئی اور شہد کا چھتہ نیچے لے آئی۔',
+        narrationEn:
+            'Coco the parrot flew high and brought the honeycomb down to her friend.',
+        motif: 'flowerBush',
+        seed: 7404,
+      ),
+      StoryPage(
+        titleEn: 'A Sweet Sharing',
+        titleUr: 'میٹھی تقسیم',
+        narrationUr:
+            'اُنہوں نے شہد اپنے سارے دوستوں میں بانٹ دیا اور سب ہنسنے لگے۔',
+        narrationEn:
+            'They shared the honey with all their friends, and everyone laughed and licked their paws.',
+        motif: 'moonStar',
+        seed: 7405,
+      ),
+      StoryPage(
+        titleEn: 'Goodnight, Bobo',
+        titleUr: 'شب بخیر بوبو',
+        narrationUr: 'رات کو بوبو ستاروں کے نیچے پیٹ بھر کر خوشی سے سو گیا۔',
+        narrationEn:
+            'That night Bobo slept under the stars with a happy tummy and a smile.',
+        motif: 'moonStar',
+        seed: 7406,
+      ),
+    ],
+  ),
 ];
 
 /// Line-art page art for each story page (new hand-drawn artwork).
@@ -273,6 +339,14 @@ const Map<String, List<String>> kStoryPageAssets = {
     'assets/art/stories/story2-p4.png',
     'assets/art/stories/story2-p5.png',
     'assets/art/stories/story2-p6.png',
+  ],
+  'honey-hunt': [
+    'assets/art/stories/story4-p1.png',
+    'assets/art/stories/story4-p2.png',
+    'assets/art/stories/story4-p3.png',
+    'assets/art/stories/story4-p4.png',
+    'assets/art/stories/story4-p5.png',
+    'assets/art/stories/story4-p6.png',
   ],
   'fairy-garden': [
     'assets/art/stories/story3-p1.png',

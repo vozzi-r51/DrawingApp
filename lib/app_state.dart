@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'profile.dart';
+
 /// On-device settings and progress. Nothing leaves the device:
 /// no accounts, no child data, no network.
 class AppSettings extends ChangeNotifier {
@@ -14,6 +16,9 @@ class AppSettings extends ChangeNotifier {
   double musicVolume = 0.25;
   String ageMode = 'Big Artist (5–7)';
   String talkAmount = 'Normal';
+
+  /// 'en' or 'ur'. Chosen in onboarding and in the parent area.
+  String language = 'en';
 
   SharedPreferences? _prefs;
 
@@ -33,6 +38,8 @@ class AppSettings extends ChangeNotifier {
       ageMode =
           ageMode.contains('(3') ? 'Little Artist (3–4)' : 'Big Artist (5–7)';
     }
+    language = _prefs!.getString('language') ?? 'en';
+    if (language != 'en' && language != 'ur') language = 'en';
     talkAmount = _prefs!.getString('talkAmount') ?? talkAmount;
     if (!const ['Normal', 'Less', 'Off'].contains(talkAmount)) {
       talkAmount = voiceOn ? 'Normal' : 'Off';
@@ -48,6 +55,7 @@ class AppSettings extends ChangeNotifier {
     await prefs.setDouble('musicVolume', musicVolume);
     await prefs.setString('ageMode', ageMode);
     await prefs.setString('talkAmount', talkAmount);
+    await prefs.setString('language', language);
     notifyListeners();
   }
 
@@ -119,6 +127,7 @@ class ProgressStore extends ChangeNotifier {
     final current = starsFor(skillId);
     if (current < 3) skillStars[skillId] = current + 1;
     await _persist();
+    await PlayerStore.instance.complete('skill1');
   }
 
   int get totalStars => skillStars.values.fold(0, (a, b) => a + b);
@@ -128,6 +137,7 @@ class ProgressStore extends ChangeNotifier {
   Future<void> unlockPage(String storyId, int page) async {
     if (page > unlockedPage(storyId)) storyPage[storyId] = page;
     await _persist();
+    await PlayerStore.instance.complete('story1');
   }
 
   /// A drawing is a list of strokes; each stroke is
@@ -135,6 +145,9 @@ class ProgressStore extends ChangeNotifier {
   Future<void> saveDrawing(List<Map<String, dynamic>> strokes) async {
     gallery.add(strokes);
     await _persist();
+    // Saving art finishes both the "first drawing" and "gallery" steps.
+    await PlayerStore.instance.complete('draw1');
+    await PlayerStore.instance.complete('gallery1');
   }
 
   Future<void> deleteDrawing(int index) async {

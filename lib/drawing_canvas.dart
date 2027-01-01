@@ -4,6 +4,8 @@ import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
 import 'main.dart' show KidColour, kColours, kBrushSizes;
+import 'l10n.dart';
+import 'profile.dart';
 
 /// Smooth shared drawing/colouring canvas used by Draw, Designs,
 /// Stories and Skills. RepaintBoundary + point thinning keep it fast
@@ -75,6 +77,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   void _notify() => widget.onStrokeCount?.call(totalPoints, strokes.length);
 
   void _down(Offset point) {
+    // Finishing any real stroke moves the adventure path forward.
+    PlayerStore.instance
+        .complete(widget.outlinePainter == null ? 'draw1' : 'designs1');
     setState(() {
       if (_stamp != null) {
         strokes.add(CanvasStroke(_selected.colour, 0, stamp: _stamp)
@@ -114,7 +119,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       AudioService.instance.speakClip(
         widget.voiceCharacter,
         clip,
-        en: 'This is ${colour.english}. Well done!',
+        en: isUrdu
+            ? 'یہ ${colour.name} ہے۔ شاباش!'
+            : 'This is ${colour.english}. Well done!',
       );
     }
   }

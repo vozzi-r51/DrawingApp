@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
+import 'characters.dart';
+import 'l10n.dart';
+import 'profile.dart';
 
 /// Gallery (on-device persistence) and parent area.
 ///
@@ -219,6 +222,81 @@ class ParentSettingsScreen extends StatelessWidget {
             'data. Everything stays offline on this device. '
             'Each character has its own friendly English voice '
             '(human-like, not robotic).',
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Icon(Icons.language, color: Color(0xFFF2734F)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(t('parents.language'),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w800)),
+              ),
+              ChoiceChip(
+                label: const Text('English'),
+                selected: settings.language == 'en',
+                onSelected: (_) {
+                  settings.language = 'en';
+                  settings.save();
+                },
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('اردو'),
+                selected: settings.language == 'ur',
+                onSelected: (_) {
+                  settings.language = 'ur';
+                  settings.save();
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Card(
+            color: const Color(0xFFFFF3E3),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t('parents.profile'),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Builder(builder: (context) {
+                    final kid = PlayerStore.instance.profile;
+                    final friend = characterById(kid.avatarId);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${kid.name.isEmpty ? '—' : kid.name} · '
+                          '${num3(kid.age)} · ${friend.name(isUrdu)}',
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          isUrdu
+                              ? 'ہر دوست کے ۵۰ منظور شدہ جملے — کل '
+                                  '${num3(kCharacters.fold(0, (s, c) => s + c.dialogueCount))}'
+                              : '50 approved lines per friend — '
+                                  '${kCharacters.fold(0, (s, c) => s + c.dialogueCount)} in total',
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        Text(
+                          isUrdu
+                              ? 'مہم: ${num3(PlayerStore.instance.finishedSteps)} / ${num3(PlayerStore.instance.totalSteps)} مکمل'
+                              : 'Adventure: ${PlayerStore.instance.finishedSteps} / ${PlayerStore.instance.totalSteps} steps done',
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 20),
           _choice('Age mode', settings.ageMode,

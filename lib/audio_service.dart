@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 
 import 'app_state.dart';
 import 'characters.dart';
+import 'dialogues.dart';
+import 'l10n.dart';
 
 /// Character voices + calm background music.
 ///
@@ -57,9 +59,35 @@ class AudioService {
   /// Shows the bubble text even if voice is muted by parents.
   Future<void> speak(String characterId, String key) async {
     final line = dialogueFor(characterId, key);
-    lastLine.value = (character: characterId, en: line.en);
+    lastLine.value = (character: characterId, en: line.pick(isUrdu));
     await _playClip(characterId, key);
   }
+
+  /// Speak one of a friend's 50 feature lines (drawing, colour, fill,
+  /// games, stories, Art Lab, learning, praise…). The bubble text is
+  /// always in the chosen language; a matching recorded clip plays
+  /// underneath so the friend's own voice is still heard.
+  int _lineRotation = 0;
+
+  Future<void> say(String characterId, String category, {int? index}) async {
+    final voice = kVoices[characterId] ?? kVoices['noor']!;
+    final lines = voice.of(category);
+    if (lines.isEmpty) return;
+    final at = index ?? _lineRotation++;
+    final line = lines[at % lines.length];
+    lastLine.value = (character: characterId, en: line.pick(isUrdu));
+    await _playClip(characterId, _clipFor(category));
+  }
+
+  /// Which recorded clip best matches a dialogue category.
+  String _clipFor(String category) => switch (category) {
+        'praise' || 'draw' || 'colour' || 'fill' || 'skills' => 'praise1',
+        'games' || 'stories' => 'praise2',
+        'learn' => 'praise3',
+        'encourage' || 'mistake' => 'encourage',
+        'goodbye' => 'goodbye',
+        _ => 'greeting',
+      };
 
   /// Play an arbitrary bundled clip for a character with bubble text,
   /// e.g. story narration or a colour name.

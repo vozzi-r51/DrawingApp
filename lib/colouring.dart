@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'profile.dart';
+
 /// Step 3 — Colouring pages and stamps.
 ///
 /// Big outlines a 5–7 year old can colour inside, plus tap-to-place
@@ -63,6 +65,7 @@ class _ColouringScreenState extends State<ColouringScreen> {
   String _praise = 'Pick a colour and fill the picture!';
 
   void _down(Offset p) {
+    PlayerStore.instance.complete('colour1');
     setState(() {
       if (_stamp != null) {
         _marks.add(_Mark.stamp(_stamp)..points.add(p));

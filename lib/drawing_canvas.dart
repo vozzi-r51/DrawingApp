@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
@@ -39,6 +40,7 @@ class DrawingCanvas extends StatefulWidget {
     this.onStrokeCount,
     this.showStamps = true,
     this.saveLabel = 'Save',
+    this.backgroundAsset,
   });
 
   /// Optional colouring outline drawn above the child's strokes.
@@ -53,6 +55,12 @@ class DrawingCanvas extends StatefulWidget {
   final bool showStamps;
   final String saveLabel;
 
+  /// Optional line-art colouring page drawn under the child's strokes
+  /// (the new hand-drawn artwork in assets/art/pages). Because the page is
+  /// rasterised together with the strokes, the bucket tool fills its
+  /// regions exactly.
+  final String? backgroundAsset;
+
   @override
   State<DrawingCanvas> createState() => DrawingCanvasState();
 }
@@ -63,6 +71,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   /// Rasterised layer that holds everything already bucket-filled, so a
   /// fill survives further drawing (and undo never removes a fill).
   ui.Image? _base;
+
+  /// The colouring page behind the strokes, once decoded.
+  ui.Image? _bgImage;
 
   /// Bucket ("quick fill") tool: tap a region and it fills with colour.
   bool _fillMode = false;
@@ -75,6 +86,30 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   String? _stamp;
   bool _announcedFirst = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadBackground();
+  }
+
+  Future<void> _loadBackground() async {
+    final asset = widget.backgroundAsset;
+    if (asset == null) return;
+    try {
+      final data = await rootBundle.load(asset);
+      final codec =
+          await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      if (!mounted) {
+        frame.image.dispose();
+        return;
+      }
+      setState(() => _bgImage = frame.image);
+    } catch (_) {
+      // A missing page still leaves a usable blank canvas.
+    }
+  }
+
   int get totalPoints => strokes.fold(0, (sum, s) => sum + s.points.length);
 
   void clear() => setState(() {
@@ -86,6 +121,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   @override
   void dispose() {
     _base?.dispose();
+    _bgImage?.dispose();
     super.dispose();
   }
 
@@ -103,7 +139,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       final h = size.height.round();
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder, Offset.zero & size);
-      _StrokesPainter(strokes, _base).paint(canvas, size);
+      _StrokesPainter(strokes, _base, _bgImage).paint(canvas, size);
       widget.outlinePainter?.paint(canvas, size);
       final picture = recorder.endRecording();
       final image = await picture.toImage(w, h);
@@ -199,8 +235,9 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 
   void _down(Offset point) {
     // Finishing any real stroke moves the adventure path forward.
-    PlayerStore.instance
-        .complete(widget.outlinePainter == null ? 'draw1' : 'designs1');
+    final isColouringPage =
+        widget.outlinePainter != null || widget.backgroundAsset != null;
+    PlayerStore.instance.complete(isColouringPage ? 'designs1' : 'draw1');
     setState(() {
       if (_stamp != null) {
         strokes.add(CanvasStroke(_selected.colour, 0, stamp: _stamp)
@@ -277,7 +314,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                       fit: StackFit.expand,
                       children: [
                         CustomPaint(
-                          painter: _StrokesPainter(strokes, _base),
+                          painter: _StrokesPainter(strokes, _base, _bgImage),
                           child: const SizedBox.expand(),
                         ),
                         if (widget.outlinePainter != null)
@@ -457,15 +494,32 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 }
 
 class _StrokesPainter extends CustomPainter {
-  _StrokesPainter(this.strokes, [this.base]);
+  _StrokesPainter(this.strokes, [this.base, this.background]);
   final List<CanvasStroke> strokes;
 
   /// Already-filled layer (bucket fill), painted under the strokes.
   final ui.Image? base;
 
+  /// The colouring page (line art) under everything, if any.
+  final ui.Image? background;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    final page = background;
+    if (page != null) {
+      final src =
+          Rect.fromLTWH(0, 0, page.width.toDouble(), page.height.toDouble());
+      final fitted = applyBoxFit(BoxFit.contain, src.size, size);
+      final dst =
+          Alignment.center.inscribe(fitted.destination, Offset.zero & size);
+      canvas.drawImageRect(
+        page,
+        src,
+        dst,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    }
     final image = base;
     if (image != null) {
       canvas.drawImageRect(

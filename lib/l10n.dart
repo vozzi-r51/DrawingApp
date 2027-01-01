@@ -65,7 +65,10 @@ class L10n {
     'menu.draw': ['Draw', 'ڈرائنگ'],
     'menu.drawSub': ['Make a drawing', 'اپنی تصویر بناؤ'],
     'menu.designs': ['Colouring', 'رنگ بھرو'],
-    'menu.designsSub': ['1000+ pictures to colour', '۱۰۰۰ سے زیادہ تصویریں'],
+    'menu.designsSub': [
+      'New hand-drawn pages',
+      'نئی بنائی ہوئی تصویریں رنگ بھریں'
+    ],
     'menu.games': ['Games', 'کھیل'],
     'menu.gamesSub': ['Fun and friendly games', 'مزے دار دوستانہ کھیل'],
     'menu.stories': ['Stories', 'کہانیاں'],

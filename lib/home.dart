@@ -4,6 +4,8 @@ import 'app_state.dart';
 import 'audio_service.dart';
 import 'avatar_animation.dart';
 import 'characters.dart';
+import 'daily.dart';
+import 'designs_screen.dart';
 import 'l10n.dart';
 import 'profile.dart';
 import 'theme3d.dart';
@@ -60,6 +62,8 @@ class HomeScreen extends StatelessWidget {
             _FriendsRow(),
             const SizedBox(height: 10),
             const _SpeechBubble(),
+            const SizedBox(height: 16),
+            _DailyCard(onOpen: onOpen),
             const SizedBox(height: 16),
             _AdventureCard(onOpen: onOpen),
             const SizedBox(height: 16),
@@ -372,6 +376,119 @@ class _MenuTile extends StatelessWidget {
 }
 
 /// The friend header used at the top of every activity screen.
+
+/// "Today's job" — one small activity, chosen by the date, straight from
+/// the home screen. Offline, no timer, no penalty for missing a day.
+class _DailyCard extends StatelessWidget {
+  const _DailyCard({required this.onOpen});
+
+  final void Function(String section) onOpen;
+
+  void _open(BuildContext context, DailyTask task) {
+    // Starting the job is the success. Progress is stored on the device.
+    ProgressStore.instance.completeDaily();
+    final page = task.page;
+    if (page != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PageColouringScreen(page: page),
+        ),
+      );
+      return;
+    }
+    onOpen(task.section);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final task = todaysTask;
+    return AnimatedBuilder(
+      animation: ProgressStore.instance,
+      builder: (context, _) {
+        final done = ProgressStore.instance.dailyDoneToday;
+        final streak = ProgressStore.instance.dailyStreak;
+        return DepthCard(
+          colors: done
+              ? const [Color(0xFFEAFBF0), Color(0xFFD7F3E3)]
+              : const [Color(0xFFFFF7E2), Color(0xFFFFE9C2)],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(task.emoji, style: const TextStyle(fontSize: 34)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isUrdu ? 'آج کا کام' : "Today's job",
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: K3D.inkSoft,
+                          ),
+                        ),
+                        Text(
+                          task.title(isUrdu),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: K3D.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (streak > 1)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '🔥 ${num3(streak)}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: K3D.ink,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                task.hint(isUrdu),
+                style: const TextStyle(fontSize: 13.5, color: K3D.inkSoft),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 54,
+                child: Button3D(
+                  label: done
+                      ? (isUrdu ? 'آج ہو گیا! ✓' : 'Done today! ✓')
+                      : (isUrdu ? 'شروع کرو' : "Let's do it"),
+                  icon: done ? Icons.check_rounded : Icons.play_arrow_rounded,
+                  colors: done
+                      ? const [K3D.mint, Color(0xFF3FAE72)]
+                      : const [K3D.mango, Color(0xFFF09A2E)],
+                  onPressed: () => _open(context, task),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class CharacterHeader extends StatelessWidget {
   const CharacterHeader({
     super.key,

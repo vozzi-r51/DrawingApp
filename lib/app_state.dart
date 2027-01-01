@@ -72,6 +72,32 @@ class ProgressStore extends ChangeNotifier {
   final Map<String, int> storyPage = {}; // storyId -> unlocked page index
   final List<List<Map<String, dynamic>>> gallery = [];
 
+  /// Daily job tracking: the last day the child finished it, and how many
+  /// days in a row (a gentle streak, never a punishment for missing one).
+  String? dailyDate;
+  int dailyStreak = 0;
+
+  static String dayKey([DateTime? when]) {
+    final d = when ?? DateTime.now();
+    final month = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '${d.year}-$month-$day';
+  }
+
+  bool get dailyDoneToday => dailyDate == dayKey();
+
+  /// Marks today's job done: +1 to the streak when yesterday was done,
+  /// otherwise the streak starts again at 1.
+  Future<void> completeDaily([DateTime? when]) async {
+    final now = when ?? DateTime.now();
+    final today = dayKey(now);
+    if (dailyDate == today) return;
+    final yesterday = dayKey(now.subtract(const Duration(days: 1)));
+    dailyStreak = dailyDate == yesterday ? dailyStreak + 1 : 1;
+    dailyDate = today;
+    await _persist();
+  }
+
   SharedPreferences? _prefs;
 
   Future<void> load() async {
@@ -96,6 +122,8 @@ class ProgressStore extends ChangeNotifier {
         // Ignore damaged story data; keep the rest.
       }
     }
+    dailyDate = _prefs!.getString('dailyDate');
+    dailyStreak = _prefs!.getInt('dailyStreak') ?? 0;
     final saved = _prefs!.getString('gallery');
     if (saved != null) {
       try {
@@ -118,6 +146,8 @@ class ProgressStore extends ChangeNotifier {
     await prefs.setString('skillStars', jsonEncode(skillStars));
     await prefs.setString('storyPage', jsonEncode(storyPage));
     await prefs.setString('gallery', jsonEncode(gallery));
+    if (dailyDate != null) await prefs.setString('dailyDate', dailyDate!);
+    await prefs.setInt('dailyStreak', dailyStreak);
     notifyListeners();
   }
 

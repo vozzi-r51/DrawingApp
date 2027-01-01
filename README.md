@@ -61,6 +61,10 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   (Noor, Coco, Bobo, Zimal, Haroon talk and react while the child plays) —
   plus learning (letters and numbers tracing), a persistent gallery, the
   parent gate and settings
+- **Today's job** on the home screen: one small activity (a colouring page, an
+  Art Lab skill, a story, a game or a drawing prompt) picked by the date, so it
+  changes every day with no network and no account — plus a gentle 🔥 streak
+  that never punishes a missed day
 - **Parent report:** the parent area opens with "what your child has
   finished" — stars, drawings saved, first steps ticked off, story pages read
   and Art Lab skills practised — read from the device, never uploaded

@@ -25,19 +25,19 @@ class _Mark {
   final List<Offset> points = [];
 }
 
-const List<(String, String)> kPages = [
-  ('Seb', 'Apple'),
-  ('Machli', 'Fish'),
-  ('Ghar', 'House'),
-  ('Phool', 'Flower'),
+const List<String> kPages = [
+  'Apple',
+  'Fish',
+  'House',
+  'Flower',
 ];
 
 const List<(String, String)> kStamps = [
-  ('⭐', 'Sitara'),
-  ('❤️', 'Dil'),
-  ('🌸', 'Phool'),
-  ('☀️', 'Sooraj'),
-  ('🦋', 'Titli'),
+  ('⭐', 'Star'),
+  ('❤️', 'Heart'),
+  ('🌸', 'Flower'),
+  ('☀️', 'Sun'),
+  ('🦋', 'Butterfly'),
 ];
 
 const List<Color> kPalette = [
@@ -60,13 +60,13 @@ class _ColouringScreenState extends State<ColouringScreen> {
   int _page = 0;
   Color _colour = kPalette.first;
   String? _stamp;
-  String _praise = 'Rang chuno aur tasveer mein bharo!';
+  String _praise = 'Pick a colour and fill the picture!';
 
   void _down(Offset p) {
     setState(() {
       if (_stamp != null) {
         _marks.add(_Mark.stamp(_stamp)..points.add(p));
-        _praise = 'Wah! Kitna pyara stamp lagaya. Shabash!';
+        _praise = 'Wow! What a lovely stamp. Well done!';
       } else {
         _marks.add(_Mark.stroke(_colour, 16)..points.add(p));
       }
@@ -96,13 +96,12 @@ class _ColouringScreenState extends State<ColouringScreen> {
             itemCount: kPages.length,
             separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (_, i) => ChoiceChip(
-              label: Text('${kPages[i].$1} — ${kPages[i].$2}',
-                  style: const TextStyle(fontSize: 16)),
+              label: Text(kPages[i], style: const TextStyle(fontSize: 16)),
               selected: _page == i,
               onSelected: (_) => setState(() {
                 _page = i;
                 _marks.clear();
-                _praise = 'Ye hai ${kPages[i].$1}. Is mein rang bharo!';
+                _praise = 'Colour the ${kPages[i]}!';
               }),
             ),
           ),
@@ -161,7 +160,7 @@ class _ColouringScreenState extends State<ColouringScreen> {
                 GestureDetector(
                   onTap: () => setState(() {
                     _stamp = emoji;
-                    _praise = '$name stamp! Safhe par tap karo.';
+                    _praise = '$name stamp! Tap on the page.';
                   }),
                   child: Container(
                     width: 60,

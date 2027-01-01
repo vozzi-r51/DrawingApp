@@ -10,7 +10,7 @@ import 'stories_data.dart';
 
 /// Colouring stories: colour a page, the story moves forward, and
 /// the narrator character tells that part of the story in their own
-/// voice (with lip-sync) while the text shows in English + Urdu.
+/// voice (with lip-sync) while the text shows in English.
 class StoriesScreen extends StatelessWidget {
   const StoriesScreen({super.key});
 
@@ -22,7 +22,7 @@ class StoriesScreen extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.all(12),
           child: Text(
-            'Rang Bharo, Kahani Suno!\n'
+            'Colour and Listen!\n'
             'Colour the page and the story will move forward.',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
@@ -44,14 +44,14 @@ class StoriesScreen extends StatelessWidget {
                         backgroundImage: AssetImage(
                             characterById(story.narrator).imageAsset),
                       ),
-                      title: Text('${story.titleEn}\n${story.titleUr}',
+                      title: Text(story.titleEn,
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w800)),
                       subtitle: Text(
-                        '${story.pages.length} safhe · '
-                        '${ProgressStore.instance.unlockedPage(story.id) + 1} '
-                        'safha khula hai · '
-                        '${characterById(story.narrator).nameEn} sunaye ga/gi',
+                        '${story.pages.length} pages · '
+                        'page ${ProgressStore.instance.unlockedPage(story.id) + 1} '
+                        'unlocked · '
+                        'told by ${characterById(story.narrator).nameEn}',
                       ),
                       trailing: const Icon(Icons.play_circle_fill, size: 40),
                       onTap: () => Navigator.push(
@@ -108,7 +108,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       story.narrator,
       _storyClipKey,
       en: page.narrationEn,
-      ur: page.narrationUr,
     );
     await ProgressStore.instance.unlockPage(story.id, _page + 1);
   }
@@ -133,14 +132,13 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       id: '${story.id}-page-$_page',
       categoryId: 'scenery',
       nameEn: page.titleEn,
-      nameUr: page.titleUr,
       motif: page.motif,
       seed: page.seed,
     );
     return Scaffold(
       appBar: AppBar(
         title:
-            Text('${story.titleEn} — Safha ${_page + 1}/${story.pages.length}'),
+            Text('${story.titleEn} — Page ${_page + 1}/${story.pages.length}'),
       ),
       body: SafeArea(
         child: Column(
@@ -149,7 +147,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Text(
-                '${page.titleEn} — ${page.titleUr}',
+                page.titleEn,
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
@@ -158,7 +156,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                 child: Text(
-                  '${page.narrationEn}\n${page.narrationUr}',
+                  page.narrationEn,
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
@@ -181,7 +179,9 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                       onPressed: _coloured ? _narrate : null,
                       icon: const Icon(Icons.volume_up, size: 28),
                       label: Text(
-                        _coloured ? 'Kahani Suno!' : 'Pehle rang bharo…',
+                        _coloured
+                            ? 'Listen to the Story!'
+                            : 'Colour the page first…',
                         style: const TextStyle(fontSize: 17),
                       ),
                       style: FilledButton.styleFrom(
@@ -196,7 +196,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                           _isLast ? Icons.celebration : Icons.arrow_forward,
                           size: 28),
                       label: Text(
-                        _isLast ? 'Kahani Khatam!' : 'Agla Safha',
+                        _isLast ? 'Story Finished!' : 'Next Page',
                         style: const TextStyle(fontSize: 17),
                       ),
                       style: FilledButton.styleFrom(

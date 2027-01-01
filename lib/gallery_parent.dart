@@ -24,8 +24,8 @@ class GalleryScreen extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'Abhi gallery khali hai.\nDrawing banao aur Save dabao, '
-                'tumhari tasveer yahan hamesha ke liye mehfooz rahegi!',
+                'Your gallery is empty.\nMake a drawing and tap Save, '
+                'and your picture will stay safe here!',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
               ),
@@ -74,7 +74,7 @@ class _GalleryViewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Meri Drawing'),
+        title: const Text('My Drawing'),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
@@ -152,8 +152,8 @@ Future<bool> showParentGate(BuildContext context) async {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Button ko 2 second dabaye rakhein, '
-                'phir sawal ka jawab dein.'),
+            const Text('Press and hold the button for 2 seconds, '
+                'then answer the question.'),
             const SizedBox(height: 16),
             GestureDetector(
               onLongPress: () => setState(() => held = true),
@@ -164,7 +164,7 @@ Future<bool> showParentGate(BuildContext context) async {
                   color: held ? Colors.green.shade100 : Colors.orange.shade100,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Text(held ? '✓ Ho gaya' : 'Dabaye rakhein…',
+                child: Text(held ? '✓ Done' : 'Press and hold…',
                     style: const TextStyle(fontSize: 17)),
               ),
             ),
@@ -183,14 +183,14 @@ Future<bool> showParentGate(BuildContext context) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Band karein'),
+            child: const Text('Close'),
           ),
           FilledButton(
             onPressed: held
                 ? () => Navigator.pop(
                     context, int.tryParse(controller.text.trim()) == a + b)
                 : null,
-            child: const Text('Kholein'),
+            child: const Text('Open'),
           ),
         ],
       ),
@@ -215,32 +215,26 @@ class ParentSettingsScreen extends StatelessWidget {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           const Text(
-            'Kids Drawing mein koi ads, chat, external links ya bache ka '
-            'data nahi hai. Sab kuch offline aur device par rehta hai. '
-            'Har character ki apni Urdu aur English voice hai '
-            '(human-like neural voice, robotic nahi). Language '
-            'setting se Urdu, English ya dono chal sakti hain.',
+            'Kids Drawing has no ads, chat, external links or child '
+            'data. Everything stays offline on this device. '
+            'Each character has its own friendly English voice '
+            '(human-like, not robotic).',
           ),
           const SizedBox(height: 20),
-          _choice('Zuban / Language', settings.language,
-              ['Both (Urdu + English)', 'Sirf Urdu', 'English only'], (v) {
-            settings.language = v;
-            settings.save();
-          }),
           _choice('Age mode', settings.ageMode,
-              ['Chhotay Artist (3–4)', 'Baray Artist (5–7)'], (v) {
+              ['Little Artist (3–4)', 'Big Artist (5–7)'], (v) {
             settings.ageMode = v;
             settings.save();
           }),
-          _choice('Avatar ki baatein', settings.talkAmount,
-              ['Normal', 'Kam', 'Band'], (v) {
+          _choice('How much characters talk', settings.talkAmount,
+              ['Normal', 'Less', 'Off'], (v) {
             settings.talkAmount = v;
-            settings.voiceOn = v != 'Band';
+            settings.voiceOn = v != 'Off';
             settings.save();
           }),
           SwitchListTile(
             title: const Text('Character voices'),
-            subtitle: const Text('Har character ki apni awaz'),
+            subtitle: const Text('Each character has its own voice'),
             value: settings.voiceOn,
             onChanged: (v) {
               settings.voiceOn = v;
@@ -249,7 +243,7 @@ class ParentSettingsScreen extends StatelessWidget {
           ),
           SwitchListTile(
             title: const Text('Calm background music'),
-            subtitle: const Text('Halki si sukoon wali dhun'),
+            subtitle: const Text('A soft, calm tune'),
             value: settings.musicOn,
             onChanged: (v) async {
               settings.musicOn = v;

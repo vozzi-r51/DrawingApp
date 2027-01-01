@@ -27,7 +27,7 @@ class SkillsScreen extends StatelessWidget {
           builder: (context, _) => Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              '50 Skills — tumhare sitare: '
+              '50 Skills — your stars: '
               '${ProgressStore.instance.totalStars} ⭐',
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
             ),
@@ -55,10 +55,10 @@ class SkillsScreen extends StatelessWidget {
                           backgroundImage: AssetImage(
                               characterById(skill.character).imageAsset),
                         ),
-                        title: Text('${skill.titleEn} — ${skill.titleUr}',
+                        title: Text(skill.titleEn,
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text(skill.promptUr),
+                        subtitle: Text(skill.promptEn),
                         trailing: Text(
                           '⭐' * ProgressStore.instance.starsFor(skill.id) +
                               '☆' *
@@ -101,7 +101,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
   Widget build(BuildContext context) {
     final skill = widget.skill;
     return Scaffold(
-      appBar: AppBar(title: Text('${skill.titleEn} — ${skill.titleUr}')),
+      appBar: AppBar(title: Text(skill.titleEn)),
       body: SafeArea(
         child: Column(
           children: [
@@ -109,7 +109,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                '${skill.promptEn}\n${skill.promptUr}',
+                skill.promptEn,
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
@@ -136,14 +136,14 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Shabash! Aik sitara mil gaya ⭐'),
+                              content: Text('Well done! You earned a star ⭐'),
                             ),
                           );
                         }
                       },
                 icon: const Icon(Icons.star, size: 28),
                 label: Text(
-                  _done ? 'Ho gaya! ⭐' : 'Ho Gaya! Sitara Do',
+                  _done ? 'Done! ⭐' : 'Done! Give Me a Star',
                   style: const TextStyle(fontSize: 18),
                 ),
                 style: FilledButton.styleFrom(

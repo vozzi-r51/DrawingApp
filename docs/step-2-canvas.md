@@ -7,13 +7,13 @@ Status: started 2027-01-01, after owner approved all 5 final avatars
 
 - `lib/main.dart` — Flutter drawing screen (Android + iPhone, one codebase)
   - Smooth finger canvas with round brush strokes
-  - 12 big colours (56–64dp touch targets), named in Urdu and English
+  - 12 big colours (56–64dp touch targets), named in English
   - 3 brush sizes, eraser, undo, clear with child-safe confirmation
-  - Language mode: Both (default) / Urdu / English
+  - Language: English only
   - Noor (final design) on screen with a speech bubble; scripted dialogue
     brain only — greeting, first-stroke praise, colour names, undo and
     clear lines. No open AI chat with children.
-  - Voice: exact Urdu/English lines are held in `VoiceLabels`/`NoorLines`
+  - Voice: exact English lines are held in `VoiceLabels`/`NoorLines`
     for the human voice artist to record. No robotic TTS in the child area.
 - `pubspec.yaml` — Flutter project file; final avatar images listed as assets
 - `prototype/index.html` — browser demo of the same canvas so the owner can

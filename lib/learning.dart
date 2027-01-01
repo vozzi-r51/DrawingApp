@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Step 5 — Early learning: English letters, Urdu haroof, numbers.
+/// Step 5 — Early learning: English letters and numbers.
 ///
 /// The child traces over a big soft character with a finger. Every item
-/// has an Urdu/English name line for the human voice recording; praise
-/// is specific and there is no wrong state.
+/// has an English name line; praise is specific and there is no
+/// wrong state.
 class LearningScreen extends StatefulWidget {
   const LearningScreen({super.key});
 
@@ -13,53 +13,36 @@ class LearningScreen extends StatefulWidget {
 }
 
 const List<(String, String)> kLetters = [
-  ('A', 'A — Apple, Seb'),
-  ('B', 'B — Ball, Gend'),
-  ('C', 'C — Cat, Billi'),
-  ('D', 'D — Dog, Kutta'),
-  ('E', 'E — Egg, Anda'),
-  ('F', 'F — Fish, Machli'),
-  ('G', 'G — Grapes, Angoor'),
-  ('H', 'H — House, Ghar'),
-];
-
-const List<(String, String)> kHaroof = [
-  ('ا', 'Alif — Anaar'),
-  ('ب', 'Bay — Bakri'),
-  ('پ', 'Pay — Patang'),
-  ('ت', 'Tay — Titli'),
-  ('ث', 'Say — Samar'),
-  ('ج', 'Jeem — Jahaz'),
-  ('چ', 'Chay — Chirya'),
-  ('ح', 'Hay — Halwa'),
+  ('A', 'A — Apple'),
+  ('B', 'B — Ball'),
+  ('C', 'C — Cat'),
+  ('D', 'D — Dog'),
+  ('E', 'E — Egg'),
+  ('F', 'F — Fish'),
+  ('G', 'G — Grapes'),
+  ('H', 'H — House'),
 ];
 
 const List<(String, String)> kNumbers = [
-  ('1', 'Ek — One'),
-  ('2', 'Do — Two'),
-  ('3', 'Teen — Three'),
-  ('4', 'Chaar — Four'),
-  ('5', 'Paanch — Five'),
-  ('6', 'Chhay — Six'),
-  ('7', 'Saat — Seven'),
-  ('8', 'Aath — Eight'),
-  ('9', 'Nau — Nine'),
-  ('10', 'Das — Ten'),
+  ('1', '1 — One'),
+  ('2', '2 — Two'),
+  ('3', '3 — Three'),
+  ('4', '4 — Four'),
+  ('5', '5 — Five'),
+  ('6', '6 — Six'),
+  ('7', '7 — Seven'),
+  ('8', '8 — Eight'),
+  ('9', '9 — Nine'),
+  ('10', '10 — Ten'),
 ];
 
 class _LearningScreenState extends State<LearningScreen> {
   int _tab = 0;
   int _index = 0;
   final List<List<Offset>> _traces = [];
-  String _praise = 'Ungli se harf ke upar phero!';
+  String _praise = 'Trace over the letter with your finger!';
 
-  List<(String, String)> get _items => [
-        _tab == 0
-            ? kLetters
-            : _tab == 1
-                ? kHaroof
-                : kNumbers
-      ][0];
+  List<(String, String)> get _items => _tab == 0 ? kLetters : kNumbers;
 
   void _next(int delta) {
     setState(() {
@@ -79,9 +62,8 @@ class _LearningScreenState extends State<LearningScreen> {
           padding: const EdgeInsets.all(12),
           child: SegmentedButton<int>(
             segments: const [
-              ButtonSegment(value: 0, label: Text('ABC Letters')),
-              ButtonSegment(value: 1, label: Text('Urdu Haroof')),
-              ButtonSegment(value: 2, label: Text('Numbers 1–10')),
+              ButtonSegment(value: 0, label: Text('Letters')),
+              ButtonSegment(value: 1, label: Text('Numbers')),
             ],
             selected: {_tab},
             onSelectionChanged: (s) => setState(() {
@@ -106,7 +88,7 @@ class _LearningScreenState extends State<LearningScreen> {
                 onPanUpdate: (d) => setState(() {
                   if (_traces.isNotEmpty) _traces.last.add(d.localPosition);
                   if (_traces.expand((t) => t).length == 40) {
-                    _praise = 'Shabash! Tum ne ${item.$2} bana liya!';
+                    _praise = 'Well done! You made ${item.$2}!';
                   }
                 }),
                 child: CustomPaint(
@@ -125,7 +107,7 @@ class _LearningScreenState extends State<LearningScreen> {
               FilledButton.tonalIcon(
                 onPressed: () => _next(-1),
                 icon: const Icon(Icons.arrow_back, size: 28),
-                label: const Text('Pichla', style: TextStyle(fontSize: 17)),
+                label: const Text('Back', style: TextStyle(fontSize: 17)),
               ),
               IconButton.filledTonal(
                 iconSize: 30,
@@ -135,7 +117,7 @@ class _LearningScreenState extends State<LearningScreen> {
               FilledButton.icon(
                 onPressed: () => _next(1),
                 icon: const Icon(Icons.arrow_forward, size: 28),
-                label: const Text('Agla', style: TextStyle(fontSize: 17)),
+                label: const Text('Next', style: TextStyle(fontSize: 17)),
               ),
             ],
           ),

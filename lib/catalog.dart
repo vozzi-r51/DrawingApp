@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Elite upgrade — the big colouring catalogue.
 ///
@@ -15,14 +15,12 @@ class DesignCategory {
   const DesignCategory({
     required this.id,
     required this.nameEn,
-    required this.nameUr,
     required this.emoji,
     required this.interest,
   });
 
   final String id;
   final String nameEn;
-  final String nameUr;
   final String emoji;
 
   /// Short browsing hint: 'Everyone', 'Girls love' or 'Boys love'.
@@ -34,7 +32,6 @@ class ColouringDesign {
     required this.id,
     required this.categoryId,
     required this.nameEn,
-    required this.nameUr,
     required this.motif,
     required this.seed,
   });
@@ -42,7 +39,6 @@ class ColouringDesign {
   final String id;
   final String categoryId;
   final String nameEn;
-  final String nameUr;
 
   /// Which outline scene [DesignOutlinePainter] draws, e.g. 'cat', 'rocket'.
   final String motif;
@@ -53,314 +49,285 @@ class ColouringDesign {
 
 const List<DesignCategory> kCategories = [
   DesignCategory(
-      id: 'animals',
-      nameEn: 'Animals',
-      nameUr: 'Janwar',
-      emoji: '🦁',
-      interest: 'Everyone'),
+      id: 'animals', nameEn: 'Animals', emoji: '🦁', interest: 'Everyone'),
   DesignCategory(
-      id: 'birds',
-      nameEn: 'Birds',
-      nameUr: 'Parinday',
-      emoji: '🦜',
-      interest: 'Everyone'),
+      id: 'birds', nameEn: 'Birds', emoji: '🦜', interest: 'Everyone'),
   DesignCategory(
-      id: 'jungle',
-      nameEn: 'Jungle',
-      nameUr: 'Jangal',
-      emoji: '🌴',
-      interest: 'Everyone'),
+      id: 'jungle', nameEn: 'Jungle', emoji: '🌴', interest: 'Everyone'),
   DesignCategory(
       id: 'scenery',
       nameEn: 'Mountains & Scenery',
-      nameUr: 'Pahar aur Manzar',
       emoji: '🏔️',
       interest: 'Everyone'),
   DesignCategory(
       id: 'fairies',
       nameEn: 'Fairies & Dressing',
-      nameUr: 'Pariyan aur Libaas',
       emoji: '🧚',
       interest: 'Girls love'),
   DesignCategory(
       id: 'superheroes',
       nameEn: 'Superheroes',
-      nameUr: 'Super Hero',
       emoji: '🦸',
       interest: 'Boys love'),
   DesignCategory(
       id: 'machines',
       nameEn: 'Machines & Vehicles',
-      nameUr: 'Machinein aur Gariyan',
       emoji: '🚗',
       interest: 'Boys love'),
   DesignCategory(
-      id: 'food',
-      nameEn: 'Fruits & Food',
-      nameUr: 'Phal aur Khana',
-      emoji: '🍎',
-      interest: 'Everyone'),
+      id: 'food', nameEn: 'Fruits & Food', emoji: '🍎', interest: 'Everyone'),
   DesignCategory(
-      id: 'sea',
-      nameEn: 'Sea Life',
-      nameUr: 'Samandar ki Duniya',
-      emoji: '🐠',
-      interest: 'Everyone'),
+      id: 'sea', nameEn: 'Sea Life', emoji: '🐠', interest: 'Everyone'),
   DesignCategory(
-      id: 'space',
-      nameEn: 'Space',
-      nameUr: 'Khala',
-      emoji: '🚀',
-      interest: 'Everyone'),
+      id: 'space', nameEn: 'Space', emoji: '🚀', interest: 'Everyone'),
 ];
 
 class _Subject {
-  const _Subject(this.en, this.ur, this.motif);
+  const _Subject(this.en, this.motif);
   final String en;
-  final String ur;
   final String motif;
 }
 
-/// (English, Roman Urdu) word pairs used to compose design names.
-const List<(String, String)> _adjectives = [
-  ('Happy', 'Khush'),
-  ('Little', 'Chhota'),
-  ('Brave', 'Bahadur'),
-  ('Sleepy', 'Neend Bhara'),
-  ('Dancing', 'Nachta'),
-  ('Smiling', 'Muskarata'),
-  ('Magic', 'Jadooi'),
-  ('Rainbow', 'Qaus-e-Qazah Wala'),
-  ('Baby', 'Nanha'),
-  ('Super', 'Super'),
-  ('Friendly', 'Dostana'),
-  ('Twinkling', 'Chamkta'),
+/// English words used to compose design names.
+const List<String> _adjectives = [
+  'Happy',
+  'Little',
+  'Brave',
+  'Sleepy',
+  'Dancing',
+  'Smiling',
+  'Magic',
+  'Rainbow',
+  'Baby',
+  'Super',
+  'Friendly',
+  'Twinkling',
 ];
 
 const Map<String, List<_Subject>> _subjects = {
   'animals': [
-    _Subject('Cat', 'Billi', 'cat'),
-    _Subject('Dog', 'Kutta', 'dog'),
-    _Subject('Rabbit', 'Khargosh', 'rabbit'),
-    _Subject('Elephant', 'Haathi', 'elephant'),
-    _Subject('Lion', 'Sher', 'lion'),
-    _Subject('Panda', 'Panda', 'panda'),
-    _Subject('Bear', 'Bhalu', 'bear'),
-    _Subject('Fox', 'Lomri', 'fox'),
-    _Subject('Tiger', 'Cheeta', 'lion'),
-    _Subject('Monkey', 'Bandar', 'bear'),
-    _Subject('Horse', 'Ghora', 'dog'),
-    _Subject('Pig', 'Suar', 'panda'),
+    _Subject('Cat', 'cat'),
+    _Subject('Dog', 'dog'),
+    _Subject('Rabbit', 'rabbit'),
+    _Subject('Elephant', 'elephant'),
+    _Subject('Lion', 'lion'),
+    _Subject('Panda', 'panda'),
+    _Subject('Bear', 'bear'),
+    _Subject('Fox', 'fox'),
+    _Subject('Tiger', 'lion'),
+    _Subject('Monkey', 'bear'),
+    _Subject('Horse', 'dog'),
+    _Subject('Pig', 'panda'),
   ],
   'birds': [
-    _Subject('Sparrow', 'Chirya', 'bird'),
-    _Subject('Owl', 'Ullu', 'owl'),
-    _Subject('Parrot', 'Tota', 'parrot'),
-    _Subject('Penguin', 'Penguin', 'penguin'),
-    _Subject('Duck', 'Batakh', 'duck'),
-    _Subject('Peacock', 'Mor', 'peacock'),
-    _Subject('Flamingo', 'Gulabi Bagla', 'bird'),
-    _Subject('Chick', 'Chooza', 'duck'),
-    _Subject('Eagle', 'Uqaab', 'parrot'),
-    _Subject('Robin', 'Laal Chirya', 'bird'),
-    _Subject('Pigeon', 'Kabootar', 'bird'),
-    _Subject('Swan', 'Hans', 'duck'),
+    _Subject('Sparrow', 'bird'),
+    _Subject('Owl', 'owl'),
+    _Subject('Parrot', 'parrot'),
+    _Subject('Penguin', 'penguin'),
+    _Subject('Duck', 'duck'),
+    _Subject('Peacock', 'peacock'),
+    _Subject('Flamingo', 'bird'),
+    _Subject('Chick', 'duck'),
+    _Subject('Eagle', 'parrot'),
+    _Subject('Robin', 'bird'),
+    _Subject('Pigeon', 'bird'),
+    _Subject('Swan', 'duck'),
   ],
   'jungle': [
-    _Subject('Big Tree', 'Bara Darakht', 'bigTree'),
-    _Subject('Palm Tree', 'Khajoor ka Darakht', 'palmTree'),
-    _Subject('Jungle', 'Jangal', 'jungleLayers'),
-    _Subject('Monkey Tree', 'Bandar Wala Darakht', 'bigTree'),
-    _Subject('Banana Tree', 'Kelay ka Darakht', 'palmTree'),
-    _Subject('Flower Bush', 'Phoolon ki Jhaari', 'flowerBush'),
-    _Subject('Vine Swing', 'Bel ka Jhoola', 'vine'),
-    _Subject('Mango Tree', 'Aam ka Darakht', 'bigTree'),
-    _Subject('Bamboo Grove', 'Baans ka Jhund', 'bamboo'),
-    _Subject('Rainforest', 'Barsati Jangal', 'jungleLayers'),
-    _Subject('Coconut Palms', 'Nariyal ke Darakht', 'palmTree'),
-    _Subject('Hidden Waterfall', 'Chhupa Aabshar', 'jungleLayers'),
+    _Subject('Big Tree', 'bigTree'),
+    _Subject('Palm Tree', 'palmTree'),
+    _Subject('Jungle', 'jungleLayers'),
+    _Subject('Monkey Tree', 'bigTree'),
+    _Subject('Banana Tree', 'palmTree'),
+    _Subject('Flower Bush', 'flowerBush'),
+    _Subject('Vine Swing', 'vine'),
+    _Subject('Mango Tree', 'bigTree'),
+    _Subject('Bamboo Grove', 'bamboo'),
+    _Subject('Rainforest', 'jungleLayers'),
+    _Subject('Coconut Palms', 'palmTree'),
+    _Subject('Hidden Waterfall', 'jungleLayers'),
   ],
   'scenery': [
-    _Subject('Mountains', 'Pahar', 'mountains'),
-    _Subject('House on a Hill', 'Pahari par Ghar', 'houseHill'),
-    _Subject('River Bridge', 'Darya ka Pul', 'riverBridge'),
-    _Subject('Waterfall', 'Aabshar', 'waterfall'),
-    _Subject('Sunrise Valley', 'Subah ki Waadi', 'mountains'),
-    _Subject('Village', 'Gaon', 'houseHill'),
-    _Subject('Lake', 'Jheel', 'riverBridge'),
-    _Subject('Snowy Peaks', 'Barf Wale Pahar', 'mountains'),
-    _Subject('Windmill Hill', 'Hawa Chakki Wali Pahari', 'houseHill'),
-    _Subject('Rainbow Falls', 'Qaus-e-Qazah Aabshar', 'waterfall'),
-    _Subject('Camping Hills', 'Khema Pahariyan', 'mountains'),
-    _Subject('Stone Bridge', 'Pathar ka Pul', 'riverBridge'),
+    _Subject('Mountains', 'mountains'),
+    _Subject('House on a Hill', 'houseHill'),
+    _Subject('River Bridge', 'riverBridge'),
+    _Subject('Waterfall', 'waterfall'),
+    _Subject('Sunrise Valley', 'mountains'),
+    _Subject('Village', 'houseHill'),
+    _Subject('Lake', 'riverBridge'),
+    _Subject('Snowy Peaks', 'mountains'),
+    _Subject('Windmill Hill', 'houseHill'),
+    _Subject('Rainbow Falls', 'waterfall'),
+    _Subject('Camping Hills', 'mountains'),
+    _Subject('Stone Bridge', 'riverBridge'),
   ],
   'fairies': [
-    _Subject('Fairy', 'Pari', 'fairy'),
-    _Subject('Princess Dress', 'Shehzadi ka Libaas', 'dress'),
-    _Subject('Magic Wand', 'Jadoo ki Chhari', 'wand'),
-    _Subject('Castle', 'Mehal', 'castle'),
-    _Subject('Flower Fairy', 'Phool Pari', 'fairy'),
-    _Subject('Party Dress', 'Dawat ka Libaas', 'dress'),
-    _Subject('Crown', 'Taaj', 'crown'),
-    _Subject('Ball Gown', 'Mehfil ka Libaas', 'dress'),
-    _Subject('Star Fairy', 'Sitara Pari', 'fairy'),
-    _Subject('Crystal Shoes', 'Sheeshay ke Jootay', 'shoes'),
-    _Subject('Rainbow Castle', 'Qaus-e-Qazah Mehal', 'castle'),
-    _Subject('Butterfly Fairy', 'Titli Pari', 'fairy'),
+    _Subject('Fairy', 'fairy'),
+    _Subject('Princess Dress', 'dress'),
+    _Subject('Magic Wand', 'wand'),
+    _Subject('Castle', 'castle'),
+    _Subject('Flower Fairy', 'fairy'),
+    _Subject('Party Dress', 'dress'),
+    _Subject('Crown', 'crown'),
+    _Subject('Ball Gown', 'dress'),
+    _Subject('Star Fairy', 'fairy'),
+    _Subject('Crystal Shoes', 'shoes'),
+    _Subject('Rainbow Castle', 'castle'),
+    _Subject('Butterfly Fairy', 'fairy'),
   ],
   'superheroes': [
-    _Subject('Superhero', 'Super Hero', 'hero'),
-    _Subject('Shield', 'Dhaal', 'shield'),
-    _Subject('Hero Mask', 'Hero ka Naqaab', 'mask'),
-    _Subject('City Hero', 'Sheher ka Hero', 'heroCity'),
-    _Subject('Cape Hero', 'Chadar Wala Hero', 'hero'),
-    _Subject('Star Shield', 'Sitara Dhaal', 'shield'),
-    _Subject('Lightning Hero', 'Bijli Hero', 'hero'),
-    _Subject('Hero Girl', 'Hero Larki', 'hero'),
-    _Subject('Night Hero', 'Raat ka Hero', 'heroCity'),
-    _Subject('Power Mask', 'Taaqat ka Naqaab', 'mask'),
-    _Subject('Sky Hero', 'Aasmaan ka Hero', 'heroCity'),
-    _Subject('Heart Shield', 'Dil Dhaal', 'shield'),
+    _Subject('Superhero', 'hero'),
+    _Subject('Shield', 'shield'),
+    _Subject('Hero Mask', 'mask'),
+    _Subject('City Hero', 'heroCity'),
+    _Subject('Cape Hero', 'hero'),
+    _Subject('Star Shield', 'shield'),
+    _Subject('Lightning Hero', 'hero'),
+    _Subject('Hero Girl', 'hero'),
+    _Subject('Night Hero', 'heroCity'),
+    _Subject('Power Mask', 'mask'),
+    _Subject('Sky Hero', 'heroCity'),
+    _Subject('Heart Shield', 'shield'),
   ],
   'machines': [
-    _Subject('Car', 'Gaari', 'car'),
-    _Subject('Train', 'Rail Gaari', 'train'),
-    _Subject('Robot', 'Robot', 'robot'),
-    _Subject('Aeroplane', 'Jahaz', 'plane'),
-    _Subject('Truck', 'Truck', 'truck'),
-    _Subject('Excavator', 'Khudai Machine', 'excavator'),
-    _Subject('Bus', 'Bus', 'bus'),
-    _Subject('Helicopter', 'Helicopter', 'helicopter'),
-    _Subject('Fire Truck', 'Aag Bujhane Wala Truck', 'truck'),
-    _Subject('Tractor', 'Tractor', 'tractor'),
-    _Subject('Bicycle', 'Cycle', 'bicycle'),
-    _Subject('Boat', 'Kashti', 'boat'),
+    _Subject('Car', 'car'),
+    _Subject('Train', 'train'),
+    _Subject('Robot', 'robot'),
+    _Subject('Aeroplane', 'plane'),
+    _Subject('Truck', 'truck'),
+    _Subject('Excavator', 'excavator'),
+    _Subject('Bus', 'bus'),
+    _Subject('Helicopter', 'helicopter'),
+    _Subject('Fire Truck', 'truck'),
+    _Subject('Tractor', 'tractor'),
+    _Subject('Bicycle', 'bicycle'),
+    _Subject('Boat', 'boat'),
   ],
   'food': [
-    _Subject('Apple', 'Seb', 'fruit'),
-    _Subject('Banana Bunch', 'Kelay ka Guchha', 'banana'),
-    _Subject('Ice Cream', 'Ice Cream', 'iceCream'),
-    _Subject('Cupcake', 'Cupcake', 'cupcake'),
-    _Subject('Pizza', 'Pizza', 'pizza'),
-    _Subject('Watermelon', 'Tarbooz', 'watermelon'),
-    _Subject('Strawberry', 'Strawberry', 'fruit'),
-    _Subject('Birthday Cake', 'Salgirah ka Cake', 'cake'),
-    _Subject('Burger', 'Burger', 'burger'),
-    _Subject('Grapes', 'Angoor', 'grapes'),
-    _Subject('Donut', 'Donut', 'donut'),
-    _Subject('Pineapple', 'Ananaas', 'pineapple'),
+    _Subject('Apple', 'fruit'),
+    _Subject('Banana Bunch', 'banana'),
+    _Subject('Ice Cream', 'iceCream'),
+    _Subject('Cupcake', 'cupcake'),
+    _Subject('Pizza', 'pizza'),
+    _Subject('Watermelon', 'watermelon'),
+    _Subject('Strawberry', 'fruit'),
+    _Subject('Birthday Cake', 'cake'),
+    _Subject('Burger', 'burger'),
+    _Subject('Grapes', 'grapes'),
+    _Subject('Donut', 'donut'),
+    _Subject('Pineapple', 'pineapple'),
   ],
   'sea': [
-    _Subject('Fish', 'Machli', 'fish'),
-    _Subject('Whale', 'Whale', 'whale'),
-    _Subject('Octopus', 'Octopus', 'octopus'),
-    _Subject('Turtle', 'Kachhua', 'turtle'),
-    _Subject('Crab', 'Kekra', 'crab'),
-    _Subject('Seahorse', 'Samandari Ghora', 'seahorse'),
-    _Subject('Dolphin', 'Dolphin', 'whale'),
-    _Subject('Starfish', 'Sitara Machli', 'starfish'),
-    _Subject('Jellyfish', 'Jellyfish', 'jellyfish'),
-    _Subject('Shark', 'Shark', 'fish'),
-    _Subject('Shell', 'Seep', 'shell'),
-    _Subject('Goldfish', 'Sunehri Machli', 'fish'),
+    _Subject('Fish', 'fish'),
+    _Subject('Whale', 'whale'),
+    _Subject('Octopus', 'octopus'),
+    _Subject('Turtle', 'turtle'),
+    _Subject('Crab', 'crab'),
+    _Subject('Seahorse', 'seahorse'),
+    _Subject('Dolphin', 'whale'),
+    _Subject('Starfish', 'starfish'),
+    _Subject('Jellyfish', 'jellyfish'),
+    _Subject('Shark', 'fish'),
+    _Subject('Shell', 'shell'),
+    _Subject('Goldfish', 'fish'),
   ],
   'space': [
-    _Subject('Rocket', 'Rocket', 'rocket'),
-    _Subject('Planet', 'Sayyara', 'planet'),
-    _Subject('Astronaut', 'Khala Baaz', 'astronaut'),
-    _Subject('UFO', 'Uran Tashtari', 'ufo'),
-    _Subject('Moon', 'Chaand', 'moonStar'),
-    _Subject('Saturn', 'Zuhal Sayyara', 'planet'),
-    _Subject('Star', 'Sitara', 'moonStar'),
-    _Subject('Space Station', 'Khalai Station', 'ufo'),
-    _Subject('Comet', 'Dumdaar Sitara', 'comet'),
-    _Subject('Alien Friend', 'Khalai Dost', 'alien'),
-    _Subject('Telescope', 'Doorbeen', 'telescope'),
-    _Subject('Galaxy', 'Kehkashan', 'planet'),
+    _Subject('Rocket', 'rocket'),
+    _Subject('Planet', 'planet'),
+    _Subject('Astronaut', 'astronaut'),
+    _Subject('UFO', 'ufo'),
+    _Subject('Moon', 'moonStar'),
+    _Subject('Saturn', 'planet'),
+    _Subject('Star', 'moonStar'),
+    _Subject('Space Station', 'ufo'),
+    _Subject('Comet', 'comet'),
+    _Subject('Alien Friend', 'alien'),
+    _Subject('Telescope', 'telescope'),
+    _Subject('Galaxy', 'planet'),
   ],
 };
 
-/// Per-category settings appended to some names: (English, Roman Urdu).
-const Map<String, List<(String, String)>> _settings = {
+/// Per-category settings appended to some names.
+const Map<String, List<String>> _settings = {
   'animals': [
-    ('in the Garden', 'Bagh Mein'),
-    ('at the Park', 'Park Mein'),
-    ('under the Tree', 'Darakht Ke Neeche'),
-    ('with a Balloon', 'Ghubbaray Ke Saath'),
-    ('and Friends', 'aur Dost'),
-    ('on a Picnic', 'Picnic Par'),
+    'in the Garden',
+    'at the Park',
+    'under the Tree',
+    'with a Balloon',
+    'and Friends',
+    'on a Picnic',
   ],
   'birds': [
-    ('on a Branch', 'Tehni Par'),
-    ('in the Sky', 'Aasmaan Mein'),
-    ('at Sunrise', 'Subah Ke Waqt'),
-    ('in the Nest', 'Ghoslay Mein'),
-    ('over the Lake', 'Jheel Ke Upar'),
-    ('and Friends', 'aur Dost'),
+    'on a Branch',
+    'in the Sky',
+    'at Sunrise',
+    'in the Nest',
+    'over the Lake',
+    'and Friends',
   ],
   'jungle': [
-    ('in the Morning', 'Subah Ke Waqt'),
-    ('after the Rain', 'Baarish Ke Baad'),
-    ('with Butterflies', 'Titliyon Ke Saath'),
-    ('under the Rainbow', 'Qaus-e-Qazah Ke Neeche'),
-    ('at Sunset', 'Shaam Ke Waqt'),
-    ('full of Flowers', 'Phoolon Se Bhara'),
+    'in the Morning',
+    'after the Rain',
+    'with Butterflies',
+    'under the Rainbow',
+    'at Sunset',
+    'full of Flowers',
   ],
   'scenery': [
-    ('at Sunrise', 'Subah Ke Waqt'),
-    ('under the Rainbow', 'Qaus-e-Qazah Ke Neeche'),
-    ('in Spring', 'Bahaar Mein'),
-    ('at Sunset', 'Shaam Ke Waqt'),
-    ('with Clouds', 'Badalon Ke Saath'),
-    ('in Winter', 'Sardiyon Mein'),
+    'at Sunrise',
+    'under the Rainbow',
+    'in Spring',
+    'at Sunset',
+    'with Clouds',
+    'in Winter',
   ],
   'fairies': [
-    ('in the Garden', 'Bagh Mein'),
-    ('under the Stars', 'Sitaron Ke Neeche'),
-    ('at the Ball', 'Mehfil Mein'),
-    ('with Sparkles', 'Chamak Ke Saath'),
-    ('in the Clouds', 'Badalon Mein'),
-    ('and Butterflies', 'aur Titliyan'),
+    'in the Garden',
+    'under the Stars',
+    'at the Ball',
+    'with Sparkles',
+    'in the Clouds',
+    'and Butterflies',
   ],
   'superheroes': [
-    ('to the Rescue', 'Bachane Aaya'),
-    ('in the City', 'Sheher Mein'),
-    ('in the Sky', 'Aasmaan Mein'),
-    ('at Night', 'Raat Ko'),
-    ('with Friends', 'Doston Ke Saath'),
-    ('on a Mission', 'Mission Par'),
+    'to the Rescue',
+    'in the City',
+    'in the Sky',
+    'at Night',
+    'with Friends',
+    'on a Mission',
   ],
   'machines': [
-    ('on the Road', 'Sarak Par'),
-    ('in the City', 'Sheher Mein'),
-    ('at Work', 'Kaam Par'),
-    ('on a Trip', 'Safar Par'),
-    ('in the Morning', 'Subah Ke Waqt'),
-    ('and Friends', 'aur Dost'),
+    'on the Road',
+    'in the City',
+    'at Work',
+    'on a Trip',
+    'in the Morning',
+    'and Friends',
   ],
   'food': [
-    ('at the Picnic', 'Picnic Par'),
-    ('in the Basket', 'Tokri Mein'),
-    ('for the Party', 'Dawat Ke Liye'),
-    ('in the Garden', 'Bagh Mein'),
-    ('with Sprinkles', 'Chamak Ke Saath'),
-    ('for Friends', 'Doston Ke Liye'),
+    'at the Picnic',
+    'in the Basket',
+    'for the Party',
+    'in the Garden',
+    'with Sprinkles',
+    'for Friends',
   ],
   'sea': [
-    ('in the Ocean', 'Samandar Mein'),
-    ('among the Bubbles', 'Bulbulon Mein'),
-    ('near the Coral', 'Moongay Ke Paas'),
-    ('under the Waves', 'Lehron Ke Neeche'),
-    ('and Friends', 'aur Dost'),
-    ('at the Beach', 'Saahil Par'),
+    'in the Ocean',
+    'among the Bubbles',
+    'near the Coral',
+    'under the Waves',
+    'and Friends',
+    'at the Beach',
   ],
   'space': [
-    ('among the Stars', 'Sitaron Mein'),
-    ('near the Moon', 'Chaand Ke Paas'),
-    ('in the Galaxy', 'Kehkashan Mein'),
-    ('at Night', 'Raat Ko'),
-    ('on a Journey', 'Safar Par'),
-    ('and Friends', 'aur Dost'),
+    'among the Stars',
+    'near the Moon',
+    'in the Galaxy',
+    'at Night',
+    'on a Journey',
+    'and Friends',
   ],
 };
 
@@ -382,19 +349,13 @@ List<ColouringDesign> _buildDesigns() {
         final setting = settings[(s + a) % settings.length];
         // Rotate three name shapes so the catalogue reads naturally.
         var nameEn = switch ((s + a) % 3) {
-          0 => '${adjective.$1} ${subject.en}',
-          1 => '${subject.en} ${setting.$1}',
-          _ => '${adjective.$1} ${subject.en} ${setting.$1}',
-        };
-        var nameUr = switch ((s + a) % 3) {
-          0 => '${adjective.$2} ${subject.ur}',
-          1 => '${subject.ur} ${setting.$2}',
-          _ => '${adjective.$2} ${subject.ur} ${setting.$2}',
+          0 => '$adjective ${subject.en}',
+          1 => '${subject.en} $setting',
+          _ => '$adjective ${subject.en} $setting',
         };
         if (!seenNames.add(nameEn)) {
           // Fall back to the full three-part name, which is always unique.
-          nameEn = '${adjective.$1} ${subject.en} ${setting.$1}';
-          nameUr = '${adjective.$2} ${subject.ur} ${setting.$2}';
+          nameEn = '$adjective ${subject.en} $setting';
           seenNames.add(nameEn);
         }
         n++;
@@ -402,7 +363,6 @@ List<ColouringDesign> _buildDesigns() {
           id: '${category.id}-${n.toString().padLeft(3, '0')}',
           categoryId: category.id,
           nameEn: nameEn,
-          nameUr: nameUr,
           motif: subject.motif,
           seed: (c + 1) * 100000 + s * 1000 + a * 37 + 11,
         ));
@@ -417,18 +377,17 @@ List<ColouringDesign> _buildDesigns() {
 List<ColouringDesign> designsForCategory(String categoryId) =>
     kDesigns.where((d) => d.categoryId == categoryId).toList();
 
-/// Matches English name, Roman Urdu name, or the category name (both
-/// languages). Empty query returns everything.
+/// Matches the English design name or category name.
+/// Empty query returns everything.
 List<ColouringDesign> searchDesigns(String query) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return List.of(kDesigns);
   final categoryNames = {
-    for (final c in kCategories) c.id: '${c.nameEn} ${c.nameUr}'.toLowerCase(),
+    for (final c in kCategories) c.id: c.nameEn.toLowerCase(),
   };
   return kDesigns
       .where((d) =>
           d.nameEn.toLowerCase().contains(q) ||
-          d.nameUr.toLowerCase().contains(q) ||
           (categoryNames[d.categoryId]?.contains(q) ?? false))
       .toList();
 }

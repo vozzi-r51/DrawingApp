@@ -35,7 +35,7 @@ animation set each.
 
 - Look: round green parrot, rainbow tail feathers, tiny scarf
 - Personality: cheerful, repeats words so the child learns them
-- Skill: Urdu + English vocabulary — colours, fruits, animals, shapes
+- Skill: English vocabulary — colours, fruits, animals, shapes
 - Catchphrase: "Mere saath bolo: Laal — Red!" / "Say it with me: Red — Laal!"
 - Dialogues: "Ye seb hai. Apple! Seb ko laal rang dein?" /
   "This is an apple. Seb! Shall we colour it red?"
@@ -68,7 +68,7 @@ the animal friends, so children also see a friend like themselves.
 - Personality: curious peer, not a teacher. She learns *with* the child,
   makes small mistakes, and tries again happily.
 - Skill she teaches: confidence, emotions and manners — naming feelings,
-  saying please / thank you / sorry in Urdu and English, turn-taking,
+  saying please / thank you / sorry in English, turn-taking,
   asking for help, and not giving up after a mistake.
 - Catchphrase: "Chalo, mil kar banate hain!" / "Come on, let's make it together!"
 - Dialogues: "Mujh se bhi ghalti hoti hai. Koi baat nahi, hum phir try karte hain." /
@@ -106,7 +106,7 @@ human avatars plus 3 animals, total 5.
   smile. Realistic 3D Pixar style.
 - Personality: gentle explorer. He asks "kyun?" and "agar hum ye try
   karein to?" and learns alongside the child, like Zimal.
-- Skill he teaches: English letters and Urdu haroof tracing, curiosity,
+- Skill he teaches: English letters tracing, curiosity,
   problem-solving, memory ("kal hum ne konsa harf seekha tha?") and
   patience when something is hard.
 - Catchphrase: "Chalo, try karke dekhte hain!" / "Come on, let's try and see!"
@@ -155,8 +155,8 @@ How it works:
    feeling, Haroon gets curious and connects to yesterday's learning.
 4. **No repetition** — each trigger has several lines per avatar per
    language; the brain rotates them and avoids repeating the last line.
-5. **Language** — Urdu, English or Both mode applies to avatars too.
-   In Both mode Coco naturally teaches pairs: "Laal — Red!"
+5. **Language** — English mode applies to avatars too.
+   Coco teaches colour and word names aloud.
 6. **Gentle pacing** — avatars do not talk constantly. One short line per
    meaningful moment, calm volume, parent can set avatar talk to
    normal / less / off in the parent area.
@@ -207,7 +207,7 @@ as current haroon.png / zimal.png. These supersede all earlier looks.
 Noor, Coco and Bobo were then finalised separately in the same style
 (grey studio background, backpacks, sneakers): individual/noor-final.png,
 coco-final.png, bobo-final.png. All-five team sheet:
-concepts/all-five-final.png. Bear renamed Bobo for easy pronunciation in Urdu and English;
+concepts/all-five-final.png. Bear renamed Bobo for easy pronunciation in English;
 girl renamed Zimal (زِمَل) and boy renamed Haroon by the owner.
 
 ## Decisions for owner

@@ -20,11 +20,10 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         const Text(
-          'Assalam-o-Alaikum, chhotay artist!',
+          'Hello, little artist!',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
         ),
         const Text(
-          'Apne dost ko tap karo, wo tum se baat karega. '
           'Tap a friend to hear their voice!',
           style: TextStyle(fontSize: 16),
         ),
@@ -41,19 +40,19 @@ class HomeScreen extends StatelessWidget {
           crossAxisSpacing: 12,
           childAspectRatio: 1.25,
           children: [
-            _MenuCard('🎨', 'Draw', 'Drawing banao', () => onOpen('draw')),
-            _MenuCard('🖼️', 'Designs', '1200+ rang bharne wali tasveerein',
+            _MenuCard('🎨', 'Draw', 'Make a drawing', () => onOpen('draw')),
+            _MenuCard('🖼️', 'Designs', '1200+ pictures to colour',
                 () => onOpen('designs')),
-            _MenuCard('🎮', 'Games', 'Rangon wale khel', () => onOpen('games')),
-            _MenuCard('📖', 'Stories', 'Rang bharo, kahani suno',
+            _MenuCard('🎮', 'Games', 'Colourful games', () => onOpen('games')),
+            _MenuCard('📖', 'Stories', 'Colour and hear a story',
                 () => onOpen('stories')),
-            _MenuCard('⭐', '50 Skills', 'Drawing seekho, sitare jeeto',
+            _MenuCard('⭐', '50 Skills', 'Learn drawing, win stars',
                 () => onOpen('skills')),
-            _MenuCard('🔤', 'Learn', 'Letters, haroof, numbers',
-                () => onOpen('learn')),
             _MenuCard(
-                '💾', 'My Gallery', 'Meri drawings', () => onOpen('gallery')),
-            _MenuCard('🦋', 'Quick Colour', 'Seb, machli, ghar, phool',
+                '🔤', 'Learn', 'Letters and numbers', () => onOpen('learn')),
+            _MenuCard(
+                '💾', 'My Gallery', 'Saved artwork', () => onOpen('gallery')),
+            _MenuCard('🦋', 'Quick Colour', 'Apple, fish, house, flower',
                 () => onOpen('colour')),
           ],
         ),
@@ -63,10 +62,8 @@ class HomeScreen extends StatelessWidget {
           builder: (context, _) => Card(
             child: ListTile(
               leading: const Text('⭐', style: TextStyle(fontSize: 30)),
-              title:
-                  Text('Tumhare sitare: ${ProgressStore.instance.totalStars}'),
-              subtitle:
-                  const Text('Skills mukammal karo aur sitare jama karo!'),
+              title: Text('Your stars: ${ProgressStore.instance.totalStars}'),
+              subtitle: const Text('Finish skills and collect stars!'),
             ),
           ),
         ),
@@ -132,8 +129,6 @@ class _SpeechBubble extends StatelessWidget {
               Text('${character.nameEn}: ${line.en}',
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Text(line.ur, style: const TextStyle(fontSize: 15)),
             ],
           ),
         );
@@ -222,10 +217,7 @@ class CharacterHeader extends StatelessWidget {
                             color: const Color(0xFFFFCCBC), width: 2),
                       ),
                       child: Text(
-                        showLine
-                            ? '${line.en}\n${line.ur}'
-                            : '${character.catchphraseEn}\n'
-                                '${character.catchphraseUr}',
+                        showLine ? line.en : character.catchphraseEn,
                         style: const TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w600),
                       ),

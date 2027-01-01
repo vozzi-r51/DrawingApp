@@ -17,12 +17,12 @@ class CanvasStroke {
 }
 
 const List<(String, String)> kCanvasStamps = [
-  ('⭐', 'Sitara'),
-  ('❤️', 'Dil'),
-  ('🌸', 'Phool'),
-  ('☀️', 'Sooraj'),
-  ('🦋', 'Titli'),
-  ('🌈', 'Dhanak'),
+  ('⭐', 'Star'),
+  ('❤️', 'Heart'),
+  ('🌸', 'Flower'),
+  ('☀️', 'Sun'),
+  ('🦋', 'Butterfly'),
+  ('🌈', 'Rainbow'),
 ];
 
 class DrawingCanvas extends StatefulWidget {
@@ -115,7 +115,6 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         widget.voiceCharacter,
         clip,
         en: 'This is ${colour.english}. Well done!',
-        ur: 'Ye hai ${colour.urdu} rang. Shabash!',
       );
     }
   }
@@ -175,7 +174,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
           final colour = kColours[i];
           final selected = !_eraser && _stamp == null && colour == _selected;
           return Semantics(
-            label: '${colour.urdu} — ${colour.english}',
+            label: colour.english,
             button: true,
             child: GestureDetector(
               onTap: () => _pickColour(colour),

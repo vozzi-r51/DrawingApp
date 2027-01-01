@@ -33,7 +33,7 @@ class _DesignsScreenState extends State<DesignsScreen> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Design dhoondo… fairy, rocket, machli, ghar',
+              hintText: 'Search designs… fairy, rocket, fish, house',
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: Colors.white,
@@ -57,7 +57,7 @@ class _DesignsScreenState extends State<DesignsScreen> {
               final count = designsForCategory(category.id).length;
               return ChoiceChip(
                 avatar: Text(category.emoji),
-                label: Text('${category.nameEn} · ${category.nameUr} ($count)'),
+                label: Text('${category.nameEn} ($count)'),
                 selected: _categoryId == category.id && _query.isEmpty,
                 onSelected: (_) => setState(() {
                   _categoryId = category.id;
@@ -70,7 +70,7 @@ class _DesignsScreenState extends State<DesignsScreen> {
         Expanded(
           child: _visible.isEmpty
               ? const Center(
-                  child: Text('Koi design nahi mila. Kuch aur likho!',
+                  child: Text('No designs found. Try something else!',
                       style: TextStyle(fontSize: 17)),
                 )
               : GridView.builder(
@@ -116,12 +116,6 @@ class _DesignsScreenState extends State<DesignsScreen> {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700, fontSize: 13),
                               ),
-                              Text(
-                                design.nameUr,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
-                              ),
                             ],
                           ),
                         ),
@@ -143,7 +137,7 @@ class DesignColourScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${design.nameEn} — ${design.nameUr}')),
+      appBar: AppBar(title: Text(design.nameEn)),
       body: SafeArea(
         child: Column(
           children: [

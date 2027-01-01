@@ -5,7 +5,7 @@
 ///
 /// Safety by design: no ads, no chat, no external links, no timers and
 /// no punishing scores. Wrong taps only ever get a kind hint, and every
-/// success gets scripted praise in English + Roman Urdu.
+/// success gets scripted praise in English.
 ///
 /// The parent app can pass [GamesScreen.onPraise] to play a character
 /// voice line (with lip-sync) whenever a praise moment happens.
@@ -32,13 +32,13 @@ const List<(String, String, String)> _characters = [
   ('haroon', 'Haroon', '👦'),
 ];
 
-/// Scripted praise lines: (English, Roman Urdu). Never anything else.
-const List<(String, String)> _praiseLines = [
-  ('Wow, wonderful job!', 'Wah, bohat khoob!'),
-  ('You did it, superstar!', 'Tum ne kar dikhaya, superstar!'),
-  ('Amazing work, my friend!', 'Zabardast kaam, mere dost!'),
-  ('Hooray, that is brilliant!', 'Hurray, ye to kamaal hai!'),
-  ('Great job, keep smiling!', 'Bohat acha, muskurate raho!'),
+/// Scripted praise lines in English. Never anything else.
+const List<String> _praiseLines = [
+  'Wow, wonderful job!',
+  'You did it, superstar!',
+  'Amazing work, my friend!',
+  'Hooray, that is brilliant!',
+  'Great job, keep smiling!',
 ];
 
 const Color _cream = Color(0xFFFFF8E7);
@@ -48,20 +48,18 @@ void _sendPraise(PraiseCallback? callback, int praiseIndex) {
   if (callback == null) return;
   final character = _characters[praiseIndex % _characters.length];
   final line = _praiseLines[praiseIndex % _praiseLines.length];
-  callback(character.$1, line.$1);
+  callback(character.$1, line);
 }
 
 /// Scaffold shared by every game: friendly title bar, replay + back.
 class _GameScaffold extends StatelessWidget {
   const _GameScaffold({
     required this.titleEn,
-    required this.titleUr,
     required this.onReplay,
     required this.child,
   });
 
   final String titleEn;
-  final String titleUr;
   final VoidCallback onReplay;
   final Widget child;
 
@@ -75,18 +73,18 @@ class _GameScaffold extends StatelessWidget {
         foregroundColor: _ink,
         leading: IconButton(
           iconSize: 32,
-          tooltip: 'Back / Wapas',
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          '$titleEn  •  $titleUr',
+          titleEn,
           style: const TextStyle(fontWeight: FontWeight.w800, color: _ink),
         ),
         actions: [
           IconButton(
             iconSize: 32,
-            tooltip: 'Play again / Dobara khelo',
+            tooltip: 'Play again',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: onReplay,
           ),
@@ -103,19 +101,17 @@ class _MessageCard extends StatelessWidget {
   const _MessageCard({
     required this.emoji,
     required this.textEn,
-    required this.textUr,
   });
 
   final String emoji;
   final String textEn;
-  final String textUr;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: AnimatedScale(
-        key: ValueKey('$textEn|$textUr'),
+        key: ValueKey(textEn),
         scale: 1,
         duration: const Duration(milliseconds: 350),
         curve: Curves.elasticOut,
@@ -132,22 +128,13 @@ class _MessageCard extends StatelessWidget {
               Text(emoji, style: const TextStyle(fontSize: 40)),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      textEn,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: _ink,
-                      ),
-                    ),
-                    Text(
-                      textUr,
-                      style: const TextStyle(fontSize: 18, color: _ink),
-                    ),
-                  ],
+                child: Text(
+                  textEn,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: _ink,
+                  ),
                 ),
               ),
             ],
@@ -202,18 +189,13 @@ class _Celebration extends StatelessWidget {
                   style: const TextStyle(fontSize: 18, color: _ink),
                 ),
                 Text(
-                  line.$1,
+                  line,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
                     color: _ink,
                   ),
-                ),
-                Text(
-                  line.$2,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22, color: _ink),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
@@ -223,7 +205,7 @@ class _Celebration extends StatelessWidget {
                     onPressed: onReplay,
                     icon: const Icon(Icons.refresh_rounded, size: 28),
                     label: const Text(
-                      'Play Again • Dobara Khelo',
+                      'Play Again',
                       style:
                           TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                     ),
@@ -244,7 +226,7 @@ class _Celebration extends StatelessWidget {
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.grid_view_rounded, size: 28),
                     label: const Text(
-                      'More Games • Aur Khel',
+                      'More Games',
                       style:
                           TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                     ),
@@ -280,11 +262,10 @@ class GamesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final games = <(String, String, String, String, Color, Widget)>[
+    final games = <(String, String, String, Color, Widget)>[
       (
         '🎨',
         'Colour by Number',
-        'Number se Rang Bharo',
         'Tap the numbers, fill the house!',
         const Color(0xFFEF5350),
         _ColourByNumberGame(onPraise: onPraise),
@@ -292,7 +273,6 @@ class GamesScreen extends StatelessWidget {
       (
         '🍎',
         'Guess the Colour',
-        'Rang Pehchano',
         'Find the red apple!',
         const Color(0xFF42A5F5),
         _GuessColourGame(onPraise: onPraise),
@@ -300,7 +280,6 @@ class GamesScreen extends StatelessWidget {
       (
         '🔎',
         'Shape Hunt',
-        'Shakal Dhoondo',
         'Find 3 circles hiding here!',
         const Color(0xFF66BB6A),
         _ShapeHuntGame(onPraise: onPraise),
@@ -308,7 +287,6 @@ class GamesScreen extends StatelessWidget {
       (
         '🃏',
         'Memory Colour Match',
-        'Yaad se Jodi Banao',
         'Flip the cards, match the pairs!',
         const Color(0xFFAB47BC),
         _MemoryMatchGame(onPraise: onPraise),
@@ -316,7 +294,6 @@ class GamesScreen extends StatelessWidget {
       (
         '🦋',
         'Finish the Picture',
-        'Tasveer Mukammal Karo',
         'Draw the butterfly\'s other wing!',
         const Color(0xFFFFA726),
         _FinishPictureGame(onPraise: onPraise),
@@ -330,7 +307,7 @@ class GamesScreen extends StatelessWidget {
         elevation: 0,
         foregroundColor: _ink,
         title: const Text(
-          'Games  •  Khel',
+          'Games',
           style: TextStyle(fontWeight: FontWeight.w900, color: _ink),
         ),
       ),
@@ -341,17 +318,15 @@ class GamesScreen extends StatelessWidget {
             const _MessageCard(
               emoji: '🐰',
               textEn: 'Pick a game to play!',
-              textUr: 'Khelne ke liye ek khel chuno!',
             ),
             for (final game in games) ...[
               _GameCard(
                 emoji: game.$1,
                 titleEn: game.$2,
-                titleUr: game.$3,
-                subtitle: game.$4,
-                colour: game.$5,
+                subtitle: game.$3,
+                colour: game.$4,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => game.$6),
+                  MaterialPageRoute<void>(builder: (_) => game.$5),
                 ),
               ),
               const SizedBox(height: 14),
@@ -367,7 +342,6 @@ class _GameCard extends StatelessWidget {
   const _GameCard({
     required this.emoji,
     required this.titleEn,
-    required this.titleUr,
     required this.subtitle,
     required this.colour,
     required this.onTap,
@@ -375,7 +349,6 @@ class _GameCard extends StatelessWidget {
 
   final String emoji;
   final String titleEn;
-  final String titleUr;
   final String subtitle;
   final Color colour;
   final VoidCallback onTap;
@@ -413,14 +386,6 @@ class _GameCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      titleUr,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
@@ -471,18 +436,17 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
     [4, 4, 4, 4, 4, 4, 4],
   ];
 
-  static const Map<int, (Color, String, String)> _palette = {
-    1: (Color(0xFFEF5350), 'Red', 'Laal'),
-    2: (Color(0xFFFFCA28), 'Yellow', 'Peela'),
-    3: (Color(0xFFAB47BC), 'Purple', 'Jamni'),
-    4: (Color(0xFF66BB6A), 'Green', 'Hara'),
-    5: (Color(0xFFFFA726), 'Orange', 'Narangi'),
+  static const Map<int, (Color, String)> _palette = {
+    1: (Color(0xFFEF5350), 'Red'),
+    2: (Color(0xFFFFCA28), 'Yellow'),
+    3: (Color(0xFFAB47BC), 'Purple'),
+    4: (Color(0xFF66BB6A), 'Green'),
+    5: (Color(0xFFFFA726), 'Orange'),
   };
 
   int _selected = 1;
   final Set<int> _filled = {};
   String _msgEn = 'Pick a colour, then tap its number!';
-  String _msgUr = 'Ek rang chuno, phir uska number dabao!';
   bool _done = false;
   int _praiseIndex = 0;
 
@@ -493,7 +457,6 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
         _filled.clear();
         _done = false;
         _msgEn = 'Pick a colour, then tap its number!';
-        _msgUr = 'Ek rang chuno, phir uska number dabao!';
       });
 
   void _tapCell(int index, int number) {
@@ -503,7 +466,6 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
         _filled.add(index);
         final name = _palette[number]!;
         _msgEn = 'Yes! ${name.$2} is number $number. ⭐';
-        _msgUr = 'Shabash! ${name.$3} number $number hai. ⭐';
         if (_filled.length == _total) {
           _done = true;
           _praiseIndex++;
@@ -515,7 +477,6 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
       final wanted = _palette[number]!;
       setState(() {
         _msgEn = 'Good try! This one is number $number (${wanted.$2}).';
-        _msgUr = 'Achi koshish! Ye number $number (${wanted.$3}) hai.';
       });
     }
   }
@@ -525,13 +486,12 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
     final flat = _pattern.expand((row) => row).toList();
     return _GameScaffold(
       titleEn: 'Colour by Number',
-      titleUr: 'Number se Rang',
       onReplay: _reset,
       child: Stack(
         children: [
           Column(
             children: [
-              _MessageCard(emoji: '🎨', textEn: _msgEn, textUr: _msgUr),
+              _MessageCard(emoji: '🎨', textEn: _msgEn),
               Text(
                 '⭐ ${_filled.length} / $_total',
                 style: const TextStyle(
@@ -639,7 +599,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
                               ),
                             ),
                             Text(
-                              entry.value.$3,
+                              entry.value.$2,
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -670,17 +630,13 @@ class _ColourItem {
     required this.colour,
     required this.emoji,
     required this.promptEn,
-    required this.promptUr,
     required this.nameEn,
-    required this.nameUr,
   });
 
   final Color colour;
   final String emoji;
   final String promptEn;
-  final String promptUr;
   final String nameEn;
-  final String nameUr;
 }
 
 const List<_ColourItem> _colourItems = [
@@ -688,57 +644,43 @@ const List<_ColourItem> _colourItems = [
     colour: Color(0xFFEF5350),
     emoji: '🍎',
     promptEn: 'Find the red apple!',
-    promptUr: 'Laal saib dhoondo!',
     nameEn: 'Red Apple',
-    nameUr: 'Laal Saib',
   ),
   _ColourItem(
     colour: Color(0xFF42A5F5),
     emoji: '🐟',
     promptEn: 'Find the blue fish!',
-    promptUr: 'Neeli machli dhoondo!',
     nameEn: 'Blue Fish',
-    nameUr: 'Neeli Machli',
   ),
   _ColourItem(
     colour: Color(0xFFFFCA28),
     emoji: '🍌',
     promptEn: 'Find the yellow banana!',
-    promptUr: 'Peela kela dhoondo!',
     nameEn: 'Yellow Banana',
-    nameUr: 'Peela Kela',
   ),
   _ColourItem(
     colour: Color(0xFF66BB6A),
     emoji: '🐸',
     promptEn: 'Find the green frog!',
-    promptUr: 'Hara mendak dhoondo!',
     nameEn: 'Green Frog',
-    nameUr: 'Hara Mendak',
   ),
   _ColourItem(
     colour: Color(0xFFFFA726),
     emoji: '🥕',
     promptEn: 'Find the orange carrot!',
-    promptUr: 'Narangi gajar dhoondo!',
     nameEn: 'Orange Carrot',
-    nameUr: 'Narangi Gajar',
   ),
   _ColourItem(
     colour: Color(0xFFAB47BC),
     emoji: '🍇',
     promptEn: 'Find the purple grapes!',
-    promptUr: 'Jamni angoor dhoondo!',
     nameEn: 'Purple Grapes',
-    nameUr: 'Jamni Angoor',
   ),
   _ColourItem(
     colour: Color(0xFFF48FB1),
     emoji: '🌸',
     promptEn: 'Find the pink flower!',
-    promptUr: 'Gulabi phool dhoondo!',
     nameEn: 'Pink Flower',
-    nameUr: 'Gulabi Phool',
   ),
 ];
 
@@ -765,7 +707,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
   int _stars = 0;
   int _praiseIndex = 1;
   String? _hintEn;
-  String? _hintUr;
 
   @override
   void initState() {
@@ -790,7 +731,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     _correctPick = null;
     _locked = false;
     _hintEn = null;
-    _hintUr = null;
   }
 
   void _reset() => setState(_startGame);
@@ -804,7 +744,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
         _correctPick = item;
         _stars++;
         _hintEn = 'Yes! That is the ${item.nameEn}! ⭐';
-        _hintUr = 'Shabash! Ye ${item.nameUr} hai! ⭐';
       });
       _sendPraise(widget.onPraise, _praiseIndex);
       Future<void>.delayed(const Duration(milliseconds: 1500), () {
@@ -822,7 +761,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
       setState(() {
         _triedWrong.add(item);
         _hintEn = 'Good try! That is the ${item.nameEn}. Try again!';
-        _hintUr = 'Achi koshish! Ye ${item.nameUr} hai. Dobara try karo!';
       });
     }
   }
@@ -832,7 +770,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     final character = _characters[_praiseIndex % _characters.length];
     return _GameScaffold(
       titleEn: 'Guess the Colour',
-      titleUr: 'Rang Pehchano',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -841,7 +778,6 @@ class _GuessColourGameState extends State<_GuessColourGame> {
               _MessageCard(
                 emoji: character.$3,
                 textEn: _hintEn ?? '${character.$2} asks: ${_target.promptEn}',
-                textUr: _hintUr ?? _target.promptUr,
               ),
               // Gentle progress dots — no timer, no score pressure.
               Row(
@@ -940,10 +876,6 @@ class _GuessCard extends StatelessWidget {
                     color: _ink,
                   ),
                 ),
-                Text(
-                  item.nameUr,
-                  style: const TextStyle(fontSize: 17, color: _ink),
-                ),
               ],
             ),
           ),
@@ -974,14 +906,6 @@ extension on _ShapeKind {
         _ShapeKind.triangle => 'triangle',
         _ShapeKind.star => 'star',
         _ShapeKind.heart => 'heart',
-      };
-
-  String get nameUr => switch (this) {
-        _ShapeKind.circle => 'gol',
-        _ShapeKind.square => 'chakor',
-        _ShapeKind.triangle => 'tikona',
-        _ShapeKind.star => 'sitaare',
-        _ShapeKind.heart => 'dil',
       };
 }
 
@@ -1067,7 +991,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
   bool _done = false;
   int _praiseIndex = 2;
   String? _hintEn;
-  String? _hintUr;
 
   @override
   void initState() {
@@ -1092,7 +1015,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
     _found.clear();
     _done = false;
     _hintEn = null;
-    _hintUr = null;
   }
 
   void _reset() => setState(_startGame);
@@ -1105,8 +1027,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
         _found.add(index);
         _hintEn =
             'Found one! ${_found.length} of $_targetCount ${_target.nameEn}! ⭐';
-        _hintUr =
-            'Mil gaya! $_targetCount mein se ${_found.length} ${_target.nameUr}! ⭐';
         if (_found.length == _targetCount) _done = true;
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -1115,8 +1035,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
       setState(() {
         _hintEn =
             'That is a ${tapped.oneEn}. Find a ${_target.oneEn}! You can do it!';
-        _hintUr =
-            'Ye ${tapped.nameUr} hai. ${_target.nameUr} dhoondo! Tum kar sakte ho!';
       });
     }
   }
@@ -1125,7 +1043,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Shape Hunt',
-      titleUr: 'Shakal Dhoondo',
       onReplay: _reset,
       child: Stack(
         children: [
@@ -1135,8 +1052,6 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
                 emoji: '🔎',
                 textEn: _hintEn ??
                     'Find $_targetCount ${_target.nameEn} hiding here!',
-                textUr: _hintUr ??
-                    'Yahan chhupe $_targetCount ${_target.nameUr} dhoondo!',
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1252,7 +1167,6 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
   bool _done = false;
   int _praiseIndex = 3;
   String _msgEn = 'Tap a card to flip it. Find the matching pair!';
-  String _msgUr = 'Card dabao aur uski jodi dhoondo!';
 
   @override
   void initState() {
@@ -1269,7 +1183,6 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     _locked = false;
     _done = false;
     _msgEn = 'Tap a card to flip it. Find the matching pair!';
-    _msgUr = 'Card dabao aur uski jodi dhoondo!';
   }
 
   void _reset() => setState(_startGame);
@@ -1293,7 +1206,6 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
         _matched.addAll(_faceUp);
         _faceUp.clear();
         _msgEn = 'A match! ${item.nameEn}! ⭐';
-        _msgUr = 'Jodi mil gayi! ${item.nameUr}! ⭐';
         if (_matched.length == _cards.length) _done = true;
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -1301,7 +1213,6 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
       setState(() {
         _locked = true;
         _msgEn = 'Not the same — good remembering! Try again.';
-        _msgUr = 'Ye ek jaise nahi — koi baat nahi, dobara try karo.';
       });
       Future<void>.delayed(const Duration(milliseconds: 1100), () {
         if (!mounted) return;
@@ -1318,15 +1229,14 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     final pairsFound = _matched.length ~/ 2;
     return _GameScaffold(
       titleEn: 'Memory Match',
-      titleUr: 'Yaad se Jodi',
       onReplay: _reset,
       child: Stack(
         children: [
           Column(
             children: [
-              _MessageCard(emoji: '🃏', textEn: _msgEn, textUr: _msgUr),
+              _MessageCard(emoji: '🃏', textEn: _msgEn),
               Text(
-                '⭐ $pairsFound / $_pairCount pairs • jodiyan',
+                '⭐ $pairsFound / $_pairCount pairs',
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -1389,7 +1299,7 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
                                                 const TextStyle(fontSize: 52),
                                           ),
                                           Text(
-                                            item.nameUr,
+                                            item.nameEn,
                                             style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w800,
@@ -1458,13 +1368,11 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   bool _done = false;
   int _praiseIndex = 4;
   String _msgEn = 'The butterfly needs its other wing. Draw it!';
-  String _msgUr = 'Titli ko doosra par chahiye. Banao!';
 
   void _reset() => setState(() {
         _strokes.clear();
         _done = false;
         _msgEn = 'The butterfly needs its other wing. Draw it!';
-        _msgUr = 'Titli ko doosra par chahiye. Banao!';
       });
 
   void _addPoint(Offset point, Size size) {
@@ -1480,7 +1388,6 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
     if (_strokes.every((stroke) => stroke.points.length < 2)) {
       setState(() {
         _msgEn = 'Draw a little first, then tap Done!';
-        _msgUr = 'Pehle thoda sa banao, phir Done dabao!';
       });
       return;
     }
@@ -1493,13 +1400,12 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   Widget build(BuildContext context) {
     return _GameScaffold(
       titleEn: 'Finish the Picture',
-      titleUr: 'Tasveer Mukammal',
       onReplay: _reset,
       child: Stack(
         children: [
           Column(
             children: [
-              _MessageCard(emoji: '🦋', textEn: _msgEn, textUr: _msgUr),
+              _MessageCard(emoji: '🦋', textEn: _msgEn),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1517,8 +1423,6 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                                   setState(() {
                                     _msgEn =
                                         'Draw on this side, next to the wing!';
-                                    _msgUr =
-                                        'Is taraf banao, par ke saath wali taraf!';
                                   });
                                   return;
                                 }
@@ -1632,7 +1536,7 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                           icon: const Icon(Icons.delete_outline_rounded,
                               size: 28),
                           label: const Text(
-                            'Clear • Saaf Karo',
+                            'Clear',
                             style: TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -1657,7 +1561,7 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                           icon:
                               const Icon(Icons.check_circle_rounded, size: 28),
                           label: const Text(
-                            'Done! • Ho Gaya!',
+                            'Done!',
                             style: TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,

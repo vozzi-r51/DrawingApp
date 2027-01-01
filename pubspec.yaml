@@ -1,7 +1,7 @@
 name: kids_drawing
-description: Kids Drawing - a child-friendly drawing app for ages 3 to 7, in Urdu and English.
+description: Kids Drawing - a child-friendly drawing app for ages 3 to 7, in English.
 publish_to: "none"
-version: 1.1.0+4
+version: 1.2.0+5
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -12,6 +12,7 @@ dependencies:
   audioplayers: ^6.1.0
   shared_preferences: ^2.3.0
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,8 +32,3 @@ flutter:
     - assets/audio/voices/bobo/
     - assets/audio/voices/zimal/
     - assets/audio/voices/haroon/
-    - assets/audio/voices_ur/noor/
-    - assets/audio/voices_ur/coco/
-    - assets/audio/voices_ur/bobo/
-    - assets/audio/voices_ur/zimal/
-    - assets/audio/voices_ur/haroon/

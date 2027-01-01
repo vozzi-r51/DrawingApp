@@ -28,8 +28,6 @@ Future<void> main() async {
   runApp(const KidsDrawingApp());
 }
 
-enum LanguageMode { both, urdu, english }
-
 class KidsDrawingApp extends StatelessWidget {
   const KidsDrawingApp({super.key});
 
@@ -79,11 +77,11 @@ class _AppShellState extends State<AppShell> {
       case 'gallery':
         setState(() => _tab = 4);
       case 'stories':
-        _push('Stories — Kahaniyan', const StoriesScreen());
+        _push('Stories', const StoriesScreen());
       case 'skills':
         _push('50 Skills', const SkillsScreen());
       case 'learn':
-        _push('Learn — Seekho', const LearningScreen());
+        _push('Learn', const LearningScreen());
       case 'colour':
         _push('Quick Colour', const ColouringScreen());
     }
@@ -176,27 +174,26 @@ class DrawScreen extends StatelessWidget {
   }
 }
 
-/// One colour a child can pick, named in English and Urdu.
+/// One colour a child can pick, with its English name.
 class KidColour {
-  const KidColour(this.colour, this.english, this.urdu);
+  const KidColour(this.colour, this.english);
   final Color colour;
   final String english;
-  final String urdu;
 }
 
 const List<KidColour> kColours = [
-  KidColour(Color(0xFFE53935), 'Red', 'Laal'),
-  KidColour(Color(0xFFFB8C00), 'Orange', 'Narangi'),
-  KidColour(Color(0xFFFDD835), 'Yellow', 'Peela'),
-  KidColour(Color(0xFF43A047), 'Green', 'Hara'),
-  KidColour(Color(0xFF1E88E5), 'Blue', 'Neela'),
-  KidColour(Color(0xFF8E24AA), 'Purple', 'Jamni'),
-  KidColour(Color(0xFFEC407A), 'Pink', 'Gulabi'),
-  KidColour(Color(0xFF6D4C41), 'Brown', 'Bhoora'),
-  KidColour(Color(0xFF212121), 'Black', 'Kala'),
-  KidColour(Color(0xFF00ACC1), 'Sky Blue', 'Aasmani'),
-  KidColour(Color(0xFF7CB342), 'Light Green', 'Halka Hara'),
-  KidColour(Color(0xFFFF7043), 'Peach', 'Aaroo'),
+  KidColour(Color(0xFFE53935), 'Red'),
+  KidColour(Color(0xFFFB8C00), 'Orange'),
+  KidColour(Color(0xFFFDD835), 'Yellow'),
+  KidColour(Color(0xFF43A047), 'Green'),
+  KidColour(Color(0xFF1E88E5), 'Blue'),
+  KidColour(Color(0xFF8E24AA), 'Purple'),
+  KidColour(Color(0xFFEC407A), 'Pink'),
+  KidColour(Color(0xFF6D4C41), 'Brown'),
+  KidColour(Color(0xFF212121), 'Black'),
+  KidColour(Color(0xFF00ACC1), 'Sky Blue'),
+  KidColour(Color(0xFF7CB342), 'Light Green'),
+  KidColour(Color(0xFFFF7043), 'Peach'),
 ];
 
 const List<double> kBrushSizes = [6, 14, 26];

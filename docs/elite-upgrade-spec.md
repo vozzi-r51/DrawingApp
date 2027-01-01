@@ -3,6 +3,8 @@
 Owner: "mujy basic level app nahi chahiye... full professional and
 elite level." Full permission granted, including GitHub. Owner will
 review at night; work non-stop without approval at every step.
+Later owner instruction (2027-01-01): English only — all other
+language content removed from the app.
 
 ## Must have
 

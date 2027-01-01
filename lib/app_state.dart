@@ -12,8 +12,7 @@ class AppSettings extends ChangeNotifier {
   bool voiceOn = true;
   bool musicOn = true;
   double musicVolume = 0.25;
-  String language = 'Both (Urdu + English)';
-  String ageMode = 'Baray Artist (5–7)';
+  String ageMode = 'Big Artist (5–7)';
   String talkAmount = 'Normal';
 
   SharedPreferences? _prefs;
@@ -23,9 +22,16 @@ class AppSettings extends ChangeNotifier {
     voiceOn = _prefs!.getBool('voiceOn') ?? true;
     musicOn = _prefs!.getBool('musicOn') ?? true;
     musicVolume = _prefs!.getDouble('musicVolume') ?? 0.25;
-    language = _prefs!.getString('language') ?? language;
     ageMode = _prefs!.getString('ageMode') ?? ageMode;
+    if (!ageMode.startsWith('Little') && !ageMode.startsWith('Big')) {
+      // Older saved value: keep the same age band, English label.
+      ageMode =
+          ageMode.contains('(3') ? 'Little Artist (3–4)' : 'Big Artist (5–7)';
+    }
     talkAmount = _prefs!.getString('talkAmount') ?? talkAmount;
+    if (!const ['Normal', 'Less', 'Off'].contains(talkAmount)) {
+      talkAmount = voiceOn ? 'Normal' : 'Off';
+    }
     notifyListeners();
   }
 
@@ -35,19 +41,12 @@ class AppSettings extends ChangeNotifier {
     await prefs.setBool('voiceOn', voiceOn);
     await prefs.setBool('musicOn', musicOn);
     await prefs.setDouble('musicVolume', musicVolume);
-    await prefs.setString('language', language);
     await prefs.setString('ageMode', ageMode);
     await prefs.setString('talkAmount', talkAmount);
     notifyListeners();
   }
 
-  bool get isYoungMode => ageMode.startsWith('Chhotay');
-
-  /// Voice language from the parent language setting:
-  /// 'Sirf Urdu' -> Urdu clips only, 'English only' -> English only,
-  /// 'Both (Urdu + English)' -> Urdu clip first, then English.
-  bool get playUrduVoice => language != 'English only';
-  bool get playEnglishVoice => language != 'Sirf Urdu';
+  bool get isYoungMode => ageMode.startsWith('Little');
 }
 
 /// Stars per skill, story progress and saved gallery artwork,

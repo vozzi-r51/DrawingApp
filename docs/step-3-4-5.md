@@ -13,14 +13,14 @@ docs/animation.md).
 ## Step 4 — Gallery and parent area (`lib/gallery_parent.dart`)
 - Save button on the draw screen; saved artwork appears in Gallery
 - Parent gate: press-and-hold 2 seconds + simple maths question
-- Parent settings: language Both/Urdu/English, age mode 3–4 / 5–7,
+- Parent settings: language Both/English, age mode 3–4 / 5–7,
   avatar talk normal/kam/band, sound on/off
 - On-device image-file saving wires in with the phone build
 
 ## Step 5 — Early learning (`lib/learning.dart`)
-- English letters with Urdu word pairs (A — Apple, Seb …)
-- Urdu haroof (Alif — Anaar, Bay — Bakri …)
-- Numbers 1–10 in Urdu and English (Ek — One … Das — Ten)
+- English letters with English word pairs (A — Apple, Seb …)
+- (Alif — Anaar, Bay — Bakri …)
+- Numbers 1–10 in English (Ek — One … Das — Ten)
 - Finger tracing over a big soft character, specific praise
 
 ## App shell (`lib/main.dart`)

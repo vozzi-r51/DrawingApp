@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kids_drawing/app_state.dart';
 import 'package:kids_drawing/catalog.dart';
 import 'package:kids_drawing/characters.dart';
 import 'package:kids_drawing/skills_data.dart';
@@ -19,11 +18,10 @@ void main() {
       expect(kDesigns.length, greaterThanOrEqualTo(1000));
     });
 
-    test('design names are unique with Urdu names', () {
+    test('design names are unique', () {
       final names = kDesigns.map((d) => d.nameEn).toSet();
       expect(names.length, kDesigns.length);
       for (final design in kDesigns) {
-        expect(design.nameUr, isNotEmpty);
         expect(design.motif, isNotEmpty);
       }
     });
@@ -39,7 +37,6 @@ void main() {
     expect(kSkills.map((s) => s.id).toSet().length, 50);
     for (final skill in kSkills) {
       expect(skill.promptEn, isNotEmpty);
-      expect(skill.promptUr, isNotEmpty);
     }
   });
 
@@ -49,7 +46,6 @@ void main() {
       expect(story.pages.length, greaterThanOrEqualTo(5));
       for (final page in story.pages) {
         expect(page.narrationEn, isNotEmpty);
-        expect(page.narrationUr, isNotEmpty);
       }
     }
   });
@@ -71,7 +67,7 @@ void main() {
     }
   });
 
-  test('Urdu voice clips mirror English keys for every character', () {
+  test('English voice clips exist for every character', () {
     for (final character in kCharacters) {
       for (final key in [
         'greeting',
@@ -81,31 +77,14 @@ void main() {
         'encourage',
         'goodbye',
       ]) {
-        expect(character.voiceClip(key, urdu: true),
-            'audio/voices_ur/${character.id}/$key.mp3');
         expect(character.voiceClip(key),
             'audio/voices/${character.id}/$key.mp3');
       }
     }
-    // Colour clips exist in Urdu for Noor and Coco.
     for (final id in ['noor', 'coco']) {
       for (final clip in kColourClipKeys.values) {
-        expect(characterById(id).voiceClip(clip, urdu: true),
-            'audio/voices_ur/$id/$clip.mp3');
+        expect(characterById(id).voiceClip(clip), 'audio/voices/$id/$clip.mp3');
       }
     }
-  });
-
-  test('language setting controls Urdu/English voice playback', () {
-    final settings = AppSettings.instance;
-    settings.language = 'Sirf Urdu';
-    expect(settings.playUrduVoice, isTrue);
-    expect(settings.playEnglishVoice, isFalse);
-    settings.language = 'English only';
-    expect(settings.playUrduVoice, isFalse);
-    expect(settings.playEnglishVoice, isTrue);
-    settings.language = 'Both (Urdu + English)';
-    expect(settings.playUrduVoice, isTrue);
-    expect(settings.playEnglishVoice, isTrue);
   });
 }

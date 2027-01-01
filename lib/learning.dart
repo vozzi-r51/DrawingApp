@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'profile.dart';
+import 'ui_strings.dart';
 
 /// Step 5 — Early learning: English letters and numbers.
 ///
@@ -63,9 +65,9 @@ class _LearningScreenState extends State<LearningScreen> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('Letters')),
-              ButtonSegment(value: 1, label: Text('Numbers')),
+            segments: [
+              ButtonSegment(value: 0, label: Text(ui('Letters'))),
+              ButtonSegment(value: 1, label: Text(ui('Numbers'))),
             ],
             selected: {_tab},
             onSelectionChanged: (s) => setState(() {
@@ -77,7 +79,7 @@ class _LearningScreenState extends State<LearningScreen> {
             showSelectedIcon: false,
           ),
         ),
-        Text(_praise,
+        Text(ui(_praise),
             style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
         Expanded(
           child: Padding(
@@ -92,7 +94,9 @@ class _LearningScreenState extends State<LearningScreen> {
                 onPanUpdate: (d) => setState(() {
                   if (_traces.isNotEmpty) _traces.last.add(d.localPosition);
                   if (_traces.expand((t) => t).length == 40) {
-                    _praise = 'Well done! You made ${item.$2}!';
+                    _praise = isUrdu
+                        ? 'شاباش! تم نے ${kUrduUi[item.$2] ?? item.$2} بنا لیا!'
+                        : 'Well done! You made ${item.$2}!';
                   }
                 }),
                 child: CustomPaint(
@@ -111,7 +115,7 @@ class _LearningScreenState extends State<LearningScreen> {
               FilledButton.tonalIcon(
                 onPressed: () => _next(-1),
                 icon: const Icon(Icons.arrow_back, size: 28),
-                label: const Text('Back', style: TextStyle(fontSize: 17)),
+                label: Text(ui('Back'), style: const TextStyle(fontSize: 17)),
               ),
               IconButton.filledTonal(
                 iconSize: 30,
@@ -121,7 +125,7 @@ class _LearningScreenState extends State<LearningScreen> {
               FilledButton.icon(
                 onPressed: () => _next(1),
                 icon: const Icon(Icons.arrow_forward, size: 28),
-                label: const Text('Next', style: TextStyle(fontSize: 17)),
+                label: Text(ui('Next'), style: const TextStyle(fontSize: 17)),
               ),
             ],
           ),

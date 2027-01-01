@@ -19,6 +19,7 @@ import 'audio_service.dart';
 import 'avatar_animation.dart';
 import 'characters.dart';
 import 'l10n.dart';
+import 'ui_strings.dart';
 
 /// Called on wins / praise moments with a character id
 /// (`noor`, `coco`, `bobo`, `zimal` or `haroon`) and an English line.
@@ -48,6 +49,9 @@ const List<String> _praiseLines = [
 
 const Color _cream = Color(0xFFFFF8E7);
 const Color _ink = Color(0xFF4A3728);
+
+/// Urdu name for a palette colour ('Red' → 'لال').
+String _colourUr(String en) => kColourUrdu[en] ?? en;
 
 void _sendPraise(PraiseCallback? callback, int praiseIndex) {
   if (callback == null) return;
@@ -173,18 +177,18 @@ class _GameScaffold extends StatelessWidget {
         foregroundColor: _ink,
         leading: IconButton(
           iconSize: 32,
-          tooltip: 'Back',
+          tooltip: ui('Back'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          titleEn,
+          ui(titleEn),
           style: const TextStyle(fontWeight: FontWeight.w800, color: _ink),
         ),
         actions: [
           IconButton(
             iconSize: 32,
-            tooltip: 'Play again',
+            tooltip: ui('Play again'),
             icon: const Icon(Icons.refresh_rounded),
             onPressed: onReplay,
           ),
@@ -236,7 +240,7 @@ class _MessageCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  textEn,
+                  ui(textEn),
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -292,11 +296,13 @@ class _Celebration extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(character.$3, style: const TextStyle(fontSize: 72)),
                 Text(
-                  '${character.$2} says:',
+                  isUrdu
+                      ? '${character.$2} کہتے ہیں:'
+                      : '${character.$2} says:',
                   style: const TextStyle(fontSize: 18, color: _ink),
                 ),
                 Text(
-                  line,
+                  ui(line),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 28,
@@ -311,10 +317,10 @@ class _Celebration extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onReplay,
                     icon: const Icon(Icons.refresh_rounded, size: 28),
-                    label: const Text(
-                      'Play Again',
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    label: Text(
+                      ui('Play Again'),
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w800),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF66BB6A),
@@ -332,10 +338,10 @@ class _Celebration extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.grid_view_rounded, size: 28),
-                    label: const Text(
-                      'More Games',
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    label: Text(
+                      ui('More Games'),
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w800),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _ink,
@@ -427,9 +433,9 @@ class GamesScreen extends StatelessWidget {
         backgroundColor: _cream,
         elevation: 0,
         foregroundColor: _ink,
-        title: const Text(
-          'Games',
-          style: TextStyle(fontWeight: FontWeight.w900, color: _ink),
+        title: Text(
+          ui('Games'),
+          style: const TextStyle(fontWeight: FontWeight.w900, color: _ink),
         ),
       ),
       body: SafeArea(
@@ -505,7 +511,7 @@ class _GameCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titleEn,
+                      ui(titleEn),
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
@@ -513,7 +519,7 @@ class _GameCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      subtitle,
+                      ui(subtitle),
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.white.withValues(alpha: 0.92),
@@ -588,7 +594,9 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
       setState(() {
         _filled.add(index);
         final name = _palette[number]!;
-        _msgEn = 'Yes! ${name.$2} is number $number. ⭐';
+        _msgEn = isUrdu
+            ? 'شاباش! ${_colourUr(name.$2)} کا نمبر $number ہے۔ ⭐'
+            : 'Yes! ${name.$2} is number $number. ⭐';
         if (_filled.length == _total) {
           _done = true;
           _praiseIndex++;
@@ -599,7 +607,9 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
       // Gentle hint only — never a punishment.
       final wanted = _palette[number]!;
       setState(() {
-        _msgEn = 'Good try! This one is number $number (${wanted.$2}).';
+        _msgEn = isUrdu
+            ? 'کوشش اچھی! اِس کا نمبر $number ہے (${_colourUr(wanted.$2)})۔'
+            : 'Good try! This one is number $number (${wanted.$2}).';
       });
     }
   }
@@ -723,7 +733,9 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
                               ),
                             ),
                             Text(
-                              entry.value.$2,
+                              isUrdu
+                                  ? _colourUr(entry.value.$2)
+                                  : entry.value.$2,
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -755,12 +767,16 @@ class _ColourItem {
     required this.emoji,
     required this.promptEn,
     required this.nameEn,
+    required this.promptUr,
+    required this.nameUr,
   });
 
   final Color colour;
   final String emoji;
   final String promptEn;
   final String nameEn;
+  final String promptUr;
+  final String nameUr;
 }
 
 const List<_ColourItem> _colourItems = [
@@ -769,42 +785,56 @@ const List<_ColourItem> _colourItems = [
     emoji: '🍎',
     promptEn: 'Find the red apple!',
     nameEn: 'Red Apple',
+    promptUr: 'لال سیب ڈھونڈو!',
+    nameUr: 'لال سیب',
   ),
   _ColourItem(
     colour: Color(0xFF42A5F5),
     emoji: '🐟',
     promptEn: 'Find the blue fish!',
     nameEn: 'Blue Fish',
+    promptUr: 'نیلی مچھلی ڈھونڈو!',
+    nameUr: 'نیلی مچھلی',
   ),
   _ColourItem(
     colour: Color(0xFFFFCA28),
     emoji: '🍌',
     promptEn: 'Find the yellow banana!',
     nameEn: 'Yellow Banana',
+    promptUr: 'پیلا کیلا ڈھونڈو!',
+    nameUr: 'پیلا کیلا',
   ),
   _ColourItem(
     colour: Color(0xFF66BB6A),
     emoji: '🐸',
     promptEn: 'Find the green frog!',
     nameEn: 'Green Frog',
+    promptUr: 'ہرا مینڈک ڈھونڈو!',
+    nameUr: 'ہرا مینڈک',
   ),
   _ColourItem(
     colour: Color(0xFFFFA726),
     emoji: '🥕',
     promptEn: 'Find the orange carrot!',
     nameEn: 'Orange Carrot',
+    promptUr: 'نارنجی گاجر ڈھونڈو!',
+    nameUr: 'نارنجی گاجر',
   ),
   _ColourItem(
     colour: Color(0xFFAB47BC),
     emoji: '🍇',
     promptEn: 'Find the purple grapes!',
     nameEn: 'Purple Grapes',
+    promptUr: 'جامنی انگور ڈھونڈو!',
+    nameUr: 'جامنی انگور',
   ),
   _ColourItem(
     colour: Color(0xFFF48FB1),
     emoji: '🌸',
     promptEn: 'Find the pink flower!',
     nameEn: 'Pink Flower',
+    promptUr: 'گلابی پھول ڈھونڈو!',
+    nameUr: 'گلابی پھول',
   ),
 ];
 
@@ -867,7 +897,9 @@ class _GuessColourGameState extends State<_GuessColourGame> {
         _locked = true;
         _correctPick = item;
         _stars++;
-        _hintEn = 'Yes! That is the ${item.nameEn}! ⭐';
+        _hintEn = isUrdu
+            ? 'شاباش! یہ ${item.nameUr} ہے! ⭐'
+            : 'Yes! That is the ${item.nameEn}! ⭐';
       });
       _sendPraise(widget.onPraise, _praiseIndex);
       Future<void>.delayed(const Duration(milliseconds: 1500), () {
@@ -884,7 +916,9 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     } else {
       setState(() {
         _triedWrong.add(item);
-        _hintEn = 'Good try! That is the ${item.nameEn}. Try again!';
+        _hintEn = isUrdu
+            ? 'کوشش اچھی! یہ ${item.nameUr} ہے۔ دوبارہ کوشش کرو!'
+            : 'Good try! That is the ${item.nameEn}. Try again!';
       });
     }
   }
@@ -902,7 +936,10 @@ class _GuessColourGameState extends State<_GuessColourGame> {
             children: [
               _MessageCard(
                 emoji: character.$3,
-                textEn: _hintEn ?? '${character.$2} asks: ${_target.promptEn}',
+                textEn: _hintEn ??
+                    (isUrdu
+                        ? '${character.$2} پوچھتے ہیں: ${_target.promptUr}'
+                        : '${character.$2} asks: ${_target.promptEn}'),
               ),
               // Gentle progress dots — no timer, no score pressure.
               Row(
@@ -994,7 +1031,7 @@ class _GuessCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 72),
                 ),
                 Text(
-                  item.nameEn,
+                  isUrdu ? item.nameUr : item.nameEn,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -1031,6 +1068,24 @@ extension on _ShapeKind {
         _ShapeKind.triangle => 'triangle',
         _ShapeKind.star => 'star',
         _ShapeKind.heart => 'heart',
+      };
+}
+
+extension on _ShapeKind {
+  String get nameUr => switch (this) {
+        _ShapeKind.circle => 'دائرے',
+        _ShapeKind.square => 'چوکور',
+        _ShapeKind.triangle => 'تکون',
+        _ShapeKind.star => 'ستارے',
+        _ShapeKind.heart => 'دل',
+      };
+
+  String get oneUr => switch (this) {
+        _ShapeKind.circle => 'دائرہ',
+        _ShapeKind.square => 'چوکور',
+        _ShapeKind.triangle => 'تکون',
+        _ShapeKind.star => 'ستارہ',
+        _ShapeKind.heart => 'دل',
       };
 }
 
@@ -1150,16 +1205,18 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
       _praiseIndex++;
       setState(() {
         _found.add(index);
-        _hintEn =
-            'Found one! ${_found.length} of $_targetCount ${_target.nameEn}! ⭐';
+        _hintEn = isUrdu
+            ? 'ایک مل گیا! ${_found.length} / $_targetCount ${_target.nameUr}! ⭐'
+            : 'Found one! ${_found.length} of $_targetCount ${_target.nameEn}! ⭐';
         if (_found.length == _targetCount) _done = true;
       });
       _sendPraise(widget.onPraise, _praiseIndex);
     } else {
       final tapped = _cells[index];
       setState(() {
-        _hintEn =
-            'That is a ${tapped.oneEn}. Find a ${_target.oneEn}! You can do it!';
+        _hintEn = isUrdu
+            ? 'یہ ${tapped.oneUr} ہے۔ ${_target.oneUr} ڈھونڈو! تم کر سکتے ہو!'
+            : 'That is a ${tapped.oneEn}. Find a ${_target.oneEn}! You can do it!';
       });
     }
   }
@@ -1177,7 +1234,9 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
               _MessageCard(
                 emoji: '🔎',
                 textEn: _hintEn ??
-                    'Find $_targetCount ${_target.nameEn} hiding here!',
+                    (isUrdu
+                        ? 'یہاں چھپے $_targetCount ${_target.nameUr} ڈھونڈو!'
+                        : 'Find $_targetCount ${_target.nameEn} hiding here!'),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1331,7 +1390,9 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
       setState(() {
         _matched.addAll(_faceUp);
         _faceUp.clear();
-        _msgEn = 'A match! ${item.nameEn}! ⭐';
+        _msgEn = isUrdu
+            ? 'جوڑا مل گیا! ${item.nameUr}! ⭐'
+            : 'A match! ${item.nameEn}! ⭐';
         if (_matched.length == _cards.length) _done = true;
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -1426,7 +1487,9 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
                                                 const TextStyle(fontSize: 52),
                                           ),
                                           Text(
-                                            item.nameEn,
+                                            isUrdu
+                                                ? item.nameUr
+                                                : item.nameEn,
                                             style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w800,
@@ -1663,9 +1726,9 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                           onPressed: _reset,
                           icon: const Icon(Icons.delete_outline_rounded,
                               size: 28),
-                          label: const Text(
-                            'Clear',
-                            style: TextStyle(
+                          label: Text(
+                            ui('Clear'),
+                            style: const TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
                             ),
@@ -1688,9 +1751,9 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                           onPressed: _finish,
                           icon:
                               const Icon(Icons.check_circle_rounded, size: 28),
-                          label: const Text(
-                            'Done!',
-                            style: TextStyle(
+                          label: Text(
+                            ui('Done!'),
+                            style: const TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
                             ),

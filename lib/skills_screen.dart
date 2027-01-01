@@ -8,6 +8,7 @@ import 'characters.dart';
 import 'drawing_canvas.dart';
 import 'home.dart';
 import 'skills_data.dart';
+import 'ui_strings.dart';
 
 /// 50 drawing & colouring skills. Each skill is a small gentle
 /// activity; finishing earns a star (saved on device) and praise
@@ -45,7 +46,7 @@ class SkillsScreen extends StatelessWidget {
                 for (final entry in groups.entries) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(entry.key,
+                    child: Text(ui(entry.key),
                         style: const TextStyle(
                             fontSize: 18, fontWeight: FontWeight.w800)),
                   ),
@@ -58,10 +59,10 @@ class SkillsScreen extends StatelessWidget {
                           backgroundImage: AssetImage(
                               characterById(skill.character).imageAsset),
                         ),
-                        title: Text(skill.titleEn,
+                        title: Text(skill.title(isUrdu),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text(skill.promptEn),
+                        subtitle: Text(skill.prompt(isUrdu)),
                         trailing: Text(
                           '⭐' * ProgressStore.instance.starsFor(skill.id) +
                               '☆' *
@@ -104,7 +105,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
   Widget build(BuildContext context) {
     final skill = widget.skill;
     return Scaffold(
-      appBar: AppBar(title: Text(skill.titleEn)),
+      appBar: AppBar(title: Text(skill.title(isUrdu))),
       body: SafeArea(
         child: Column(
           children: [
@@ -112,7 +113,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                skill.promptEn,
+                skill.prompt(isUrdu),
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
@@ -138,15 +139,16 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
                         await AudioService.instance.praise(skill.character);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Well done! You earned a star ⭐'),
+                            SnackBar(
+                              content: Text(
+                                  ui('Well done! You earned a star ⭐')),
                             ),
                           );
                         }
                       },
                 icon: const Icon(Icons.star, size: 28),
                 label: Text(
-                  _done ? 'Done! ⭐' : 'Done! Give Me a Star',
+                  ui(_done ? 'Done! ⭐' : 'Done! Give Me a Star'),
                   style: const TextStyle(fontSize: 18),
                 ),
                 style: FilledButton.styleFrom(

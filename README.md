@@ -4,7 +4,9 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 - **Platforms:** Android and iPhone (one Flutter codebase), plus web build
 - **Languages:** Urdu (اردو) and English, switchable any time — the whole
-  layout flips to right-to-left in Urdu
+  layout flips to right-to-left in Urdu, and **every** child-facing line is
+  translated: games, Art Lab (all 50 skills), stories (all 18 pages), the
+  learning tracker and the story reader
 - **Voices:** Each of the 5 characters has their own English voice
   (72 clips) with lip-sync animation while speaking.
   See docs/voice-clips.md

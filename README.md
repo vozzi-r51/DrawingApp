@@ -33,7 +33,7 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   portraits, own voices, lip-sync and 50 lines each, everywhere in the app
 - Soft **3D look** across the whole app: warm gradient backgrounds, layered
   depth cards, pressable buttons, per-section colour identities — and every
-  activity screen (all 7 games, the story reader, Art Lab activities and the
+  activity screen (all 10 games, the story reader, Art Lab activities and the
   learning board) sits on its own 3D gradient with a floating app bar
 - **Onboarding** with an offline child profile (name, age, best friend,
   language) — stored on the device only, no account, no photo
@@ -52,12 +52,16 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - 50 drawing/colouring skills with stars saved on device
 - 3 colouring stories (6 pages each), narrated page by page as the
   child colours, each page with its own hand-drawn line art
-- 7 child-friendly games (Colour by Number, Guess the Colour, Shape Hunt,
-  Memory Match, Finish the Picture, Bubble Pop, Odd One Out) — each with its
-  own animated friend inside
+- 10 child-friendly games (Colour by Number, Guess the Colour, Shape Hunt,
+  Memory Match, Finish the Picture, Bubble Pop, Odd One Out, **Count and Tap**,
+  **First Letter**, **Pattern Path**) — each with its own animated friend and
+  its own 3D colour world
   (Noor, Coco, Bobo, Zimal, Haroon talk and react while the child plays) —
   plus learning (letters and numbers tracing), a persistent gallery, the
   parent gate and settings
+- **Parent report:** the parent area opens with "what your child has
+  finished" — stars, drawings saved, first steps ticked off, story pages read
+  and Art Lab skills practised — read from the device, never uploaded
 
 ## Documents
 

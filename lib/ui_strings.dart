@@ -41,6 +41,13 @@ const Map<String, String> kUrduUi = {
   'Finish the Picture': 'تصویر مکمل کرو',
   'Bubble Pop': 'بلبل پھوڑو',
   'Odd One Out': 'الگ تصویر چنو',
+  'Count and Tap': 'گنو اور دباؤ',
+  'First Letter': 'پہلا حرف',
+  'Pattern Path': 'نمونے کا راستہ',
+  'Count the pictures and tap the number!': 'تصویریں گنو اور نمبر دباؤ!',
+  'Which picture starts with that letter?':
+      'کون سی تصویر اُس حرف سے شروع ہوتی ہے؟',
+  'What comes next in the pattern?': 'نمونے میں آگے کیا آئے گا؟',
 
   // Game one-liners (menu subtitles + first message)
   'Tap the numbers, fill the house!': 'نمبر دباؤ، گھر بھرو!',

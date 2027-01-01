@@ -434,6 +434,27 @@ class GamesScreen extends StatelessWidget {
         _FinishPictureGame(onPraise: onPraise),
       ),
       (
+        '🔢',
+        'Count and Tap',
+        'Count the pictures and tap the number!',
+        const Color(0xFF3E8E5A),
+        _CountTapGame(onPraise: onPraise),
+      ),
+      (
+        '🔤',
+        'First Letter',
+        'Which picture starts with that letter?',
+        const Color(0xFFEF5350),
+        _FirstLetterGame(onPraise: onPraise),
+      ),
+      (
+        '🧩',
+        'Pattern Path',
+        'What comes next in the pattern?',
+        const Color(0xFF7E57C2),
+        _PatternPathGame(onPraise: onPraise),
+      ),
+      (
         '🫧',
         'Bubble Pop',
         'Pop all the bubbles of one colour!',
@@ -2270,6 +2291,522 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
                     ),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Count and Tap — count the pictures, then tap that number.
+// ---------------------------------------------------------------------------
+class _CountTapGame extends StatefulWidget {
+  const _CountTapGame({this.onPraise});
+  final PraiseCallback? onPraise;
+
+  @override
+  State<_CountTapGame> createState() => _CountTapGameState();
+}
+
+class _CountTapGameState extends State<_CountTapGame> {
+  /// (emoji, English plural, اردو plural)
+  static const List<(String, String, String)> _pictures = [
+    ('🍎', 'apples', 'سیب'),
+    ('🍌', 'bananas', 'کیلے'),
+    ('🎈', 'balloons', 'غبارے'),
+    ('⭐', 'stars', 'ستارے'),
+    ('🐟', 'fish', 'مچھلیاں'),
+    ('🌸', 'flowers', 'پھول'),
+    ('🚗', 'cars', 'گاڑیاں'),
+    ('🦋', 'butterflies', 'تتلیاں'),
+  ];
+  static const int _rounds = 5;
+
+  final Random _random = Random();
+  late (String, String, String) _picture;
+  late int _count;
+  late List<int> _choices;
+  int _round = 0;
+  bool _done = false;
+  int _praiseIndex = 2;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _nextRound() {
+    _picture = _pictures[_random.nextInt(_pictures.length)];
+    _count = 1 + _random.nextInt(5);
+    final options = <int>{_count};
+    while (options.length < 3) {
+      options.add(1 + _random.nextInt(5));
+    }
+    _choices = options.toList()..shuffle(_random);
+  }
+
+  void _start() {
+    _nextRound();
+    _round = 0;
+    _done = false;
+    _hint = null;
+  }
+
+  void _reset() => setState(_start);
+
+  void _tap(int value) {
+    if (_done) return;
+    if (value == _count) {
+      _praiseIndex++;
+      setState(() {
+        _round++;
+        if (_round >= _rounds) {
+          _done = true;
+          _hint = isUrdu
+              ? 'سب گن لیے! شاندار 🎉'
+              : 'All rounds counted! Brilliant 🎉';
+        } else {
+          _nextRound();
+          _hint = isUrdu
+              ? 'صحیح! اب ${_round + 1} / $_rounds'
+              : 'Correct! Now ${_round + 1} of $_rounds';
+        }
+      });
+      _sendPraise(widget.onPraise, _praiseIndex);
+    } else {
+      setState(() {
+        _hint = isUrdu
+            ? 'دوبارہ گنو، آہستہ آہستہ۔ تم کر سکتے ہو!'
+            : 'Count again, slowly. You can do it!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _GameScaffold(
+      titleEn: 'Count and Tap',
+      accent: 'learn',
+      friendId: 'bobo',
+      onReplay: _reset,
+      child: Column(
+        children: [
+          _MessageCard(
+            emoji: '🔢',
+            textEn: _done
+                ? 'All ${_rounds} rounds counted! 🎉'
+                : (_hint ??
+                    (isUrdu
+                        ? 'کتنے ${_picture.$3} ہیں؟ نمبر دباؤ!'
+                        : 'How many ${_picture.$2}? Tap the number!')),
+          ),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (var i = 0; i < _count; i++)
+                      Container(
+                        width: 74,
+                        height: 74,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                              color: const Color(0xFFFFE0B2), width: 3),
+                        ),
+                        child: Text(_picture.$1,
+                            style: const TextStyle(fontSize: 40)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final value in _choices)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: GestureDetector(
+                      onTap: () => _tap(value),
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF7FD8A2), Color(0xFF34A66E)],
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: K3D.depth(blur: 12, y: 6),
+                        ),
+                        child: Text(
+                          '$value',
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// First Letter — which picture starts with the letter the friend says?
+// ---------------------------------------------------------------------------
+class _WordItem {
+  const _WordItem(this.emoji, this.wordEn, this.wordUr, this.letter);
+  final String emoji;
+  final String wordEn;
+  final String wordUr;
+  final String letter;
+}
+
+class _FirstLetterGame extends StatefulWidget {
+  const _FirstLetterGame({this.onPraise});
+  final PraiseCallback? onPraise;
+
+  @override
+  State<_FirstLetterGame> createState() => _FirstLetterGameState();
+}
+
+class _FirstLetterGameState extends State<_FirstLetterGame> {
+  /// One word per letter, so a round always has an unambiguous answer.
+  static const List<_WordItem> _words = [
+    _WordItem('🍎', 'Apple', 'سیب', 'A'),
+    _WordItem('⚽', 'Ball', 'گیند', 'B'),
+    _WordItem('🐱', 'Cat', 'بلی', 'C'),
+    _WordItem('🐶', 'Dog', 'کتا', 'D'),
+    _WordItem('🥚', 'Egg', 'انڈا', 'E'),
+    _WordItem('🐟', 'Fish', 'مچھلی', 'F'),
+    _WordItem('🍇', 'Grapes', 'انگور', 'G'),
+    _WordItem('🏠', 'House', 'گھر', 'H'),
+    _WordItem('🌙', 'Moon', 'چاند', 'M'),
+    _WordItem('🐰', 'Rabbit', 'خرگوش', 'R'),
+    _WordItem('🌞', 'Sun', 'سورج', 'S'),
+    _WordItem('🌳', 'Tree', 'درخت', 'T'),
+  ];
+  static const int _rounds = 5;
+
+  final Random _random = Random();
+  late _WordItem _target;
+  late List<_WordItem> _choices;
+  int _round = 0;
+  bool _done = false;
+  int _praiseIndex = 3;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _nextRound() {
+    final pool = [..._words]..shuffle(_random);
+    _target = pool.first;
+    // Two more pictures with different starting letters.
+    final others = pool
+        .skip(1)
+        .where((w) => w.letter != _target.letter)
+        .take(2)
+        .toList();
+    _choices = [_target, ...others]..shuffle(_random);
+  }
+
+  void _start() {
+    _nextRound();
+    _round = 0;
+    _done = false;
+    _hint = null;
+  }
+
+  void _reset() => setState(_start);
+
+  void _tap(_WordItem item) {
+    if (_done) return;
+    if (item.letter == _target.letter) {
+      _praiseIndex++;
+      setState(() {
+        _round++;
+        if (_round >= _rounds) {
+          _done = true;
+          _hint = isUrdu
+              ? 'سب حروف مل گئے! شاندار 🎉'
+              : 'You found them all! Brilliant 🎉';
+        } else {
+          _nextRound();
+          _hint = isUrdu
+              ? 'شاباش! اب ${_round + 1} / $_rounds'
+              : 'Well done! Now ${_round + 1} of $_rounds';
+        }
+      });
+      _sendPraise(widget.onPraise, _praiseIndex);
+    } else {
+      setState(() {
+        _hint = isUrdu
+            ? 'یہ ${item.wordUr} ہے۔ ${_target.letter} سے شروع ہونے والی چیز ڈھونڈو!'
+            : 'That is ${item.wordEn}. Look for one that starts with '
+                '${_target.letter}!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _GameScaffold(
+      titleEn: 'First Letter',
+      accent: 'draw',
+      friendId: 'coco',
+      onReplay: _reset,
+      child: Column(
+        children: [
+          _MessageCard(
+            emoji: '🔤',
+            textEn: _done
+                ? 'All ${_rounds} rounds done! 🎉'
+                : (_hint ??
+                    (isUrdu
+                        ? 'کون سی چیز ’${_target.letter}‘ سے شروع ہوتی ہے؟'
+                        : 'Which one starts with "${_target.letter}"?')),
+          ),
+          Expanded(
+            child: Center(
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final item in _choices)
+                    GestureDetector(
+                      onTap: () => _tap(item),
+                      child: Container(
+                        width: 132,
+                        height: 132,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(
+                              color: const Color(0xFFFFE0B2), width: 3),
+                          boxShadow: K3D.depth(blur: 12, y: 6),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(item.emoji,
+                                style: const TextStyle(fontSize: 52)),
+                            const SizedBox(height: 4),
+                            Text(
+                              isUrdu ? item.wordUr : item.wordEn,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: _ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pattern Path — what comes next in the pattern?
+// ---------------------------------------------------------------------------
+class _PatternPathGame extends StatefulWidget {
+  const _PatternPathGame({this.onPraise});
+  final PraiseCallback? onPraise;
+
+  @override
+  State<_PatternPathGame> createState() => _PatternPathGameState();
+}
+
+class _PatternPathGameState extends State<_PatternPathGame> {
+  static const List<String> _pool = [
+    '🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '🌸', '🍀',
+  ];
+  static const int _rounds = 5;
+
+  final Random _random = Random();
+  late List<String> _shown;
+  late String _answer;
+  late List<String> _choices;
+  int _round = 0;
+  bool _done = false;
+  int _praiseIndex = 4;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _nextRound() {
+    final shuffled = [..._pool]..shuffle(_random);
+    // Pattern length 2, 3 or 4, repeated at least three times.
+    final unitLength = 2 + _random.nextInt(3);
+    final unit = shuffled.take(unitLength).toList();
+    final sequence = [
+      for (var i = 0; i < 7; i++) unit[i % unitLength],
+    ];
+    _answer = sequence.last;
+    _shown = sequence.sublist(0, sequence.length - 1);
+    final options = <String>{_answer};
+    for (final emoji in shuffled) {
+      if (options.length >= 3) break;
+      options.add(emoji);
+    }
+    _choices = options.toList()..shuffle(_random);
+  }
+
+  void _start() {
+    _nextRound();
+    _round = 0;
+    _done = false;
+    _hint = null;
+  }
+
+  void _reset() => setState(_start);
+
+  void _tap(String emoji) {
+    if (_done) return;
+    if (emoji == _answer) {
+      _praiseIndex++;
+      setState(() {
+        _round++;
+        if (_round >= _rounds) {
+          _done = true;
+          _hint = isUrdu
+              ? 'سب نمونے مکمل! شاندار 🎉'
+              : 'All patterns finished! Brilliant 🎉';
+        } else {
+          _nextRound();
+          _hint = isUrdu
+              ? 'صحیح! اب ${_round + 1} / $_rounds'
+              : 'Correct! Now ${_round + 1} of $_rounds';
+        }
+      });
+      _sendPraise(widget.onPraise, _praiseIndex);
+    } else {
+      setState(() {
+        _hint =
+            isUrdu ? 'نمونہ دوبارہ دیکھو۔ یہ بار بار آتا ہے!' : 'Look at the pattern again. It repeats!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _GameScaffold(
+      titleEn: 'Pattern Path',
+      accent: 'designs',
+      friendId: 'zimal',
+      onReplay: _reset,
+      child: Column(
+        children: [
+          _MessageCard(
+            emoji: '🧩',
+            textEn: _done
+                ? 'All ${_rounds} patterns done! 🎉'
+                : (_hint ??
+                    (isUrdu ? 'آگے کیا آئے گا؟' : 'What comes next?')),
+          ),
+          Expanded(
+            child: Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final emoji in _shown)
+                    Container(
+                      width: 66,
+                      height: 66,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                            color: const Color(0xFFE1D5F7), width: 3),
+                      ),
+                      child: Text(emoji, style: const TextStyle(fontSize: 34)),
+                    ),
+                  Container(
+                    width: 66,
+                    height: 66,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3DC),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: K3D.mango, width: 3),
+                    ),
+                    child: const Text('❓',
+                        style: TextStyle(fontSize: 30)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final emoji in _choices)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: GestureDetector(
+                      onTap: () => _tap(emoji),
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: K3D.depth(blur: 12, y: 6),
+                        ),
+                        child:
+                            Text(emoji, style: const TextStyle(fontSize: 44)),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

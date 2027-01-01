@@ -30,7 +30,8 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 ## Features
 
 - 5 animated friends (Noor, Coco, Bobo, Zimal, Haroon) with close-up 3D
-  portraits, own voices, lip-sync and 50 lines each, everywhere in the app
+  portraits, own voices, lip-sync and **72 scripted lines each** — ten for
+  every game, story, Art Lab and learning moment, all bilingual
 - Soft **3D look** across the whole app: warm gradient backgrounds, layered
   depth cards, pressable buttons, per-section colour identities — and every
   activity screen (all 10 games, the story reader, Art Lab activities and the

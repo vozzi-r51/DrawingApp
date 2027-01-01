@@ -60,18 +60,35 @@ void main() {
     AppSettings.instance.language = 'en';
   });
 
-  test('every friend has 50 different bilingual lines', () {
+  test('every friend has 50+ different bilingual lines', () {
     for (final entry in kVoices.entries) {
       final voice = entry.value;
-      expect(voice.total, 50, reason: '${entry.key} must have 50 lines');
+      expect(voice.total, greaterThanOrEqualTo(50),
+          reason: '${entry.key} must have at least 50 lines');
       final all = allLinesFor(entry.key);
       final english = all.map((l) => l.en).toList();
-      expect(english.toSet().length, 50,
+      expect(english.toSet().length, english.length,
           reason: '${entry.key} lines must all be different');
       for (final line in all) {
         expect(line.ur.trim(), isNotEmpty,
             reason: '${entry.key}: Urdu missing for "${line.en}"');
         expect(line.en.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('the screens children use most get ten lines each', () {
+    for (final entry in kVoices.entries) {
+      final voice = entry.value;
+      for (final feature in ['games', 'stories', 'skills', 'learn']) {
+        expect(voice.of(feature).length, greaterThanOrEqualTo(10),
+            reason: '${entry.key} needs ten "$feature" lines');
+      }
+      // Every line in a feature list is different from the others.
+      for (final feature in ['games', 'stories', 'skills', 'learn', 'draw']) {
+        final lines = voice.of(feature).map((l) => l.en).toList();
+        expect(lines.toSet().length, lines.length,
+            reason: '${entry.key} has a duplicate "$feature" line');
       }
     }
   });

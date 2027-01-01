@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kids Drawing — Canvas Demo</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#FFF7EC; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 12px 4px; }
+  header img { width:64px; height:64px; border-radius:50%; object-fit:cover; border:3px solid #FFCCBC; }
+  #bubble { flex:1; background:#fff; border:2px solid #FFCCBC; border-radius:20px;
+            padding:10px 14px; font-size:17px; font-weight:600; }
+  #wrap { padding:12px; }
+  canvas { width:100%; height:52vh; background:#fff; border-radius:24px; touch-action:none;
+           box-shadow:0 2px 10px rgba(0,0,0,.12); display:block; }
+  #colours { display:flex; gap:10px; overflow-x:auto; padding:6px 12px; }
+  .colour { flex:0 0 auto; width:56px; height:56px; border-radius:50%; border:3px solid #fff;
+            box-shadow:0 2px 5px rgba(0,0,0,.25); cursor:pointer; }
+  .colour.sel { width:64px; height:64px; border-color:#333; }
+  #tools { display:flex; justify-content:space-evenly; padding:8px 12px 18px; }
+  .tool { width:64px; height:64px; border-radius:20px; background:#fff; border:3px solid #FFCCBC;
+          display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; }
+  .tool.sel { background:#FFE0B2; border-color:#FF8A65; }
+  .dot { border-radius:50%; }
+</style>
+</head>
+<body>
+<header>
+  <img alt="Noor" src="data:image/jpeg;base64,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">
+  <div id="bubble">Assalam-o-Alaikum! Main Noor hoon. Chalo, rang bharte hain!</div>
+</header>
+<div id="wrap"><canvas id="paper"></canvas></div>
+<div id="colours"></div>
+<div id="tools"></div>
+<script>
+const COLOURS = [
+  ['#E53935','Laal','Red'],['#FB8C00','Narangi','Orange'],['#FDD835','Peela','Yellow'],
+  ['#43A047','Hara','Green'],['#1E88E5','Neela','Blue'],['#8E24AA','Jamni','Purple'],
+  ['#EC407A','Gulabi','Pink'],['#6D4C41','Bhoora','Brown'],['#212121','Kala','Black'],
+  ['#00ACC1','Aasmani','Sky Blue'],['#7CB342','Halka Hara','Light Green'],['#FF7043','Aaroo','Peach']
+];
+const SIZES = [6,14,26];
+let colour = COLOURS[0][0], size = SIZES[1], eraser = false, drawn = false;
+const canvas = document.getElementById('paper'), ctx = canvas.getContext('2d');
+const bubble = document.getElementById('bubble');
+const strokes = []; let current = null;
+
+function fit() {
+  const r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  canvas.width = r.width * d; canvas.height = r.height * d;
+  ctx.setTransform(d,0,0,d,0,0); redraw();
+}
+function redraw() {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  for (const s of strokes) {
+    ctx.strokeStyle = s.colour; ctx.lineWidth = s.size;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    s.points.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
+    if (s.points.length === 1) ctx.lineTo(s.points[0][0]+0.1, s.points[0][1]);
+    ctx.stroke();
+  }
+}
+function pos(e) { const r = canvas.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top]; }
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  current = { colour: eraser ? '#ffffff' : colour,
+              size: eraser ? size*2 : size, points: [pos(e)] };
+  strokes.push(current); redraw();
+  if (!drawn) { drawn = true;
+    bubble.textContent = 'Wah! Pehli line ban gayi. Shabash!'; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!current) return; current.points.push(pos(e)); redraw();
+});
+canvas.addEventListener('pointerup', () => current = null);
+
+const coloursEl = document.getElementById('colours');
+COLOURS.forEach(([hex, urdu, en], i) => {
+  const b = document.createElement('button');
+  b.className = 'colour' + (i === 0 ? ' sel' : '');
+  b.style.background = hex; b.title = urdu + ' — ' + en;
+  b.onclick = () => {
+    colour = hex; eraser = false;
+    document.querySelectorAll('.colour').forEach(c => c.classList.remove('sel'));
+    b.classList.add('sel'); refreshTools();
+    bubble.textContent = 'Ye hai ' + urdu + ' — ' + en + ' rang. Shabash!';
+  };
+  coloursEl.appendChild(b);
+});
+
+const toolsEl = document.getElementById('tools');
+function refreshTools() {
+  toolsEl.innerHTML = '';
+  SIZES.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'tool' + (!eraser && size === s ? ' sel' : '');
+    b.innerHTML = '<span class="dot" style="width:'+(s+8)+'px;height:'+(s+8)+
+                  'px;background:'+colour+'"></span>';
+    b.onclick = () => { size = s; eraser = false; refreshTools(); };
+    toolsEl.appendChild(b);
+  });
+  const er = document.createElement('button');
+  er.className = 'tool' + (eraser ? ' sel' : ''); er.textContent = '🧽';
+  er.onclick = () => { eraser = true; refreshTools();
+    bubble.textContent = 'Eraser! Jo mitana hai, us par phero.'; };
+  toolsEl.appendChild(er);
+  const un = document.createElement('button');
+  un.className = 'tool'; un.textContent = '↩️';
+  un.onclick = () => { strokes.pop(); redraw();
+    bubble.textContent = 'Koi baat nahi, dobara try karte hain.'; };
+  toolsEl.appendChild(un);
+  const cl = document.createElement('button');
+  cl.className = 'tool'; cl.textContent = '🗑️';
+  cl.onclick = () => {
+    if (confirm('Naya safha? Saari drawing mit jayegi.')) {
+      strokes.length = 0; drawn = false; redraw();
+      bubble.textContent = 'Naya safha! Ab kuch naya banate hain.';
+    }
+  };
+  toolsEl.appendChild(cl);
+}
+refreshTools();
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

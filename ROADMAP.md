@@ -6,7 +6,7 @@ Decisions locked on 2027-01-01:
 - Urdu **and** English, with warm pre-recorded **human** voices, never robotic TTS
 - Child-friendly first: no ads, no chat, no external links, no child data, offline
 
-## Step 1 — Features and design (current)
+## Step 1 — Features and design (done)
 
 - Finalise MVP feature list and what waits for later versions
 - Age modes: 3–4 and 5–7
@@ -18,7 +18,10 @@ Decisions locked on 2027-01-01:
 - Done when: owner approves features, screens and app name
   (approved 2027-01-01: Kids Drawing, combo features, avatars added)
 
-## Step 2 — Drawing canvas (MVP core)
+## Step 2 — Drawing canvas (MVP core, in progress)
+
+- All 5 final avatars approved 2027-01-01; canvas code and browser demo
+  built (see docs/step-2-canvas.md)
 
 - Flutter project setup (Android + iOS)
 - Smooth finger drawing canvas, 12 big colours, 3 brush sizes

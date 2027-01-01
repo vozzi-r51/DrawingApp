@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'avatar_animation.dart';
+
 /// Kids Drawing — Step 2: drawing canvas MVP core.
 ///
 /// Ages 3–7. No ads, no chat, no external links, no child data, offline.
@@ -126,10 +128,16 @@ class _DrawScreenState extends State<DrawScreen> {
   bool _hasDrawn = false;
   LanguageMode _language = LanguageMode.both;
   String _noorSays = NoorLines.greeting.first;
+  int _celebrateTick = 0;
+  AvatarMood _mood = AvatarMood.wave;
 
   static const Color _paper = Colors.white;
 
-  void _say(String line) => setState(() => _noorSays = line);
+  void _say(String line, {bool celebrate = false}) => setState(() {
+        _noorSays = line;
+        _mood = celebrate ? AvatarMood.celebrate : AvatarMood.talk;
+        if (celebrate) _celebrateTick++;
+      });
 
   void _pickColour(KidColour colour) {
     setState(() {
@@ -147,7 +155,7 @@ class _DrawScreenState extends State<DrawScreen> {
     setState(() => _strokes.add(stroke));
     if (!_hasDrawn) {
       _hasDrawn = true;
-      _say(NoorLines.pick(NoorLines.firstStroke, _random));
+      _say(NoorLines.pick(NoorLines.firstStroke, _random), celebrate: true);
     }
   }
 
@@ -211,17 +219,11 @@ class _DrawScreenState extends State<DrawScreen> {
       child: Row(
         children: [
           // Noor, the calm main guide (final approved design).
-          ClipOval(
-            child: Image.asset(
-              'assets/avatars/individual/noor-final.png',
-              width: 64,
-              height: 64,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const CircleAvatar(
-                radius: 32,
-                child: Icon(Icons.pets, size: 32),
-              ),
-            ),
+          AnimatedAvatar(
+            assetPath: 'assets/avatars/individual/noor-final.png',
+            mood: _mood,
+            size: 64,
+            celebrateTick: _celebrateTick,
           ),
           const SizedBox(width: 10),
           Expanded(

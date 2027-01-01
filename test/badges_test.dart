@@ -80,6 +80,10 @@ void main() {
         expect(badgeUnlocked(finished), isTrue);
       }
       final everyStory = kBadges.firstWhere((b) => b.id == 'stories-all');
+      expect(badgeUnlocked(everyStory), isFalse);
+      for (final story in kStories) {
+        store.storyPage[story.id] = story.pages.length - 1;
+      }
       expect(badgeUnlocked(everyStory), isTrue);
     });
 

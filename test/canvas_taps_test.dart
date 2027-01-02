@@ -22,7 +22,9 @@ Future<void> _prefs() async {
 
 Future<DrawingCanvasState> _pumpCanvas(WidgetTester tester) async {
   await _prefs();
-  await tester.binding.setSurfaceSize(const Size(600, 800));
+  // Wide enough that the whole tool tray is on screen: the eraser sits
+  // after the brush sizes and the stamps in a horizontal scroll view.
+  await tester.binding.setSurfaceSize(const Size(1500, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: DrawingCanvas())));

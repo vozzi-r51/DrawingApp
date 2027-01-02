@@ -15,6 +15,13 @@ Character roles (from `characters.dart`, verified): **Noor** colours & focus · 
 
 ## 0. The map layout
 
+**Orientation is landscape.** The app pins `sensorLandscape` in the manifest and
+asks for it in `main()` (blueprint §3), so the map is a wide two-row board —
+four islands across the top, three across the bottom — not a tall column. The
+first implementation was portrait and would have shipped as a column inside a
+wide window; `test/islands_test.dart` and `test/release_test.dart` now both hold
+the map to the manifest's orientation.
+
 ```
                           ☾  SPACE ART GALAXY (far upper right)
         ANIMAL ART FOREST (upper right)

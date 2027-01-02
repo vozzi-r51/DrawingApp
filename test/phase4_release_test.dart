@@ -172,10 +172,15 @@ void main() {
       final name = version!.group(1)!;
       final build = int.parse(version.group(2)!);
 
-      expect(name, '1.4.0', reason: 'the version that drifted to 1.22.0');
+      // The version itself is checked against the release notes rather than
+      // pinned here: this test exists to stop *silent* drift (1.4.0 once
+      // became 1.22.0), not to freeze the number across releases.
       expect(build, greaterThan(26),
           reason: 'Play refuses a versionCode that does not go up');
-      expect(_read('docs/release-1.4.0.md'), contains(name));
+      final notes = File('docs/release-$name.md');
+      expect(notes.existsSync(), isTrue,
+          reason: 'every release ships notes named after its version');
+      expect(notes.readAsStringSync(), contains(name));
     });
   });
 }

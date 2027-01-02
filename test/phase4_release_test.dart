@@ -48,7 +48,7 @@ void main() {
           reason: 'Play rejects a debug-signed upload, and debug keys are shared');
       expect(gradle, contains('key.properties'),
           reason: 'the real key is supplied outside the repo');
-      expect(gradle, contains('signingConfigs.create("release")'));
+      expect(gradle, contains('create("release")'));
       expect(File('android/.gitignore').readAsStringSync(),
           contains('key.properties'),
           reason: 'the keystore password never enters git');

@@ -24,8 +24,9 @@ the listing gets rejected.
 - [x] **No analytics, no crash reporting SDK, no tracking IDs.**
 - [x] **No account.** A nickname is optional, stored locally, used only to
       greet the child.
-- [x] **No network permission needed at runtime.** The manifest declares no
-      `INTERNET` permission; audio, fonts, art and stories are bundled.
+- [x] **Fully offline.** The manifest declares no `INTERNET` permission; audio,
+      fonts, art and stories are bundled. The app opens, draws, saves and talks
+      in airplane mode.
 - [x] **Privacy policy** is still required by Play even with no collection —
       host a short statement ("Kids Drawing collects nothing; everything stays
       on the device") and paste the URL into the console.

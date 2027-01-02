@@ -144,6 +144,13 @@ jobs:
             echo "::error::test=$TEST"
             exit 1
           fi
+          # Evidence on a green run, not just on a red one: the reporter's
+          # closing line carries the real case count, and the run page is the
+          # only place the number can survive (runner logs are not readable
+          # from here). A 9-second "success" with no count proves nothing.
+          grep 'All tests passed' test.log | tail -1 \
+            | sed 's/^[0-9:]* *//; s/^/::notice::tests /' \
+            || echo "::notice::no test summary line"
 
       - name: Build debug APK
         run: |

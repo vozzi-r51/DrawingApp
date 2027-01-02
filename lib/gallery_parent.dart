@@ -11,6 +11,7 @@ import 'l10n.dart';
 import 'parent_report.dart';
 import 'profile.dart';
 import 'theme3d.dart';
+import 'design/responsive.dart';
 
 /// Gallery (on-device persistence) and parent area.
 ///
@@ -62,12 +63,12 @@ class GalleryScreen extends StatelessWidget {
             header,
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
+                // Artwork used to hide behind the nav bar here (fixed 12 dp
+                // bottom against `extendBody: true`).
+                padding: insetsForSize(MediaQuery.sizeOf(context),
+                    top: 8, bottom: navBarHeight(context) + Space.s4),
+                gridDelegate: appGridDelegate(context,
+                    maxCard: 190, aspect: 1.0, gutter: Space.s3),
                 itemCount: total,
                 itemBuilder: (context, i) => Card(
                   shape: RoundedRectangleBorder(

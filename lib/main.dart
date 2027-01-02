@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
 import 'colouring.dart';
+import 'design/responsive.dart';
 import 'designs_screen.dart';
 import 'drawing_canvas.dart';
 import 'gallery_parent.dart';
@@ -26,6 +28,13 @@ import 'theme3d.dart';
 /// no child data, fully offline.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Landscape-first (blueprint §3, design-system §9.1): the whole app is
+  // designed for 16:9 and wider, so the device is held sideways. The Android
+  // manifest pins the same orientation; this covers the rest of the surface.
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
   // Startup must never crash the app on a real device. If on-device
   // storage or audio is missing/unavailable we simply continue with
   // safe defaults, so the child always sees the home screen.
@@ -61,8 +70,8 @@ class KidsDrawingApp extends StatelessWidget {
           builder: (context, child) => Directionality(
             textDirection: appTextDirection,
             child: MediaQuery.withClampedTextScaling(
-              minScaleFactor: 0.9,
-              maxScaleFactor: 1.3,
+              minScaleFactor: TypeScale.minScale,
+              maxScaleFactor: TypeScale.maxScale,
               child: child ?? const SizedBox.shrink(),
             ),
           ),
@@ -281,6 +290,13 @@ class _AppShellState extends State<AppShell> {
         ),
         child: NavigationBar(
           backgroundColor: Colors.transparent,
+          // A short landscape frame cannot spare 80 dp of its 360 dp height
+          // for labels under five icons (design-system §9.1): labels show only
+          // for the selected destination, and the bar is 60 dp tall.
+          height: navBarHeight(context),
+          labelBehavior: isCompactHeight(context)
+              ? NavigationDestinationLabelBehavior.onlyShowSelected
+              : NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: _tab,
           onDestinationSelected: (i) {
             final section = _tabSections[i];

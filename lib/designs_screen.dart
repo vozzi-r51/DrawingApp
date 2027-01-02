@@ -9,6 +9,7 @@ import 'l10n.dart';
 import 'theme3d.dart';
 import 'ui_strings.dart';
 import 'vector/vector_library_screen.dart';
+import 'design/responsive.dart';
 
 /// Browse the new artwork: real, hand-drawn colouring pages with thick
 /// outlines and large fill-friendly regions. Tap one to open it in the
@@ -88,14 +89,12 @@ class _DesignsScreenState extends State<DesignsScreen> {
                   ),
                 )
               : GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 0.82,
-                  ),
+                  // `main.dart` uses extendBody, so the grid runs behind the
+                  // nav bar; clear it plus one breathing step.
+                  padding: insetsForSize(MediaQuery.sizeOf(context),
+                      top: 4, bottom: navBarHeight(context) + Space.s4),
+                  gridDelegate: appGridDelegate(context,
+                      maxCard: 168, aspect: 0.94, gutter: 10),
                   itemCount: _visible.length,
                   itemBuilder: (context, i) =>
                       _PageCard(page: _visible[i]),

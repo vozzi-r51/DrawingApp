@@ -11,6 +11,7 @@ import 'designs_screen.dart';
 import 'l10n.dart';
 import 'profile.dart';
 import 'theme3d.dart';
+import 'design/responsive.dart';
 
 /// Home: the child's name, all five animated friends, today's adventure
 /// step, the star count and the big 3D menu into every activity.
@@ -28,8 +29,12 @@ class HomeScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: PlayerStore.instance,
       builder: (context, _) {
+        final size = MediaQuery.sizeOf(context);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
+          // Bottom padding clears the floating nav bar instead of a fixed
+          // 120 dp, which ate a third of a 360 dp-tall landscape frame.
+          padding: insetsForSize(size,
+              top: 10, bottom: navBarHeightForSize(size) + Space.s6),
           children: [
             DepthCard(
               colors: const [Color(0xFFFFF1DC), Color(0xFFFFE2C4)],
@@ -69,13 +74,11 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _AdventureCard(onOpen: onOpen),
             const SizedBox(height: 16),
-            GridView.count(
-              crossAxisCount: 2,
+            GridView(
+              gridDelegate: appGridDelegate(context,
+                  maxCard: 200, aspect: 1.08, gutter: Space.s3),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.92,
               children: [
                 _MenuTile(
                     section: 'draw',

@@ -23,6 +23,11 @@ class CanvasStroke {
   final List<Offset> points = [];
 }
 
+/// Longest side of a saved picture, in pixels. Big enough to look sharp in
+/// the gallery and in a print, small enough that one PNG stays a few dozen
+/// kilobytes on the device.
+const double kSavedMaxSide = 1100;
+
 const List<(String, String)> kCanvasStamps = [
   ('⭐', 'Star'),
   ('❤️', 'Heart'),
@@ -126,6 +131,11 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   }
 
   int get totalPoints => strokes.fold(0, (sum, s) => sum + s.points.length);
+
+  /// Size of the painting area in logical pixels. The saved picture is a
+  /// scaled copy of exactly this rectangle, so tests can map a stroke to its
+  /// pixel in the PNG.
+  Size get canvasSize => _canvasSize;
 
   void clear() => setState(() {
         strokes.clear();
@@ -239,13 +249,41 @@ class DrawingCanvasState extends State<DrawingCanvas> {
     }
   }
 
-  Future<void> saveToGallery() async {
-    if (strokes.isEmpty) return;
-    await ProgressStore.instance.saveDrawing(strokesToJson([
-      for (final s in strokes)
-        if (s.stamp == null)
-          (colour: s.colour, width: s.width, points: s.points),
-    ]));
+  /// Saves the picture exactly as the child sees it: the paper, the page
+  /// line art, every bucket fill ([_base]), every stroke and every stamp are
+  /// flattened into one PNG.
+  ///
+  /// Returns true only when the bytes really reached the gallery, so the
+  /// caller can praise the child honestly.
+  Future<bool> saveToGallery() async {
+    final size = _canvasSize;
+    if (size.width < 4 || size.height < 4) return false;
+    try {
+      // Cap the saved resolution: a phone canvas stays a small PNG, but the
+      // picture is still printed-page sharp.
+      final scale =
+          (kSavedMaxSide / size.longestSide).clamp(0.4, 1.0).toDouble();
+      final outWidth = (size.width * scale).round();
+      final outHeight = (size.height * scale).round();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder, Offset.zero & size);
+      canvas.scale(scale);
+      _StrokesPainter(strokes, _base, _bgImage).paint(canvas, size);
+      widget.outlinePainter?.paint(canvas, size);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(outWidth, outHeight);
+      picture.dispose();
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) return false;
+      final saved =
+          await ProgressStore.instance.saveArtwork(data.buffer.asUint8List());
+      return saved != null;
+    } catch (_) {
+      // A device that cannot rasterise must never lose the child's drawing
+      // silently: the caller shows an honest "not saved" line.
+      return false;
+    }
   }
 
   void _notify() => widget.onStrokeCount?.call(totalPoints, strokes.length);
@@ -481,8 +519,16 @@ class DrawingCanvasState extends State<DrawingCanvas> {
             _tool(
               selected: false,
               onTap: () async {
-                await saveToGallery();
-                await AudioService.instance.praise(widget.voiceCharacter);
+                final saved = await saveToGallery();
+                if (!mounted) return;
+                if (saved) {
+                  await AudioService.instance.praise(widget.voiceCharacter);
+                } else {
+                  // Never pretend: tell the child gently, keep the drawing.
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(content: Text(t('canvas.notSaved'))),
+                  );
+                }
               },
               child: const Icon(Icons.save_alt, size: 28),
             ),

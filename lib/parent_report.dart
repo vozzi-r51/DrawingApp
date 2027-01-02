@@ -27,7 +27,7 @@ class ParentReport extends StatelessWidget {
             .where((step) => player.isDone(step.id))
             .length;
         final stars = progress.totalStars;
-        final drawings = progress.gallery.length;
+        final drawings = progress.drawingsCount;
         final skillsTouched = progress.skillStars.values.where((s) => s > 0);
         final skillsMastered = progress.skillStars.values.where((s) => s >= 3);
         final storyPages = kStories.fold<int>(

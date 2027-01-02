@@ -63,7 +63,7 @@ int badgeProgress(RewardBadge badge) {
   final player = PlayerStore.instance;
   switch (badge.kind) {
     case BadgeKind.drawings:
-      return progress.gallery.length;
+      return progress.drawingsCount;
     case BadgeKind.stars:
       return progress.totalStars;
     case BadgeKind.steps:

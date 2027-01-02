@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_state.dart';
+import 'art_files.dart';
 import 'audio_service.dart';
 import 'characters.dart';
 import 'colouring.dart';
@@ -40,6 +41,9 @@ Future<void> main() async {
   // safe defaults, so the child always sees the home screen.
   await _safeStartupStep(AppSettings.instance.load);
   await _safeStartupStep(PlayerStore.instance.load);
+  await _safeStartupStep(() async {
+    ProgressStore.instance.artFiles = await ArtworkFiles.open();
+  });
   await _safeStartupStep(ProgressStore.instance.load);
   await _safeStartupStep(AudioService.instance.init);
   runApp(const KidsDrawingApp());

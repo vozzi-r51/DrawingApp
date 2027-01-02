@@ -11,6 +11,9 @@ dependencies:
     sdk: flutter
   audioplayers: ^6.1.0
   shared_preferences: ^2.3.0
+  # The app's private documents folder: finished pictures live there as files
+  # instead of base64 inside SharedPreferences.
+  path_provider: ^2.1.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

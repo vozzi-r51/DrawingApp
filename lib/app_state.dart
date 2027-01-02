@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'art_files.dart';
 import 'art_library.dart';
 import 'daily.dart';
 import 'profile.dart';
@@ -105,9 +106,14 @@ class ProgressStore extends ChangeNotifier {
 
   final Map<String, int> storyPage = {}; // storyId -> unlocked page index
 
-  /// Saved pictures, newest first. Each new save is one flattened PNG kept
-  /// under its own preference key, so a save rewrites a single picture
-  /// instead of the whole gallery.
+  /// Where picture files live. Set once at startup by [main] from
+  /// [ArtworkFiles.open]; null means "no folder available", and pictures are
+  /// kept in preferences exactly as older builds did.
+  ArtworkFiles? artFiles;
+
+  /// Saved pictures, newest first. Each new save is one flattened PNG, kept
+  /// as a file under [artFiles] so the gallery never has to fit inside one
+  /// preferences block.
   final List<Artwork> artworks = [];
 
   /// Pictures saved by older builds as raw strokes (read-only, kept so a
@@ -175,6 +181,9 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
+    // Loading twice (or after a migration) must never show a picture twice.
+    artworks.clear();
+    gallery.clear();
     // Each block is read defensively: one damaged entry must never
     // stop the app from opening or wipe the other saved progress.
     final stars = _prefs!.getString('skillStars');
@@ -206,7 +215,8 @@ class ProgressStore extends ChangeNotifier {
     }
     dailyDate = _prefs!.getString('dailyDate');
     dailyStreak = _prefs!.getInt('dailyStreak') ?? 0;
-    // Flattened pictures: an index of ids, then one key per picture.
+    // Flattened pictures: an index of ids, and the bytes either in a file
+    // (today) or in a preference key (older builds — migrated on sight).
     final artIndex = _prefs!.getString('kid.art.index');
     if (artIndex != null) {
       try {
@@ -214,13 +224,24 @@ class ProgressStore extends ChangeNotifier {
           final map = entry as Map<String, dynamic>;
           final id = map['id'] as String?;
           if (id == null) continue;
-          final raw = _prefs!.getString('kid.art.$id');
-          if (raw == null) continue; // picture removed, index stale
-          artworks.add(Artwork(
-            id: id,
-            png: base64Decode(raw),
-            createdAt: (map['t'] as num?)?.toInt() ?? 0,
-          ));
+          final createdAt = (map['t'] as num?)?.toInt() ?? 0;
+
+          final onDisk = await artFiles?.read(id);
+          if (onDisk != null) {
+            artworks.add(
+                Artwork(id: id, png: onDisk, createdAt: createdAt));
+            continue;
+          }
+
+          // Older build: the picture is still base64 inside preferences.
+          final legacy = _prefs!.getString('kid.art.$id');
+          if (legacy == null) continue; // picture removed, index stale
+          final bytes = base64Decode(legacy);
+          artworks.add(Artwork(id: id, png: bytes, createdAt: createdAt));
+          // Move it to a file and drop the preference copy. Only when the file
+          // really landed: otherwise the picture stays exactly where it was.
+          final moved = await artFiles?.write(id, bytes) ?? false;
+          if (moved) await _prefs!.remove('kid.art.$id');
         }
         artworks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       } catch (_) {
@@ -254,6 +275,10 @@ class ProgressStore extends ChangeNotifier {
     await prefs.setInt('dailyStreak', dailyStreak);
     notifyListeners();
   }
+
+  /// Points the gallery at a specific folder. Test-only.
+  @visibleForTesting
+  void useArtworkFilesForTest(ArtworkFiles? files) => artFiles = files;
 
   /// Clears everything this store remembers. Test-only: the real app never
   /// wipes a child's progress.
@@ -352,7 +377,11 @@ class ProgressStore extends ChangeNotifier {
     _prefs = prefs;
     final now = DateTime.now();
     final id = now.microsecondsSinceEpoch.toString();
-    final written = await prefs.setString('kid.art.$id', base64Encode(png));
+    // A file is the real home for a picture. Preferences are only used when
+    // there is no writable folder at all, so no save is ever thrown away.
+    final toFile = await artFiles?.write(id, png) ?? false;
+    final written =
+        toFile ? true : await prefs.setString('kid.art.$id', base64Encode(png));
     if (!written) return null;
     final artwork = Artwork(
       id: id,
@@ -375,6 +404,7 @@ class ProgressStore extends ChangeNotifier {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     _prefs = prefs;
     final removed = artworks.removeAt(index);
+    await artFiles?.delete(removed.id);
     await prefs.remove('kid.art.${removed.id}');
     await _persistArtIndex();
     notifyListeners();

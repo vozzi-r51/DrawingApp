@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'app_state.dart';
 import 'characters.dart';
@@ -13,7 +16,7 @@ import 'l10n.dart';
 /// can lip-sync (talk mood + mouth pulse) in sync with playback state.
 /// Music ducks under voices and loops quietly; parents control mute
 /// and volume in settings.
-class AudioService {
+class AudioService with WidgetsBindingObserver {
   AudioService._();
   static final AudioService instance = AudioService._();
 
@@ -30,10 +33,71 @@ class AudioService {
   bool _musicStarted = false;
   int _praiseCounter = 0;
 
+  /// True while the app is in the background and the players are paused.
+  /// Public so the behaviour can be checked without a speaker.
+  bool pausedForBackground = false;
+
   Future<void> init() async {
-    await _voice.setReleaseMode(ReleaseMode.stop);
-    await _music.setReleaseMode(ReleaseMode.loop);
-    _voice.onPlayerComplete.listen((_) => _onVoiceDone());
+    try {
+      await _voice.setReleaseMode(ReleaseMode.stop);
+      await _music.setReleaseMode(ReleaseMode.loop);
+      _voice.onPlayerComplete.listen((_) => _onVoiceDone());
+    } catch (_) {
+      // No audio plugin (a test, or a device that refuses): stay silent but
+      // keep the lifecycle observer attached.
+    }
+    // A child who puts the phone down must not leave a friend talking, and a
+    // paused app must not keep the music (and the battery) running.
+    attachLifecycle();
+  }
+
+  bool _observing = false;
+
+  /// Starts listening for app lifecycle changes. Separate from [init] so it
+  /// can be used without touching the audio plugin (tests, or a device whose
+  /// audio is unavailable).
+  void attachLifecycle() {
+    if (_observing) return;
+    _observing = true;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Called by the lifecycle observer, and directly by tests.
+  Future<void> handleLifecycle(AppLifecycleState state) async {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        if (pausedForBackground) return;
+        pausedForBackground = true;
+        await _safely(_voice.pause);
+        await _safely(_music.pause);
+      case AppLifecycleState.resumed:
+        if (!pausedForBackground) return;
+        pausedForBackground = false;
+        if (!_musicStarted) return;
+        await _safely(_music.resume);
+        await _safely(_restoreMusicVolume);
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  /// Runs one player action without letting a missing or mute platform hold
+  /// the lifecycle callback open, and without leaking a late error.
+  Future<void> _safely(Future<void> Function() action, {int ms = 400}) {
+    final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    action().then((_) => finish(), onError: (_) => finish());
+    return done.future.timeout(Duration(milliseconds: ms), onTimeout: finish);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    handleLifecycle(state);
   }
 
   void _onVoiceDone() {

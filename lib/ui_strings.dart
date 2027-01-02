@@ -132,6 +132,11 @@ const Map<String, String> kUrduUi = {
   // Stories
   'Listen to the Story!': 'کہانی سنو!',
   'Read the Story!': 'کہانی پڑھو!',
+  'Could not keep this picture': 'یہ تصویر محفوظ نہیں ہو سکی',
+  'Stay on this page and try Save once more?':
+      'اسی صفحے پر رہو اور دوبارہ محفوظ کر کے دیکھو؟',
+  'Stay': 'رکو',
+  'Leave': 'چلے جاؤ',
   'Colour the page first…': 'پہلے صفحہ رنگو…',
   'Next Page': 'اگلا صفحہ',
   'Story Finished!': 'کہانی مکمل!',

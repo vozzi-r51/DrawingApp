@@ -22,8 +22,8 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    // The game itself is on screen.
-    expect(find.text('Bubble Pop'), findsOneWidget);
+    // The game itself is on screen (the list underneath keeps its card).
+    expect(find.text('Bubble Pop'), findsWidgets);
   });
 
   testWidgets('a one-job activity has no level bar', (tester) async {
@@ -40,6 +40,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('1'), findsNothing);
-    expect(find.text('Finish the Picture'), findsOneWidget);
+    expect(find.text('Finish the Picture'), findsWidgets);
   });
 }

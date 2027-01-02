@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -46,6 +48,17 @@ class AudioService with WidgetsBindingObserver {
     }
     // A child who puts the phone down must not leave a friend talking, and a
     // paused app must not keep the music (and the battery) running.
+    attachLifecycle();
+  }
+
+  bool _observing = false;
+
+  /// Starts listening for app lifecycle changes. Separate from [init] so it
+  /// can be used without touching the audio plugin (tests, or a device whose
+  /// audio is unavailable).
+  void attachLifecycle() {
+    if (_observing) return;
+    _observing = true;
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -57,29 +70,29 @@ class AudioService with WidgetsBindingObserver {
       case AppLifecycleState.hidden:
         if (pausedForBackground) return;
         pausedForBackground = true;
-        try {
-          await _voice.pause();
-        } catch (_) {
-          // No player yet (or no plugin in a test): nothing to pause.
-        }
-        try {
-          await _music.pause();
-        } catch (_) {
-          // Same.
-        }
+        await _safely(_voice.pause);
+        await _safely(_music.pause);
       case AppLifecycleState.resumed:
         if (!pausedForBackground) return;
         pausedForBackground = false;
         if (!_musicStarted) return;
-        try {
-          await _music.resume();
-          await _restoreMusicVolume();
-        } catch (_) {
-          // If the platform refuses, the app is still correct: no audio.
-        }
+        await _safely(_music.resume);
+        await _safely(_restoreMusicVolume);
       case AppLifecycleState.detached:
         break;
     }
+  }
+
+  /// Runs one player action without letting a missing or mute platform hold
+  /// the lifecycle callback open, and without leaking a late error.
+  Future<void> _safely(Future<void> Function() action, {int ms = 400}) {
+    final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    action().then((_) => finish(), onError: (_) => finish());
+    return done.future.timeout(Duration(milliseconds: ms), onTimeout: finish);
   }
 
   @override

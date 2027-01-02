@@ -44,6 +44,9 @@ void main() {
       'xyz.luan/audioplayers',
       'xyz.luan/audioplayers.global',
       'xyz.luan/audioplayers.global/events',
+      'xyz.luan/audioplayers/events/music',
+      'xyz.luan/audioplayers/events/voice',
+      'xyz.luan/audioplayers/events/global',
     ]) {
       messenger.setMockMethodCallHandler(MethodChannel(name), (call) async => null);
     }
@@ -76,11 +79,14 @@ void main() {
       // Switch to the bucket and tap the paper.
       await tester.tap(find.byIcon(Icons.format_color_fill_rounded));
       await tester.pump();
-      await tester.tapAt(tester.getCenter(paper));
-      // The fill rasterises a picture, so let real async work finish.
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 400)));
-      await tester.pump();
+      final centre = tester.getCenter(paper);
+      // Rasterising a picture is real async work: it has to happen inside
+      // runAsync, or the fake clock never lets it finish.
+      await tester.runAsync(() async {
+        await tester.tapAt(centre);
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      });
+      await tester.pump(const Duration(seconds: 2));
 
       expect(canvas.strokes, isEmpty,
           reason: 'a fill folds the strokes into its own layer');
@@ -227,16 +233,17 @@ void main() {
     });
 
     testWidgets('the app lifecycle reaches the audio service', (tester) async {
-      // init() attaches the observer, exactly as main() does on a device.
-      await tester.runAsync(AudioService.instance.init);
+      // main() calls init(), which attaches the observer; here the observer is
+      // attached without touching the audio plugin.
+      AudioService.instance.attachLifecycle();
       AudioService.instance.pausedForBackground = false;
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(AudioService.instance.pausedForBackground, isTrue);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(AudioService.instance.pausedForBackground, isFalse);
     });
   });

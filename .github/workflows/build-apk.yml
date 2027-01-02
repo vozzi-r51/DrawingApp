@@ -251,8 +251,26 @@ jobs:
 
           for apk in build/app/outputs/flutter-apk/*.apk; do
             echo "===== $apk"
-            echo -n "avatar assets: "
-            unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/" || true
+            # v2: the mascot and all forty colouring pages must really be
+            # inside the APK. A page that failed to decode in CI would leave a
+            # door that opens onto nothing.
+            echo -n "colouring pages: "
+            pages=$(unzip -l "$apk" | grep -c "flutter_assets/assets/art/pages/" || true)
+            echo "$pages"
+            if [ "$pages" -lt 40 ]; then
+              echo "::error::expected 40 colouring pages in $apk, found $pages"
+              exit 1
+            fi
+            echo -n "mascot: "
+            unzip -l "$apk" | grep -c "flutter_assets/assets/mascot/" || true
+            # Nothing from the old product may ship: no voices, no avatars, no
+            # story art. This is the gate that keeps a deleted feature out.
+            for gone in avatars audio art/stories; do
+              if unzip -l "$apk" | grep -q "flutter_assets/assets/$gone/"; then
+                echo "::error::$apk still contains deleted assets/$gone/"
+                exit 1
+              fi
+            done
             # Phase 3: the Urdu and English fonts must really be inside the
             # APK. Asking the device for a font we did not ship is how Urdu
             # ended up in whatever face Android happened to have.

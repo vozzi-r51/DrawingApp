@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 13 themed icons: one silhouette, tinted by the launcher. -->
+<!-- Android 13 themed icons: the same pencil as one silhouette, tinted by the
+     launcher. The face is cut out of the barrel so the character still reads
+     when the system replaces every colour with one. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="0.62"
-        android:scaleY="0.62"
-        android:translateX="20.5"
-        android:translateY="20.5">
+        android:scaleX="2"
+        android:scaleY="2"
+        android:translateX="22"
+        android:translateY="16">
         <path
-            android:fillColor="#000000"
-            android:pathData="M54,18a14,14 0,1 0,0.1 0zM40,32a14,14 0,1 0,0.1 0zM68,32a14,14 0,1 0,0.1 0zM30,52a13,13 0,1 0,0.1 0zM78,52a13,13 0,1 0,0.1 0zM54,66a15,15 0,1 0,0.1 0zM54,44a10,10 0,1 0,0.1 0z" />
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M12,2 h8 v19 l-4,6 l-4,-6 z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M13.5,10 h1 v2 h-1 zM17,10 h1 v2 h-1 z" />
     </group>
 </vector>

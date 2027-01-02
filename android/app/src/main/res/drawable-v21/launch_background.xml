@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!--
+  Splash: the app's paper colour and the pencil mascot, drawn from a bitmap so
+  the launch window needs no asynchronous work at all. Same identity as the
+  launcher icon and the home screen (docs/audit-v2.md §E.5).
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <item android:drawable="@color/splash_background" />
+    <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:filter="false"
+            android:src="@drawable/splash_pencil" />
+    </item>
 </layer-list>

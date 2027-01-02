@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:kids_drawing/app.dart';
+import 'package:kids_drawing/canvas/drawing_canvas.dart';
+import 'package:kids_drawing/l10n.dart';
+import 'package:kids_drawing/screens/colour_categories.dart';
+import 'package:kids_drawing/screens/gallery.dart';
+import 'package:kids_drawing/store/pictures.dart';
+import 'package:kids_drawing/store/settings.dart';
+
+/// P1/P2 gate for Home: two doors, one tap each, nothing else.
+Future<void> _pumpHome(WidgetTester tester) async {
+  SettingsStore.instance.resetForTest(language: 'en');
+  PicturesStore.instance.useFilesForTest(null);
+  await tester.binding.setSurfaceSize(const Size(400, 800));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(const KidsDrawingApp());
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('home is a phone-shaped screen with two big doors', (tester) async {
+    await _pumpHome(tester);
+    expect(find.text('Draw'), findsOneWidget);
+    expect(find.text('Colour'), findsOneWidget);
+    expect(find.text('My Pictures'), findsWidgets);
+    // No menu list, no statistics, no progress bar anywhere.
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(ListTile), findsNothing);
+  });
+
+  testWidgets('one tap on Draw reaches the canvas (A1)', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.text('Draw'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DrawingCanvas), findsOneWidget);
+  });
+
+  testWidgets('one tap on Colour reaches the doors', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.text('Colour'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColourCategoriesScreen), findsOneWidget);
+  });
+
+  testWidgets('the pictures strip opens My Pictures', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.byIcon(Icons.photo_library_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(GalleryScreen), findsOneWidget);
+  });
+
+  testWidgets('settings are behind the grown-up gate', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text(t('parent.gate')), findsOneWidget);
+    expect(find.text(t('parent.language')), findsNothing);
+  });
+
+  testWidgets('answering the gate opens the parent area', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '3'));
+    await tester.pumpAndSettle();
+    expect(find.text(t('parent.language')), findsOneWidget);
+  });
+
+  testWidgets('a wrong answer keeps the gate closed', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '9'));
+    await tester.pumpAndSettle();
+    expect(find.text(t('parent.gateWrong')), findsOneWidget);
+    expect(find.text(t('parent.language')), findsNothing);
+  });
+
+  testWidgets('Urdu turns the whole home around (R9)', (tester) async {
+    await _pumpHome(tester);
+    SettingsStore.instance.resetForTest(language: 'ur');
+    await tester.pumpWidget(const KidsDrawingApp());
+    await tester.pumpAndSettle();
+    expect(find.text('ڈرائنگ'), findsOneWidget);
+    expect(find.text('Draw'), findsNothing);
+    final direction = Directionality.of(
+      tester.element(find.byType(Scaffold).last),
+    );
+    expect(direction, TextDirection.rtl);
+  });
+}

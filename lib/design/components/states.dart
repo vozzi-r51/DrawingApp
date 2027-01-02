@@ -141,7 +141,7 @@ class _StateBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Scrolls inside a short landscape frame instead of overflowing.
+    // Scrolls inside a short frame instead of overflowing.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(

@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  audioplayers: ^6.1.0
   shared_preferences: ^2.3.0
   # The app's private documents folder: finished pictures live there as files
   # instead of base64 inside SharedPreferences.
@@ -23,21 +22,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/art/pages/
-    - assets/art/stories/
-    - assets/avatars/individual/noor-final.png
-    - assets/avatars/individual/coco-final.png
-    - assets/avatars/individual/bobo-final.png
-    - assets/avatars/individual/zimal-final.png
-    - assets/avatars/individual/haroon-final.png
-    - assets/audio/music/
-    - assets/audio/voices/noor/
-    - assets/audio/voices/coco/
-    - assets/audio/voices/bobo/
-    - assets/audio/voices/zimal/
-    - assets/audio/voices/haroon/
+    - assets/mascot/
   # Bundled fonts (OFL): Fredoka for English, Noto Nastaliq Urdu for Urdu.
   # The files are decoded from ci-assets/fonts/*.b64 by the build, exactly like
-  # the avatars and audio clips, so no binary blobs sit in git history.
+  # the mascot and the colouring pages, so no binary blobs sit in git history.
   fonts:
     - family: Fredoka
       fonts:

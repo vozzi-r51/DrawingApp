@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 /// Design tokens — the single source of truth for the app's visual language.
 ///
-/// These are **additive**: `theme3d.dart` still drives every screen that has not
-/// been migrated yet, and it uses the *same* hexadecimal values, so moving a
-/// screen onto tokens changes no pixel. Screens migrate here phase by phase
-/// (see `docs/ui-ux-blueprint.md` §11).
+/// Every screen, every component and every test reads its colour, spacing,
+/// radius, elevation, type and motion from this file. Nothing else in the app
+/// invents a colour or a duration.
 ///
-/// Rules enforced by tests in `test/design_system_test.dart`:
+/// Rules the tests protect:
 /// * body text keeps ≥ 4.5:1 contrast on paper,
-/// * every island has exactly one accent,
-/// * the radius family is 12 / 20 / 28 / pill — no other values.
+/// * one accent per door, never two accents on one screen,
+/// * tap targets are never below [kChildTapTarget] for a child's controls.
+
 class Palette {
   const Palette._();
 
@@ -37,7 +37,6 @@ class Palette {
 
   // Semantic ---------------------------------------------------------------
   static const Color error = Color(0xFFC4452F); // parent area / save failure
-  static const Color locked = ink300;
   static const Color paperWhite = Color(0xFFFFFFFF); // colouring pages
 
   // Action roles -----------------------------------------------------------
@@ -54,53 +53,6 @@ class Palette {
   /// The smallest bold label that may sit on [primary] with white text.
   static const double largeLabelMinSize = 19;
 
-  // Islands ----------------------------------------------------------------
-
-  /// The seven island accents. One accent per world, never two on one screen.
-  static const Map<String, Color> islandAccent = {
-    'colour-kingdom': Color(0xFFE85F3C),
-    'animal-forest': Color(0xFF3E8E5A),
-    'nature-garden': Color(0xFF7FB069),
-    'shape-island': Color(0xFF4A7BC8),
-    'space-galaxy': Color(0xFF5B4B8A),
-    'storybook-land': Color(0xFFB7793F),
-    'inventors-lab': Color(0xFF3F8C8C),
-  };
-
-  static const Map<String, Color> islandTint = {
-    'colour-kingdom': Color(0xFFFFE3D6),
-    'animal-forest': Color(0xFFDDF0E2),
-    'nature-garden': Color(0xFFE6F2DC),
-    'shape-island': Color(0xFFDEE9FA),
-    'space-galaxy': Color(0xFFE4DFF5),
-    'storybook-land': Color(0xFFF6E7D3),
-    'inventors-lab': Color(0xFFD8EFEF),
-  };
-
-  /// Legacy section keys still passed by unmigrated screens
-  /// (`K3D.section` in `theme3d.dart`) mapped onto the island that owns them.
-  /// Studios and utilities (`draw`, `games`, `gallery`, `skills`) are not
-  /// islands, so they intentionally fall through to [peachDeep].
-  static const Map<String, String> islandAlias = {
-    'colour': 'colour-kingdom',
-    'animals': 'animal-forest',
-    'nature': 'nature-garden',
-    'shapes': 'shape-island',
-    'space': 'space-galaxy',
-    'stories': 'storybook-land',
-    'storybook': 'storybook-land',
-    'inventors': 'inventors-lab',
-  };
-
-  static Color accentFor(String id) =>
-      islandAccent[id] ??
-      islandAccent[islandAlias[id] ?? ''] ??
-      peachDeep;
-
-  static Color tintOf(String id) =>
-      islandTint[id] ?? islandTint[islandAlias[id] ?? ''] ?? paper0;
-
-  static Color tintFor(String id) => tintOf(id);
 }
 
 /// Spacing scale — 4-based, six steps. No other values are allowed.

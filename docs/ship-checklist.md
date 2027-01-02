@@ -46,18 +46,16 @@ ways this release can be broken for a child while every check is green.
 ## 3. Install on a phone and work through the device checklist
 
 - [ ] `adb install -r app-release.apk` (release build, not debug).
-- [ ] Parent gate → **Check this device**: five green ticks. If any is red, stop
-      and send the screenshot — the rest of the list will not go better.
-- [ ] Sections 1–7 of `device-checklist.md`, including **§2b The world map** and
-      **§3b The generated pages**.
+- [ ] Work through `device-checklist.md` §1–§9 in order. If §3 (the child's
+      path) fails, stop and send the screenshot — the rest will not go better.
 
 ## 4. Store listing
 
 - [ ] Icon 512×512 and feature graphic 1024×500 uploaded (`docs/store/`).
 - [ ] Title, short description, full description (English and Urdu) pasted from
       `docs/store/listing.md`.
-- [ ] Screenshots: **landscape**, at least two for phone, plus 7" and 10"
-      tablet, in English and Urdu. The app is landscape-locked, so portrait
+- [ ] Screenshots: **portrait**, at least two for phone, plus 7" and 10"
+      tablet, in English and Urdu. The app is portrait-locked, so landscape
       screenshots would misrepresent it.
 - [ ] Content rating questionnaire answered as in `listing.md` (Everyone /
       Everyone 10 and under), **Designed for Families** programme joined.
@@ -88,6 +86,6 @@ ways this release can be broken for a child while every check is green.
 
 - iOS build (needs a Mac and a paid account).
 - Urdu voice recordings (deferred by you; Urdu stays silent by design).
-- The island/world art pass: painted multi-layer environments, per-island
-  transitions and ambience need an illustrator and audio work. The map ships
-  with procedural silhouettes and says so in `islands.md`.
+- A painted (not procedural) art pass: the mascot and the icons are drawn by
+  script because there is no illustrator on this project, and the app says so
+  rather than pretending otherwise.

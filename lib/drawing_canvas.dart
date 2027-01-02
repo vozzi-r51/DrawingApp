@@ -132,6 +132,11 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 
   int get totalPoints => strokes.fold(0, (sum, s) => sum + s.points.length);
 
+  /// Size of the painting area in logical pixels. The saved picture is a
+  /// scaled copy of exactly this rectangle, so tests can map a stroke to its
+  /// pixel in the PNG.
+  Size get canvasSize => _canvasSize;
+
   void clear() => setState(() {
         strokes.clear();
         _base?.dispose();

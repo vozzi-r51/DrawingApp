@@ -79,9 +79,20 @@ class DeviceCheck {
   Future<List<ProbeResult>> run() async {
     return <ProbeResult>[
       await _probe('Fonts', _fonts),
-      await _probe('Picture folder', _storage),
-      await _probe('Saved settings', _preferences),
-      await _probe('Sound', _audio),
+      await _probe(
+          'Picture folder',
+          () async => await _storage()
+              ? 'wrote, read back and deleted a picture'
+              : throw StateError('the folder refused a write')),
+      await _probe(
+          'Saved settings',
+          () async => await _preferences()
+              ? 'wrote and read back a setting'
+              : throw StateError('a setting did not read back')),
+      await _probe('Sound', () async {
+        await _audio();
+        return 'player created and volume set (silently)';
+      }),
       await _probe('Bucket fill', _fillEngine),
     ];
   }

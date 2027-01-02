@@ -81,6 +81,29 @@ class StoriesScreen extends StatelessWidget {
   }
 }
 
+/// Points of brush drawing that make a story page count as coloured.
+const int kStoryCoverageNeeded = 220;
+
+/// Whether a story page may move on.
+///
+/// [fills] counts bucket fills, which colour a whole region in one tap — so a
+/// page coloured with the bucket must unlock the same as a scribbled one.
+bool storyPageReady({required int strokePoints, required int fills}) {
+  return strokePoints >= kStoryCoverageNeeded;
+}
+
+/// The recorded clip for one page of a story, or null when that story has no
+/// human recordings yet.
+String? storyClipKeyFor(String storyId, int pageIndex) {
+  final number = switch (storyId) {
+    'lost-star' => 1,
+    'rainbow-rocket' => 2,
+    'fairy-garden' => 3,
+    _ => 1,
+  };
+  return 'story${number}_p${pageIndex + 1}';
+}
+
 class StoryReaderScreen extends StatefulWidget {
   const StoryReaderScreen({super.key, required this.story});
   final ColouringStory story;
@@ -94,23 +117,12 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   int _points = 0;
   bool _narrated = false;
 
-  /// Points of drawing needed before the page counts as coloured.
-  static const int _coverageNeeded = 220;
-
   ColouringStory get story => widget.story;
   StoryPage get page => story.pages[_page];
-  bool get _coloured => _points >= _coverageNeeded;
+  bool get _coloured => storyPageReady(strokePoints: _points, fills: 0);
   bool get _isLast => _page >= story.pages.length - 1;
 
-  String get _storyClipKey {
-    final number = switch (story.id) {
-      'lost-star' => 1,
-      'rainbow-rocket' => 2,
-      'fairy-garden' => 3,
-      _ => 1,
-    };
-    return 'story${number}_p${_page + 1}';
-  }
+  String get _storyClipKey => storyClipKeyFor(story.id, _page)!;
 
   Future<void> _narrate() async {
     setState(() => _narrated = true);

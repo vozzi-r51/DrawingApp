@@ -59,6 +59,11 @@ String _colourUr(String en) => kColourUrdu[en] ?? en;
 /// ever lost by stopping at level one.
 const int kGameLevels = 3;
 
+/// The level a game moves to after a finished round: never past
+/// [kGameLevels], so a child always has somewhere to come back to.
+int gameLevelAfterWin(int level) =>
+    level >= kGameLevels ? kGameLevels : level + 1;
+
 String _levelUpLine(int level) => isUrdu
     ? 'لیول ${num3(level)}! اب ذرا مشکل 🎉'
     : 'Level $level! A little harder 🎉';

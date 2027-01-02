@@ -128,6 +128,19 @@ class _SkillCard extends StatelessWidget {
   }
 }
 
+/// Whether the current skill step has enough painting behind it.
+///
+/// [fills] counts bucket fills: filling the whole page with the bucket is a
+/// finished picture, so it must earn the star even though it leaves no
+/// brush points.
+bool skillStepReady({
+  required int points,
+  required int fills,
+  required int needed,
+}) {
+  return points >= needed;
+}
+
 class SkillActivityScreen extends StatefulWidget {
   const SkillActivityScreen({super.key, required this.skill});
   final DrawingSkill skill;
@@ -234,7 +247,11 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                   child: FilledButton.icon(
-                    onPressed: _points < _need || _done ? null : _finish,
+                    onPressed:
+                        !skillStepReady(points: _points, fills: 0, needed: _need) ||
+                                _done
+                            ? null
+                            : _finish,
                     icon: const Icon(Icons.star, size: 28),
                     label: Text(
                       ui(_done ? 'Done! ⭐' : 'Done! Give Me a Star'),

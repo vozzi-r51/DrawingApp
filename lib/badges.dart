@@ -48,14 +48,8 @@ class RewardBadge {
 }
 
 /// How many story pages the child has read in one story.
-int _storyPagesRead(String storyId) {
-  final store = ProgressStore.instance;
-  final story = kStories.firstWhere((s) => s.id == storyId);
-  final unlocked = store.unlockedPage(storyId);
-  final max = story.pages.length - 1;
-  if (unlocked < 0) return 0;
-  return unlocked > max ? max : unlocked;
-}
+int _storyPagesRead(String storyId) =>
+    ProgressStore.instance.storyPagesRead(storyId);
 
 /// How far along the child is on a badge right now (always ≥ 0).
 int badgeProgress(RewardBadge badge) {

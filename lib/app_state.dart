@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'art_library.dart';
 import 'profile.dart';
+import 'stories_data.dart';
 
 /// On-device settings and progress. Nothing leaves the device:
 /// no accounts, no child data, no network.
@@ -225,6 +226,20 @@ class ProgressStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears everything this store remembers. Test-only: the real app never
+  /// wipes a child's progress.
+  @visibleForTesting
+  void resetForTest() {
+    skillStars.clear();
+    pageSteps.clear();
+    storyPage.clear();
+    artworks.clear();
+    gallery.clear();
+    dailyDate = null;
+    dailyStreak = 0;
+    notifyListeners();
+  }
+
   int starsFor(String skillId) => skillStars[skillId] ?? 0;
 
   Future<void> awardStar(String skillId) async {
@@ -253,6 +268,24 @@ class ProgressStore extends ChangeNotifier {
       pageSteps.values.where((s) => s >= kGuidedColourSteps.length).length;
 
   int unlockedPage(String storyId) => storyPage[storyId] ?? 0;
+
+  /// Pages of one story the child has actually read, clamped to the story's
+  /// own length so a damaged or older value can never read as "more than the
+  /// whole story".
+  int storyPagesRead(String storyId) {
+    for (final story in kStories) {
+      if (story.id != storyId) continue;
+      final unlocked = unlockedPage(storyId);
+      if (unlocked < 0) return 0;
+      return unlocked > story.pages.length ? story.pages.length : unlocked;
+    }
+    return 0;
+  }
+
+  /// Story pages read across the whole library — what the parent report and
+  /// the story badges show.
+  int get totalStoryPagesRead =>
+      kStories.fold<int>(0, (sum, story) => sum + unlockedPage(story.id) + 1);
 
   Future<void> unlockPage(String storyId, int page) async {
     if (page > unlockedPage(storyId)) storyPage[storyId] = page;

@@ -139,7 +139,8 @@ void main() {
 
       await tester.binding.setSurfaceSize(const Size(900, 1400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(const MaterialApp(home: ParentSettingsScreen()));
+      await tester.pumpWidget(
+          const MaterialApp(home: Scaffold(body: ParentSettingsScreen())));
       await tester.pump();
 
       expect(find.text('Parent Settings'), findsNothing,
@@ -225,12 +226,11 @@ void main() {
       await tester.pump();
 
       final handle = tester.ensureSemantics();
-      addTearDown(handle.dispose);
-
       for (final label in const ['Fill', 'Eraser', 'Undo', 'Save']) {
         expect(find.bySemanticsLabel(label), findsWidgets,
             reason: 'an icon-only button with no label is silent');
       }
+      handle.dispose();
     });
   });
 }

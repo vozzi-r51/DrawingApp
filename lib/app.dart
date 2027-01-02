@@ -20,6 +20,10 @@ class KidsDrawingApp extends StatelessWidget {
       animation: SettingsStore.instance,
       builder: (context, _) {
         return MaterialApp(
+          // Keyed on the language on purpose: an identical `const` child is
+          // skipped by the framework, so without this Home kept the old words
+          // after a parent switched language (caught by home_test).
+          key: ValueKey<bool>(isUrdu),
           title: t('app.title'),
           debugShowCheckedModeBanner: false,
           theme: appTheme(urdu: isUrdu),

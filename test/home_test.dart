@@ -94,6 +94,10 @@ void main() {
     expect(find.text(t('parent.language')), findsNothing);
   });
 
+  // This test found a real fault, not just a test artefact: `home: const
+  // HomeScreen()` is an identical const child, so the framework skipped it and
+  // Home kept its English words after a parent switched language. The app is
+  // now keyed on the language; keep this test.
   testWidgets('Urdu turns the whole home around (R9)', (tester) async {
     await _pumpHome(tester);
     SettingsStore.instance.resetForTest(language: 'ur');

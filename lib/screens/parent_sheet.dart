@@ -98,19 +98,29 @@ class _ParentGateDialogState extends State<ParentGateDialog> {
                   style: text.bodySmall?.copyWith(color: Palette.error)),
             ),
           const SizedBox(height: Space.s2),
-          SizedBox(
-            width: 264,
-            child: GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: Space.s2,
-              crossAxisSpacing: Space.s2,
-              children: [
-                for (var i = 1; i <= 9; i++) _DigitButton(digit: i, onTap: _tapDigit),
-                _DigitButton(digit: 0, onTap: _tapDigit),
-              ],
+          // Rows, not a GridView: a dialog measures its content with
+          // IntrinsicWidth, and a scrollable cannot answer that.
+          for (final row in const [
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9],
+          ])
+            Padding(
+              padding: const EdgeInsets.only(top: Space.s1),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final digit in row)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+                      child: _DigitButton(digit: digit, onTap: _tapDigit),
+                    ),
+                ],
+              ),
             ),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s1),
+            child: _DigitButton(digit: 0, onTap: _tapDigit),
           ),
         ],
       ),

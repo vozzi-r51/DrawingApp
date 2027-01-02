@@ -73,16 +73,19 @@ void main() {
       final finished = kBadges.firstWhere((b) => b.id == 'story-1');
       for (final story in kStories) {
         store.storyPage.clear();
-        // One page short: not yet.
-        store.storyPage[story.id] = story.pages.length - 2;
-        expect(badgeUnlocked(finished), isFalse);
+        // The last page is the ending: one page short is not finished.
+        // (Until Phase 1 the badge arrived a page early, so the story badge
+        // and the parent report disagreed about what "read it all" means.)
         store.storyPage[story.id] = story.pages.length - 1;
+        expect(badgeUnlocked(finished), isFalse,
+            reason: '${story.id} has one page left');
+        store.storyPage[story.id] = story.pages.length;
         expect(badgeUnlocked(finished), isTrue);
       }
       final everyStory = kBadges.firstWhere((b) => b.id == 'stories-all');
       expect(badgeUnlocked(everyStory), isFalse);
       for (final story in kStories) {
-        store.storyPage[story.id] = story.pages.length - 1;
+        store.storyPage[story.id] = story.pages.length;
       }
       expect(badgeUnlocked(everyStory), isTrue);
     });

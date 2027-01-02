@@ -144,6 +144,12 @@ void main() {
 
   group('6. today’s job is done only when the job is done', () {
     testWidgets('opening the daily card does not finish it', (tester) async {
+      // A tall frame so the home list builds the card (children are laid out
+      // lazily and an off-screen card is not in the element tree).
+      tester.view.physicalSize = const Size(700, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
       SharedPreferences.setMockInitialValues({});
       PlayerStore.instance.onboarded = true;
       await PlayerStore.instance.load();

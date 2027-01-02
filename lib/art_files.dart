@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -25,7 +26,9 @@ class ArtworkFiles {
   /// because the folder is unavailable.
   static Future<ArtworkFiles?> open() async {
     try {
-      final documents = await getApplicationDocumentsDirectory();
+      // Bounded: a platform that never answers must not hold up startup.
+      final documents = await getApplicationDocumentsDirectory()
+          .timeout(const Duration(seconds: 3));
       return await openIn(Directory('${documents.path}/artworks'));
     } catch (_) {
       return null;

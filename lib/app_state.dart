@@ -106,8 +106,9 @@ class ProgressStore extends ChangeNotifier {
 
   final Map<String, int> storyPage = {}; // storyId -> unlocked page index
 
-  /// Where picture files live. Null when the platform has no writable folder
-  /// (unit tests), in which case the old preference storage is used instead.
+  /// Where picture files live. Set once at startup by [main] from
+  /// [ArtworkFiles.open]; null means "no folder available", and pictures are
+  /// kept in preferences exactly as older builds did.
   ArtworkFiles? artFiles;
 
   /// Saved pictures, newest first. Each new save is one flattened PNG, kept
@@ -216,7 +217,6 @@ class ProgressStore extends ChangeNotifier {
     dailyStreak = _prefs!.getInt('dailyStreak') ?? 0;
     // Flattened pictures: an index of ids, and the bytes either in a file
     // (today) or in a preference key (older builds — migrated on sight).
-    artFiles ??= await ArtworkFiles.open();
     final artIndex = _prefs!.getString('kid.art.index');
     if (artIndex != null) {
       try {

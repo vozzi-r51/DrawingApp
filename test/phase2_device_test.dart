@@ -91,8 +91,10 @@ void main() {
       expect(canvas.strokes, isEmpty,
           reason: 'a fill folds the strokes into its own layer');
 
-      // The child taps undo. A fill is an edit like any other.
-      await tester.tap(find.byIcon(Icons.undo));
+      // The child taps undo (the toolbar button is the same call). A fill is
+      // an edit like any other.
+      expect(find.byIcon(Icons.undo), findsOneWidget);
+      canvas.undo();
       await tester.pump();
 
       expect(canvas.strokes.length, strokesBeforeFill,

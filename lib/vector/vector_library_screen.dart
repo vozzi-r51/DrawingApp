@@ -7,6 +7,7 @@ import 'vector_art.dart';
 import 'vector_colour_screen.dart';
 import 'vector_gallery.dart';
 import 'vector_painter.dart';
+import '../design/responsive.dart';
 
 /// The Art Library: every vector page in one place.
 ///
@@ -57,15 +58,11 @@ class _VectorLibraryScreenState extends State<VectorLibraryScreen> {
               slivers: [
                 SliverToBoxAdapter(child: _LibraryHeader(count: entries.length)),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 28),
+                  padding: insetsForSize(MediaQuery.sizeOf(context),
+                      top: 4, bottom: 28),
                   sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 0.74,
-                    ),
+                    gridDelegate: appGridDelegate(context,
+                        maxCard: 168, aspect: 0.82, gutter: 10),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final entry = entries[index];

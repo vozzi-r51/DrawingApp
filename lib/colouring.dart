@@ -5,6 +5,7 @@ import 'designs_screen.dart';
 import 'home.dart';
 import 'l10n.dart';
 import 'theme3d.dart';
+import 'design/responsive.dart';
 
 /// Quick Colour — the four simplest pages, for the littlest artists
 /// (apple, fish, house, flower). Each one opens in the same canvas as the
@@ -22,13 +23,11 @@ class ColouringScreen extends StatelessWidget {
           const CharacterHeader(characterId: 'noor', feature: 'fill'),
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 100),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.86,
-              ),
+              // Clears the nav bar (main.dart uses extendBody) plus a step.
+              padding: insetsForSize(MediaQuery.sizeOf(context),
+                  top: 8, bottom: navBarHeight(context) + Space.s4),
+              gridDelegate: appGridDelegate(context,
+                  maxCard: 176, aspect: 1.0, gutter: Space.s3),
               itemCount: pages.length,
               itemBuilder: (context, i) {
                 final page = pages[i];

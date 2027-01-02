@@ -109,7 +109,8 @@ void main() {
 
       final centre = tester.getCenter(paper);
       final gesture = await tester.startGesture(centre);
-      await gesture.moveBy(const Offset(14, 0));
+      // Past the touch slop: this is a drag, not a tap.
+      await gesture.moveBy(const Offset(30, 0));
       await gesture.up();
       await tester.pump();
 
@@ -128,6 +129,8 @@ void main() {
       await tester.drag(paper, const Offset(90, 10), warnIfMissed: false);
       await tester.pump();
 
+      expect(find.byType(CircularProgressIndicator), findsNothing,
+          reason: 'a swipe must not start a fill under the child’s finger');
       expect(canvas.canUndoFill, isFalse,
           reason: 'a swipe is not a tap: the bucket waits for a real tap');
       expect(canvas.strokes, isEmpty);

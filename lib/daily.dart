@@ -18,6 +18,9 @@ class DailyTask {
     required this.hintEn,
     required this.hintUr,
     this.pageId,
+    this.skillId,
+    this.storyId,
+    this.gameId,
   });
 
   /// page | story | skill | game | draw
@@ -35,6 +38,12 @@ class DailyTask {
 
   /// Only for [kind] == 'page': the exact colouring page to open.
   final String? pageId;
+
+  /// The exact activity this job names, so finishing *that* activity can mark
+  /// the job done. Null for [kind] == 'draw', which any saved picture finishes.
+  final String? skillId;
+  final String? storyId;
+  final String? gameId;
 
   String title(bool urdu) => urdu ? titleUr : titleEn;
   String hint(bool urdu) => urdu ? hintUr : hintEn;
@@ -101,6 +110,7 @@ DailyTask dailyTaskFor(DateTime day) {
       return DailyTask(
         kind: 'skill',
         section: 'skills',
+        skillId: skill.id,
         emoji: '⭐',
         titleEn: skill.titleEn,
         titleUr: skill.titleUr ?? skill.titleEn,
@@ -112,6 +122,7 @@ DailyTask dailyTaskFor(DateTime day) {
       return DailyTask(
         kind: 'story',
         section: 'stories',
+        storyId: story.id,
         emoji: '📖',
         titleEn: 'Read ${story.titleEn}',
         titleUr: '${story.titleUr ?? story.titleEn} پڑھو',
@@ -123,6 +134,7 @@ DailyTask dailyTaskFor(DateTime day) {
       return DailyTask(
         kind: 'game',
         section: game.$4,
+        gameId: game.$2,
         emoji: game.$1,
         titleEn: 'Play ${game.$2}',
         titleUr: '${game.$3} کھیلو',

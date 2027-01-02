@@ -236,6 +236,8 @@ class _AppShellState extends State<AppShell> {
         onPraise: (character, lineEn) {
           PlayerStore.instance.complete('game1');
           AudioService.instance.praise(character);
+          // A finished game level is a finished "play a game" job.
+          ProgressStore.instance.completeDailyForEvent(anyGame: true);
         },
       ),
       const GalleryScreen(),

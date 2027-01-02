@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'art_library.dart';
+import 'daily.dart';
 import 'profile.dart';
+import 'stories_data.dart';
 
 /// On-device settings and progress. Nothing leaves the device:
 /// no accounts, no child data, no network.
@@ -129,6 +131,34 @@ class ProgressStore extends ChangeNotifier {
 
   bool get dailyDoneToday => dailyDate == dayKey();
 
+  /// Finishes today's job, but only when the activity it names is really
+  /// finished.
+  ///
+  /// Opening a job used to be enough, which meant the streak could be earned by
+  /// tapping a card once. Every completion point in the app calls this with
+  /// what the child just did; anything that does not match today's job is
+  /// ignored.
+  Future<void> completeDailyForEvent({
+    String? pageId,
+    String? skillId,
+    String? storyId,
+    bool drawing = false,
+    bool anyGame = false,
+    DateTime? day,
+  }) async {
+    final task = dailyTaskFor(day ?? DateTime.now());
+    final matches = switch (task.kind) {
+      'page' => pageId != null && task.pageId == pageId,
+      'skill' => skillId != null && task.skillId == skillId,
+      'story' => storyId != null && task.storyId == storyId,
+      'game' => anyGame,
+      'draw' => drawing,
+      _ => false,
+    };
+    if (!matches) return;
+    await completeDaily(day);
+  }
+
   /// Marks today's job done: +1 to the streak when yesterday was done,
   /// otherwise the streak starts again at 1.
   Future<void> completeDaily([DateTime? when]) async {
@@ -225,6 +255,20 @@ class ProgressStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears everything this store remembers. Test-only: the real app never
+  /// wipes a child's progress.
+  @visibleForTesting
+  void resetForTest() {
+    skillStars.clear();
+    pageSteps.clear();
+    storyPage.clear();
+    artworks.clear();
+    gallery.clear();
+    dailyDate = null;
+    dailyStreak = 0;
+    notifyListeners();
+  }
+
   int starsFor(String skillId) => skillStars[skillId] ?? 0;
 
   Future<void> awardStar(String skillId) async {
@@ -232,6 +276,7 @@ class ProgressStore extends ChangeNotifier {
     if (current < 3) skillStars[skillId] = current + 1;
     await _persist();
     await PlayerStore.instance.complete('skill1');
+    await completeDailyForEvent(skillId: skillId);
   }
 
   int get totalStars => skillStars.values.fold(0, (a, b) => a + b);
@@ -246,6 +291,10 @@ class ProgressStore extends ChangeNotifier {
     if (current < kGuidedColourSteps.length) pageSteps[pageId] = current + 1;
     await _persist();
     await PlayerStore.instance.complete('designs1');
+    // The job is the finished page, not the first brush stroke on it.
+    if (stepsForPage(pageId) >= kGuidedColourSteps.length) {
+      await completeDailyForEvent(pageId: pageId);
+    }
   }
 
   /// Colouring pages the child has taken all the way through the guide.
@@ -254,10 +303,43 @@ class ProgressStore extends ChangeNotifier {
 
   int unlockedPage(String storyId) => storyPage[storyId] ?? 0;
 
+  /// Pages of one story the child has actually read, clamped to the story's
+  /// own length so a damaged or older value can never read as "more than the
+  /// whole story".
+  int storyPagesRead(String storyId) {
+    for (final story in kStories) {
+      if (story.id != storyId) continue;
+      final unlocked = unlockedPage(storyId);
+      if (unlocked < 0) return 0;
+      return unlocked > story.pages.length ? story.pages.length : unlocked;
+    }
+    return 0;
+  }
+
+  /// Story pages read across the whole library — what the parent report and
+  /// the story badges show.
+  ///
+  /// The old formula added one page per story, so a child who had read nothing
+  /// reported four pages read, and a finished story could report more pages
+  /// than it has.
+  int get totalStoryPagesRead =>
+      kStories.fold<int>(0, (sum, story) => sum + storyPagesRead(story.id));
+
+  /// Whether one story has been read to the end.
+  bool storyFinished(String storyId) {
+    for (final story in kStories) {
+      if (story.id != storyId) continue;
+      return storyPagesRead(storyId) >= story.pages.length;
+    }
+    return false;
+  }
+
   Future<void> unlockPage(String storyId, int page) async {
     if (page > unlockedPage(storyId)) storyPage[storyId] = page;
     await _persist();
     await PlayerStore.instance.complete('story1');
+    // One finished page is a finished "read a story" job, as the card promises.
+    if (page >= 1) await completeDailyForEvent(storyId: storyId);
   }
 
   /// Saves one finished picture. [png] must be the flattened canvas, so what
@@ -282,6 +364,8 @@ class ProgressStore extends ChangeNotifier {
     // Saving art finishes both the "first drawing" and "gallery" steps.
     await PlayerStore.instance.complete('draw1');
     await PlayerStore.instance.complete('gallery1');
+    // A saved picture is a finished drawing job.
+    await completeDailyForEvent(drawing: true);
     notifyListeners();
     return artwork;
   }

@@ -392,8 +392,8 @@ class _DailyCard extends StatelessWidget {
   final void Function(String section) onOpen;
 
   void _open(BuildContext context, DailyTask task) {
-    // Starting the job is the success. Progress is stored on the device.
-    ProgressStore.instance.completeDaily();
+    // Opening the job is not finishing it: the streak is only kept when the
+    // activity itself is completed (ProgressStore.completeDailyForEvent).
     final page = task.page;
     if (page != null) {
       Navigator.of(context).push(

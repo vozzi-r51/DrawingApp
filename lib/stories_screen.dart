@@ -81,6 +81,35 @@ class StoriesScreen extends StatelessWidget {
   }
 }
 
+/// Points of brush drawing that make a story page count as coloured.
+const int kStoryCoverageNeeded = 220;
+
+/// Whether a story page may move on.
+///
+/// [fills] counts bucket fills, which colour a whole region in one tap — so a
+/// page coloured with the bucket must unlock the same as a scribbled one.
+bool storyPageReady({required int strokePoints, required int fills}) {
+  // A bucket fill colours a whole region in one tap and leaves no brush
+  // points behind, so counting only points locked those pages away from the
+  // tool the app itself recommends.
+  return fills > 0 || strokePoints >= kStoryCoverageNeeded;
+}
+
+/// The recorded clip for one page of a story, or null when that story has no
+/// human recordings yet.
+String? storyClipKeyFor(String storyId, int pageIndex) {
+  final family = switch (storyId) {
+    'lost-star' => 'story1',
+    'rainbow-rocket' => 'story2',
+    'fairy-garden' => 'story3',
+    // honey-hunt (Bobo's story) has no human recordings yet. Silence is the
+    // honest answer: borrowing story 1 played the wrong story in Noor's voice.
+    _ => null,
+  };
+  if (family == null) return null;
+  return '${family}_p${pageIndex + 1}';
+}
+
 class StoryReaderScreen extends StatefulWidget {
   const StoryReaderScreen({super.key, required this.story});
   final ColouringStory story;
@@ -92,33 +121,30 @@ class StoryReaderScreen extends StatefulWidget {
 class _StoryReaderScreenState extends State<StoryReaderScreen> {
   int _page = 0;
   int _points = 0;
+  int _fills = 0;
   bool _narrated = false;
-
-  /// Points of drawing needed before the page counts as coloured.
-  static const int _coverageNeeded = 220;
 
   ColouringStory get story => widget.story;
   StoryPage get page => story.pages[_page];
-  bool get _coloured => _points >= _coverageNeeded;
+  bool get _coloured => storyPageReady(strokePoints: _points, fills: _fills);
   bool get _isLast => _page >= story.pages.length - 1;
 
-  String get _storyClipKey {
-    final number = switch (story.id) {
-      'lost-star' => 1,
-      'rainbow-rocket' => 2,
-      'fairy-garden' => 3,
-      _ => 1,
-    };
-    return 'story${number}_p${_page + 1}';
-  }
+  String get _storyClipKey => storyClipKeyFor(story.id, _page)!;
+
+  /// True when this story has recorded narration for its pages.
+  bool get _hasRecording => storyClipKeyFor(story.id, 0) != null;
 
   Future<void> _narrate() async {
     setState(() => _narrated = true);
-    await AudioService.instance.speakClip(
-      story.narrator,
-      _storyClipKey,
-      en: page.narrationEn,
-    );
+    // With no recording the page still opens, still shows its words and still
+    // counts as read — the child simply is not read to.
+    if (_hasRecording) {
+      await AudioService.instance.speakClip(
+        story.narrator,
+        _storyClipKey,
+        en: page.narrationEn,
+      );
+    }
     await ProgressStore.instance.unlockPage(story.id, _page + 1);
   }
 
@@ -131,6 +157,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     setState(() {
       _page++;
       _points = 0;
+      _fills = 0;
       _narrated = false;
     });
   }
@@ -183,6 +210,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                 onStrokeCount: (points, strokes) {
                   if (points != _points) setState(() => _points = points);
                 },
+                onFill: () => setState(() => _fills++),
               ),
             ),
             Padding(
@@ -192,11 +220,16 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: _coloured ? _narrate : null,
-                      icon: const Icon(Icons.volume_up, size: 28),
+                      icon: Icon(
+                        _hasRecording ? Icons.volume_up : Icons.menu_book,
+                        size: 28,
+                      ),
                       label: Text(
-                        ui(_coloured
-                            ? 'Listen to the Story!'
-                            : 'Colour the page first…'),
+                        ui(!_coloured
+                            ? 'Colour the page first…'
+                            : _hasRecording
+                                ? 'Listen to the Story!'
+                                : 'Read the Story!'),
                         style: const TextStyle(fontSize: 17),
                       ),
                       style: FilledButton.styleFrom(

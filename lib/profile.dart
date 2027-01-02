@@ -40,6 +40,13 @@ class AdventureStep {
   String title(bool urdu) => urdu ? titleUr : titleEn;
 }
 
+/// Sections that are never gated, whatever the child has finished.
+///
+/// The gallery is the child's own work: locking it hides their drawings behind
+/// an adventure step, which reads as "the app lost my pictures". The path can
+/// still *suggest* saving art (step `gallery1`) without owning the door.
+const Set<String> kAlwaysOpenSections = {'gallery'};
+
 /// The adventure path, in order. The first step is always open.
 const List<AdventureStep> kAdventure = [
   AdventureStep(
@@ -172,7 +179,7 @@ class PlayerStore extends ChangeNotifier {
 
   /// Sections the child can open right now.
   Set<String> unlockedSections() {
-    final open = <String>{};
+    final open = <String>{...kAlwaysOpenSections};
     for (var i = 0; i < kAdventure.length; i++) {
       final step = kAdventure[i];
       final previousDone = i == 0 ||
@@ -183,6 +190,7 @@ class PlayerStore extends ChangeNotifier {
   }
 
   bool isUnlocked(String section) {
+    if (kAlwaysOpenSections.contains(section)) return true;
     if (!kAdventure.any((s) => s.section == section)) return true;
     return unlockedSections().contains(section);
   }

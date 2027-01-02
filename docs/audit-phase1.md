@@ -30,8 +30,13 @@ the suite tests the *mechanism* (`complete('colour1')` called directly in a test
 **Phase 2 progress (2027-01-01):** ✅ **P0-1 fixed** and ✅ **P0-2 fixed**, both merged to `main`
 with tests (PRs #21, #22) — Quick Colour now finishes `colour1` (and bucket fills count), and a save
 flattens the canvas to one PNG, so the gallery shows exactly what the child saw. P1-14 (CI) is fixed
-next: pull requests are validated and a release build can no longer fail silently. Everything else in
-this register is unchanged and still stands.
+next: pull requests are validated and a release build can no longer fail silently.
+
+✅ **P2-1 (dead catalogue) fixed (#24):** `lib/catalog.dart` (2,390 lines, 1,440 designs, unreachable
+from every screen) and its test are deleted, `material_ui` is no longer a dependency, and the four real
+tests that lived in that file (50 skills, 4 stories, 5 friends, clip paths) moved to
+`test/content_test.dart`. The app now has **two** direct dependencies: `audioplayers` and
+`shared_preferences`. Everything else in this register is unchanged and still stands.
 
 **Severity summary**
 
@@ -79,7 +84,7 @@ Useful commands are listed in the appendix so any finding can be re-checked.
 | Tooling | `tool/artwork/` — 4 Python scripts / 1,108 lines (SVG authoring bench, gate, previews) |
 | Docs | `README.md` 112, `ROADMAP.md` 26, `docs/*.md` 1,078 lines |
 | Platforms | `android/` real · `web/` partial (no icons) · `ios/` **stub, 4 files** |
-| Direct dependencies | `audioplayers ^6.1.0`, `shared_preferences ^2.3.0`, `material_ui ^1.14.0` (**only used by dead code**) |
+| Direct dependencies | `audioplayers ^6.1.0`, `shared_preferences ^2.3.0` (`material_ui` was removed with the dead catalogue) |
 | Hygiene | 0 `TODO`s in `lib/`, 0 `print`s, analyzer clean, no licence, no CHANGELOG, no `CONTRIBUTING` |
 
 ---
@@ -308,7 +313,7 @@ feeds hand-written stroke JSON straight into `GalleryPainter`.
 
 | # | Debt | Detail |
 | --- | --- | --- |
-| 1 | **Dead catalogue** | `catalog.dart` — 2,390 lines, 1,440 procedural designs, `final kDesigns` built eagerly — is imported by **nothing** in `lib/` (import graph proves it). It also is the **only** consumer of the `material_ui` dependency, and `test/elite_test.dart` (90 lines) exists only to test it |
+| 1 ✅ **fixed (#24)** | **Dead catalogue** | `catalog.dart` — 2,390 lines, 1,440 procedural designs, `final kDesigns` built eagerly — is imported by **nothing** in `lib/` (import graph proves it). It also is the **only** consumer of the `material_ui` dependency, and `test/elite_test.dart` (90 lines) exists only to test it |
 | 2 | **Three i18n mechanisms** | (a) key→[en, ur] map, 51 keys, `t()`; (b) English→Urdu dictionary, 119 entries, `ui()`; (c) 24 inline `isUrdu ? … : …` ternaries across 16 files. Missing keys silently fall back to English, and only (b) has partial test coverage |
 | 3 | **Screen duplication** | `ColouringScreen` and `DesignsScreen` are near-identical grids of `PageColouringScreen` cards (different categories/padding); both rebuild the same card widget |
 | 4 | **Shared widget living in a screen** | `CharacterHeader` lives in `home.dart` and is imported by 9 screens — leaf screens depend on a screen module |

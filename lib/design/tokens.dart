@@ -140,42 +140,44 @@ class Elevation {
 
   static const List<BoxShadow> e0 = <BoxShadow>[];
 
-  static List<BoxShadow> e1 = [
+  // Alpha is baked into the hex (0x24 = 14 %, 0xCC = 80 % …) so the whole
+  // family can stay `const`: a const `BoxDecoration` needs const shadows.
+  static const List<BoxShadow> e1 = [
     BoxShadow(
-      color: const Color(0xFF5A3E28).withValues(alpha: 0.14),
+      color: Color(0x245A3E28),
       blurRadius: 10,
-      offset: const Offset(0, 4),
+      offset: Offset(0, 4),
     ),
     BoxShadow(
-      color: Colors.white.withValues(alpha: 0.80),
+      color: Color(0xCCFFFFFF),
       blurRadius: 1,
-      offset: const Offset(0, -1),
+      offset: Offset(0, -1),
     ),
   ];
 
-  static List<BoxShadow> e2 = [
+  static const List<BoxShadow> e2 = [
     BoxShadow(
-      color: const Color(0xFF5A3E28).withValues(alpha: 0.18),
+      color: Color(0x2E5A3E28),
       blurRadius: 20,
-      offset: const Offset(0, 8),
+      offset: Offset(0, 8),
     ),
     BoxShadow(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: Color(0xD9FFFFFF),
       blurRadius: 2,
-      offset: const Offset(0, -1),
+      offset: Offset(0, -1),
     ),
   ];
 
-  static List<BoxShadow> e3 = [
+  static const List<BoxShadow> e3 = [
     BoxShadow(
-      color: const Color(0xFF5A3E28).withValues(alpha: 0.22),
+      color: Color(0x385A3E28),
       blurRadius: 36,
-      offset: const Offset(0, 16),
+      offset: Offset(0, 16),
     ),
     BoxShadow(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: Color(0xD9FFFFFF),
       blurRadius: 2,
-      offset: const Offset(0, -1),
+      offset: Offset(0, -1),
     ),
   ];
 }

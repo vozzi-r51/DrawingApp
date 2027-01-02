@@ -32,6 +32,23 @@ list will not go better.
       draw an arrow pointing right — it must point right.
 - [ ] Switch back to English: everything returns, nothing stays mirrored.
 
+## 2b. The world map
+
+- [ ] Home → **Explore the islands**: seven islands, one open. Dots on the home
+      card match the ones on the map.
+- [ ] Every silhouette is readable at arm's length and no two look alike
+      (castle, owl-tree, greenhouse, cogs, book-hill, rocket, workshop).
+- [ ] A locked island: tapping it explains *which* island opens it, and does
+      not open anything else.
+- [ ] Open **Colour Kingdom** → its path lists real pages; a step you have
+      finished shows a tick; the "next" card opens the same page the tile does.
+- [ ] **Studio** at the bottom of the map opens the canvas with every island
+      still locked (nothing creative is ever locked).
+- [ ] In Urdu: island names fit under their circles without clipping, and the
+      path tiles on a page are right-aligned.
+- [ ] A short screen (e.g. 640 dp tall) can scroll to the last island
+      (Little Inventors Lab) without the studio door covering it.
+
 ## 3. Drawing and filling
 
 - [ ] Brush: a **single tap** leaves one dot.

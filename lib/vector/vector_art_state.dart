@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:ui';
 
@@ -36,6 +37,15 @@ class VectorArtState extends ChangeNotifier {
   int revision = 0;
 
   VectorBrushStroke? _live;
+
+  /// Autosave: the work is written a moment after the last edit, so leaving
+  /// the page (or the app being closed by the system) never loses it.
+  static const Duration autosaveDelay = Duration(milliseconds: 700);
+  Timer? _autosaveTimer;
+  bool _unsaved = false;
+
+  /// True when something has changed since the last successful write.
+  bool get hasUnsavedWork => _unsaved;
 
   Map<String, Color> get fills => UnmodifiableMapView(_fills);
   List<VectorBrushStroke> get strokes => UnmodifiableListView(_strokes);
@@ -95,7 +105,7 @@ class VectorArtState extends ChangeNotifier {
     }
     _fills[region.id] = colour;
     _push(_FillEdit(region.id, before, colour));
-    _touch();
+    _touch(artworkChanged: true);
   }
 
   // ---------------------------------------------------------------- strokes
@@ -130,7 +140,7 @@ class VectorArtState extends ChangeNotifier {
       return null;
     }
     _push(_StrokeEdit(stroke));
-    _touch();
+    _touch(artworkChanged: true);
     return stroke;
   }
 
@@ -146,7 +156,7 @@ class VectorArtState extends ChangeNotifier {
     final edit = _undo.removeLast();
     edit.undo(this);
     _redo.add(edit);
-    _touch();
+    _touch(artworkChanged: true);
   }
 
   void redo() {
@@ -154,7 +164,7 @@ class VectorArtState extends ChangeNotifier {
     final edit = _redo.removeLast();
     edit.redo(this);
     _undo.add(edit);
-    _touch();
+    _touch(artworkChanged: true);
   }
 
   /// Wipes the page back to the authored colours. Undoable, so a mis-tap on
@@ -166,12 +176,25 @@ class VectorArtState extends ChangeNotifier {
     _fills.clear();
     _strokes.clear();
     _push(_ClearEdit(before, strokes));
-    _touch();
+    _touch(artworkChanged: true);
   }
 
   // ------------------------------------------------------------ save / load
 
-  Future<bool> save() => _store.save(art.id, _fills, _strokes);
+  Future<bool> save() async {
+    final ok = await _store.save(art.id, _fills, _strokes);
+    if (ok) _unsaved = false;
+    return ok;
+  }
+
+  /// Writes the page right now if anything changed. Returns true when the
+  /// work is safely on the device (or when there was nothing to write).
+  Future<bool> flushAutosave() async {
+    _autosaveTimer?.cancel();
+    _autosaveTimer = null;
+    if (!_unsaved) return true;
+    return save();
+  }
 
   /// Restores previously saved artwork. Returns true when something was
   /// there to restore.
@@ -196,12 +219,34 @@ class VectorArtState extends ChangeNotifier {
     _undo.clear();
     _redo.clear();
     await _store.clear(art.id);
+    _unsaved = false;
     _touch();
   }
 
-  void _touch() {
+  void _touch({bool artworkChanged = false}) {
     revision++;
+    if (artworkChanged) {
+      _unsaved = true;
+      _scheduleAutosave();
+    }
     notifyListeners();
+  }
+
+  void _scheduleAutosave() {
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(autosaveDelay, () {
+      _autosaveTimer = null;
+      // Fire and forget: a failed write keeps [_unsaved] true, so the next
+      // edit (or the back button) tries again.
+      save();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autosaveTimer?.cancel();
+    _autosaveTimer = null;
+    super.dispose();
   }
 }
 

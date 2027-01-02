@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'audio_service.dart';
+import 'canvas_fill.dart';
 import 'characters.dart';
 import 'main.dart' show KidColour, kColours, kBrushSizes;
 import 'l10n.dart';
@@ -105,6 +106,17 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   bool _filling = false;
   Size _canvasSize = Size.zero;
 
+  /// What a bucket fill swallowed, so it can be put back. A fill folds the
+  /// finished strokes into one raster layer; without this, undo could only
+  /// pop a stroke that no longer exists and the fill was permanent.
+  final List<_FillUndo> _fillUndo = [];
+
+  /// How many fills can be undone (each holds one image).
+  static const int kFillUndoDepth = 4;
+
+  /// True when the last edit that can be undone is a bucket fill.
+  bool get canUndoFill => _fillUndo.isNotEmpty;
+
   KidColour _selected = kColours.first;
   double _brushSize = kBrushSizes[1];
   bool _eraser = false;
@@ -146,29 +158,49 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         strokes.clear();
         _base?.dispose();
         _base = null;
+        for (final undo in _fillUndo) {
+          undo.dispose();
+        }
+        _fillUndo.clear();
       });
 
   @override
   void dispose() {
     _base?.dispose();
     _bgImage?.dispose();
+    for (final undo in _fillUndo) {
+      undo.dispose();
+    }
+    _fillUndo.clear();
     super.dispose();
   }
 
   /// Tap-to-fill: rasterise what is on the page, flood-fill the tapped
   /// region with the chosen colour, and keep the result as the new base
+  /// Tap-to-fill: rasterise what is on the page, flood-fill the tapped
+  /// region with the chosen colour, and keep the result as the new base
   /// layer. Works for free drawing, designs, colouring pages and stories
   /// — the same canvas is used everywhere.
-  Future<void> _bucketFill(Offset point) async {
+  ///
+  /// Two things matter for a child's finger: the scan happens on a background
+  /// isolate (a full-screen flood fill used to freeze the page for a moment),
+  /// and the raster is made at the screen's own density so the colour does not
+  /// look soft and does not leak along thin lines. The previous layer is kept
+  /// so the fill can be undone like any other edit.
+  Future<void> bucketFillAt(Offset point) async {
     if (_filling) return;
     final size = _canvasSize;
     if (size.width < 4 || size.height < 4) return;
     setState(() => _filling = true);
     try {
-      final w = size.width.round();
-      final h = size.height.round();
+      // Fill at device resolution (bounded by the engine), not at layout size.
+      final scale = fillRasterScale(
+          MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0);
+      final w = (size.width * scale).round().clamp(4, 4096);
+      final h = (size.height * scale).round().clamp(4, 4096);
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder, Offset.zero & size);
+      canvas.scale(scale);
       _StrokesPainter(strokes, _base, _bgImage).paint(canvas, size);
       widget.outlinePainter?.paint(canvas, size);
       final picture = recorder.endRecording();
@@ -179,23 +211,23 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       if (data == null) return;
 
       final pixels = data.buffer.asUint8List();
-      final sx = point.dx.round().clamp(0, w - 1);
-      final sy = point.dy.round().clamp(0, h - 1);
+      final sx = (point.dx * scale).round().clamp(0, w - 1);
+      final sy = (point.dy * scale).round().clamp(0, h - 1);
       final argb = _selected.colour.toARGB32();
-      _floodFill(
+      final filledPixels = await floodFillOffThread(
         pixels,
-        w,
-        h,
-        sx,
-        sy,
-        (argb >> 16) & 0xFF,
-        (argb >> 8) & 0xFF,
-        argb & 0xFF,
+        width: w,
+        height: h,
+        seedX: sx,
+        seedY: sy,
+        r: (argb >> 16) & 0xFF,
+        g: (argb >> 8) & 0xFF,
+        b: argb & 0xFF,
       );
 
       final completer = Completer<ui.Image>();
       ui.decodeImageFromPixels(
-        pixels,
+        filledPixels,
         w,
         h,
         ui.PixelFormat.rgba8888,
@@ -207,7 +239,11 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         return;
       }
       setState(() {
-        _base?.dispose();
+        // Keep what the fill swallowed, so undo can put it back.
+        _fillUndo.add(_FillUndo(_base, List<CanvasStroke>.of(strokes)));
+        while (_fillUndo.length > kFillUndoDepth) {
+          _fillUndo.removeAt(0).dispose();
+        }
         _base = filled;
         strokes.clear();
       });
@@ -223,36 +259,22 @@ class DrawingCanvasState extends State<DrawingCanvas> {
     }
   }
 
-  /// Scanline-style flood fill with a tolerance for anti-aliased edges.
-  static void _floodFill(Uint8List px, int w, int h, int sx, int sy, int fr,
-      int fg, int fb) {
-    final start = (sy * w + sx) * 4;
-    final tr = px[start];
-    final tg = px[start + 1];
-    final tb = px[start + 2];
-    const tolerance = 64;
-    final seen = Uint8List(w * h);
-    final stack = <int>[sy * w + sx];
-    while (stack.isNotEmpty) {
-      final p = stack.removeLast();
-      if (seen[p] == 1) continue;
-      seen[p] = 1;
-      final i = p * 4;
-      final dr = (px[i] - tr).abs();
-      final dg = (px[i + 1] - tg).abs();
-      final db = (px[i + 2] - tb).abs();
-      if (dr + dg + db > tolerance) continue;
-      px[i] = fr;
-      px[i + 1] = fg;
-      px[i + 2] = fb;
-      px[i + 3] = 255;
-      final x = p % w;
-      final y = p ~/ w;
-      if (x > 0) stack.add(p - 1);
-      if (x < w - 1) stack.add(p + 1);
-      if (y > 0) stack.add(p - w);
-      if (y < h - 1) stack.add(p + w);
-    }
+  /// Undo one edit: a bucket fill if there is one, otherwise the last stroke.
+  void undo() {
+    setState(() {
+      if (_fillUndo.isNotEmpty) {
+        final last = _fillUndo.removeLast();
+        _base?.dispose();
+        _base = last.base;
+        strokes
+          ..clear()
+          ..addAll(last.strokes);
+        last.strokes.clear();
+        return;
+      }
+      if (strokes.isNotEmpty) strokes.removeLast();
+    });
+    _notify();
   }
 
   /// Saves the picture exactly as the child sees it: the paper, the page
@@ -377,7 +399,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                     },
                     onTapDown: (d) {
                       if (_fillMode) {
-                        _bucketFill(d.localPosition);
+                        bucketFillAt(d.localPosition);
                         return;
                       }
                       if (_stamp != null) _down(d.localPosition);
@@ -516,10 +538,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
             ),
             _tool(
               selected: false,
-              onTap: () => setState(() {
-                if (strokes.isNotEmpty) strokes.removeLast();
-                _notify();
-              }),
+              onTap: undo,
               child: const Icon(Icons.undo, size: 28),
             ),
             _tool(
@@ -573,6 +592,16 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   }
 }
 
+/// One undoable bucket fill: the layers it replaced.
+class _FillUndo {
+  _FillUndo(this.base, this.strokes);
+
+  final ui.Image? base;
+  final List<CanvasStroke> strokes;
+
+  void dispose() => base?.dispose();
+}
+
 class _StrokesPainter extends CustomPainter {
   _StrokesPainter(this.strokes, [this.base, this.background]);
   final List<CanvasStroke> strokes;
@@ -606,7 +635,9 @@ class _StrokesPainter extends CustomPainter {
         image,
         Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
         Offset.zero & size,
-        Paint()..filterQuality = FilterQuality.low,
+        // The fill raster is made at screen density, so this is a downscale:
+        // filtering it is what keeps the colour edges clean on a 3× phone.
+        Paint()..filterQuality = FilterQuality.medium,
       );
     }
     for (final stroke in strokes) {

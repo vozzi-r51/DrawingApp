@@ -33,24 +33,37 @@ class VectorColourScreen extends StatefulWidget {
   State<VectorColourScreen> createState() => _VectorColourScreenState();
 }
 
-class _VectorColourScreenState extends State<VectorColourScreen> {
+class _VectorColourScreenState extends State<VectorColourScreen>
+    with WidgetsBindingObserver {
   late final VectorArtState _state = widget.state ?? VectorArtState(art: widget.art);
   final TransformationController _zoom = TransformationController();
   late final bool _ownsState = widget.state == null;
 
   bool _busy = false;
 
+  /// True once the page has decided to close; the guard then lets it go.
+  bool _leaving = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (_ownsState) _restore();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _zoom.dispose();
     if (_ownsState) _state.dispose();
     super.dispose();
+  }
+
+  @override
+  void deactivate() {
+    // Leaving the screen (or the app) must not wait for the debounce timer.
+    _state.flushAutosave();
+    super.deactivate();
   }
 
   Future<void> _restore() async {
@@ -70,6 +83,47 @@ class _VectorColourScreenState extends State<VectorColourScreen> {
   Future<void> _save() async {
     final ok = await _state.save();
     _toast(ui(ok ? 'Saved on this phone' : 'Could not save — try again'));
+  }
+
+  /// Back button: write what can be written, then leave. If the write fails
+  /// the child is asked before a page is thrown away.
+  Future<void> _leave() async {
+    if (_leaving) return;
+    final kept = await _state.flushAutosave();
+    if (!mounted) return;
+    if (!kept) {
+      final stay = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(ui('Could not keep this picture')),
+          content: Text(ui('Stay on this page and try Save once more?')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(ui('Stay')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(ui('Leave')),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (stay == true) return; // the child chose to stay and retry
+    }
+    setState(() => _leaving = true);
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The system can kill a backgrounded app without warning: write now.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _state.flushAutosave();
+    }
   }
 
   Future<void> _export() async {
@@ -156,55 +210,64 @@ class _VectorColourScreenState extends State<VectorColourScreen> {
   @override
   Widget build(BuildContext context) {
     final art = widget.art;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
+    return PopScope(
+      // The page saves itself, so this is a belt-and-braces guard: it only
+      // stops the child when the write really failed.
+      canPop: _leaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _leave();
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
         backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(art.title(isUrdu)),
-        actions: [
-          AnimatedBuilder(
-            animation: _state,
-            builder: (context, _) => Row(
-              children: [
-                IconButton(
-                  tooltip: ui('Undo'),
-                  onPressed: _state.canUndo ? _state.undo : null,
-                  icon: const Icon(Icons.undo_rounded),
-                ),
-                IconButton(
-                  tooltip: ui('Redo'),
-                  onPressed: _state.canRedo ? _state.redo : null,
-                  icon: const Icon(Icons.redo_rounded),
-                ),
-              ],
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(art.title(isUrdu)),
+          actions: [
+            AnimatedBuilder(
+              animation: _state,
+              builder: (context, _) => Row(
+                children: [
+                  IconButton(
+                    tooltip: ui('Undo'),
+                    onPressed: _state.canUndo ? _state.undo : null,
+                    icon: const Icon(Icons.undo_rounded),
+                  ),
+                  IconButton(
+                    tooltip: ui('Redo'),
+                    onPressed: _state.canRedo ? _state.redo : null,
+                    icon: const Icon(Icons.redo_rounded),
+                  ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: ui('Save'),
-            onPressed: _save,
-            icon: const Icon(Icons.save_rounded),
-          ),
-          IconButton(
-            tooltip: ui('Export'),
-            onPressed: _busy ? null : _export,
-            icon: const Icon(Icons.ios_share_rounded),
-          ),
-        ],
-      ),
-      body: Screen3D(
-        accent: 'designs',
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(top: kToolbarHeight),
-            child: Column(
-              children: [
-                CharacterHeader(characterId: 'zimal', feature: 'colour'),
-                _statusChip(),
-                Expanded(child: _paper(art)),
-                _toolbar(),
-              ],
+            IconButton(
+              tooltip: ui('Save'),
+              onPressed: _save,
+              icon: const Icon(Icons.save_rounded),
+            ),
+            IconButton(
+              tooltip: ui('Export'),
+              onPressed: _busy ? null : _export,
+              icon: const Icon(Icons.ios_share_rounded),
+            ),
+          ],
+        ),
+        body: Screen3D(
+          accent: 'designs',
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(top: kToolbarHeight),
+              child: Column(
+                children: [
+                  CharacterHeader(characterId: 'zimal', feature: 'colour'),
+                  _statusChip(),
+                  Expanded(child: _paper(art)),
+                  _toolbar(),
+                ],
+              ),
             ),
           ),
         ),

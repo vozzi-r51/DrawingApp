@@ -74,15 +74,20 @@ void main() {
 
   testWidgets('colouring a Quick Colour page finishes the colour1 step',
       (tester) async {
-    expect(PlayerStore.instance.isDone('colour1'), isFalse);
+    // Step one of the path, so this is the real sequence a child walks:
+    // make a drawing, then fill a quick colour page.
+    await PlayerStore.instance.complete('draw1');
+
+    expect(PlayerStore.instance.isUnlocked('colour'), isTrue);
     expect(PlayerStore.instance.isUnlocked('designs'), isFalse);
+    expect(PlayerStore.instance.isDone('colour1'), isFalse);
 
     await _open(tester, _quickPage);
     await _paint(tester);
 
     expect(PlayerStore.instance.isDone('colour1'), isTrue,
         reason: 'Quick Colour is the step "Fill a quick colour page"');
-    expect(PlayerStore.instance.nextStep?.id, isNot('colour1'),
+    expect(PlayerStore.instance.nextStep?.id, 'designs1',
         reason: "today's adventure must move on");
     expect(PlayerStore.instance.isUnlocked('designs'), isTrue,
         reason: 'finishing colour1 unlocks the designs tab');

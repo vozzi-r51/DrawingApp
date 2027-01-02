@@ -151,6 +151,32 @@ class L10n {
       'ابھی کچھ نہیں — ساتھ بیٹھ کر ایک پہلا قدم مکمل کریں۔ ہر قدم نرم ہے، نہ کوئی '
           'وقت، نہ ہار۔'
     ],
+    // The world map (docs/islands.md).
+    'map.title': ['The Seven Islands', 'سات ٹاپو'],
+    'map.subtitle': ['Pick a world to explore', 'کوئی دنیا چنو'],
+    'map.openIslands': ['{a} of {b} islands open', '{b} میں سے {a} ٹاپو کھلے'],
+    'map.locked': [
+      'Finish {n} steps on {island} and this island opens.',
+      '{island} پر {n} قدم مکمل کریں تو یہ ٹاپو کھل جائے گا۔'
+    ],
+    'map.studioHint': [
+      'Draw anything, any time — never locked',
+      'جب چاہو کچھ بھی بناؤ — یہ کبھی بند نہیں'
+    ],
+    'island.path': ['The path', 'راہ'],
+    'island.more': ['More to do here', 'یہاں مزید'],
+    'island.next': ['Next on the path', 'راہ کا اگلا قدم'],
+    'island.progress': ['{a} of {b} done', '{b} میں سے {a} مکمل'],
+    'island.games': ['Games shelf', 'کھیلوں کی الماری'],
+    'island.studio': ['Studio', 'اسٹوڈیو'],
+    'island.colourPages': ['Colour pages', 'رنگ بھرنے کے صفحے'],
+    'island.animalLibrary': ['Animal library', 'جانوروں کی لائبریری'],
+    'island.everyFriend': ['Every friend tells a story here', 'یہاں ہر دوست کہانی سناتا ہے'],
+    'home.map': ['Explore the islands', 'ٹاپو دیکھو'],
+    'home.mapSub': [
+      'Seven little worlds, each with its own path',
+      'سات چھوٹی دنیائیں، ہر ایک کی اپنی راہ'
+    ],
     'parents.report.privacy': [
       'Everything here is stored on this device only. Progress unlocks the '
           'next activity gently, and nothing is ever sent anywhere.',

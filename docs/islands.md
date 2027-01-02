@@ -377,3 +377,48 @@ left without a place; nothing is claimed that does not exist.
    games rather than filler pages.
 7. **One new page family per island maximum** in the first art pass — Colour Kingdom, Animal Forest and
    Inventors ship with existing art; Shape, Space and Storybook need new pages (listed above).
+
+---
+
+## 10. What is implemented (and what is not)
+
+The rules of this document now live in code. This section is the honest
+scoreboard, kept next to the plan so the gaps are not lost.
+
+**Implemented**
+
+| Piece | Where |
+| --- | --- |
+| The seven islands, their names, accents, landmarks, guides, unlock chain | `lib/islands.dart` |
+| Every path node's content ids, looked up in the real registries | `lib/islands.dart`, checked by `test/islands_test.dart` |
+| The map screen: seven islands on a painted sea, lock explanations, progress badges | `lib/world_map_screen.dart` |
+| One island's screen: header, guide, path with a "next" mark, doors | `lib/island_screen.dart` |
+| Landmark silhouettes (procedural vector, one per island) | `lib/island_art.dart` |
+| Studio door always open, on the map and on every island | `lib/world_map_screen.dart`, tested |
+| Bilingual: island names, taglines, every new sentence | `lib/l10n.dart`, 16 keys |
+
+**Not implemented, and why**
+
+| Gap | Reason |
+| --- | --- |
+| The painted multi-layer environments (L0–L4 per island) | Needs an illustrator. The map uses flat procedural silhouettes so it never pretends to be a painted scene. |
+| Per-island entry/exit transitions, ambience loops | Need audio and motion work; the map opens with the standard route push. |
+| Hotspot props (paint fountain, owl-tree hollow, greenhouse dome interior) | Tied to the painted layers above. |
+| Games tracked per island | `games.dart` has no per-game ids, so an island's games door opens the shelf; no island path node counts a game as a step. |
+| Shape & Pattern Island's 4 pattern pages, Space's 3 extra pages | Content work listed in §4 and §6; the islands ship lesson-first and page-light, exactly as the "content beats decoration" rule allows. |
+| The linear adventure path retired | The map is additive for now — both entry points work, so nothing a child already learned disappears. |
+
+**Verified in CI**
+
+`test/islands_test.dart` proves: seven islands with unique ids, accents and
+silhouettes; every path node names content that exists and maps to a screen;
+the chain walks from a fresh install to all seven islands; an island never
+re-locks; doors never count as steps; no two islands overlap at the map's
+design size (390×820) and the closest pair is 191 dp apart; the map speaks
+Urdu in Urdu mode.
+
+**Not verifiable without a device**
+
+How the silhouettes read at phone size, whether two lines of Urdu island names
+fit under a 78 dp circle, and how the map scrolls on a short screen. All three
+are on `docs/device-checklist.md`.

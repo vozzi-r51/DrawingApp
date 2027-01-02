@@ -8,6 +8,8 @@ import 'avatar_animation.dart';
 import 'characters.dart';
 import 'daily.dart';
 import 'designs_screen.dart';
+import 'islands.dart';
+import 'world_map_screen.dart';
 import 'l10n.dart';
 import 'profile.dart';
 import 'theme3d.dart';
@@ -73,6 +75,8 @@ class HomeScreen extends StatelessWidget {
             _DailyCard(onOpen: onOpen),
             const SizedBox(height: 16),
             _AdventureCard(onOpen: onOpen),
+            const SizedBox(height: 16),
+            const _WorldMapCard(),
             const SizedBox(height: 16),
             GridView(
               gridDelegate: appGridDelegate(context,
@@ -316,6 +320,83 @@ class _AdventureCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The door to the seven islands. It is never locked and never gated behind a
+/// step: a child who wants a different world can always see what is waiting.
+class _WorldMapCard extends StatelessWidget {
+  const _WorldMapCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = ProgressStore.instance;
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final open = openIslandCount(progress);
+        return DepthCard(
+          colors: const [Color(0xFFF3FFF4), Color(0xFFE6FBEC)],
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const WorldMapScreen()),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 54,
+                height: 54,
+                child: Stack(
+                  children: [
+                    for (var i = 0; i < kIslands.length; i++)
+                      Positioned(
+                        left: (kIslands[i].spot.dx - 0.18) * 54,
+                        top: (kIslands[i].spot.dy - 0.18) * 54,
+                        child: Container(
+                          width: 13,
+                          height: 13,
+                          decoration: BoxDecoration(
+                            color: islandUnlocked(i, progress)
+                                ? kIslands[i].accent
+                                : const Color(0xFFD8D2C8),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('home.map'),
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            color: K3D.ink)),
+                    Text(t('home.mapSub'),
+                        style: const TextStyle(
+                            fontSize: 12.5, color: K3D.inkSoft)),
+                    const SizedBox(height: 4),
+                    Text(
+                      tIn('map.openIslands',
+                          {'a': open, 'b': kIslands.length}),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF3E8E5A)),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.explore_rounded,
+                  color: Color(0xFF3E8E5A), size: 30),
+            ],
+          ),
+        );
+      },
     );
   }
 }

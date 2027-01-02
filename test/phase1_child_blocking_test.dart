@@ -152,8 +152,10 @@ void main() {
       addTearDown(tester.view.reset);
 
       SharedPreferences.setMockInitialValues({});
-      PlayerStore.instance.onboarded = true;
+      // load() reads the (empty) mock preferences, so onboarded must be set
+      // after it or the app opens on onboarding instead of home.
       await PlayerStore.instance.load();
+      PlayerStore.instance.onboarded = true;
       await ProgressStore.instance.load();
       AppSettings.instance.language = 'en';
 

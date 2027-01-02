@@ -1,4 +1,4 @@
-package com.kidsdrawing.kids_drawing;
+package com.vozzi.kidsdrawing;
 
 import android.os.Bundle;
 
@@ -13,7 +13,7 @@ import io.flutter.embedding.android.FlutterActivity;
  *
  * <pre>
  * android.content.ActivityNotFoundException / ClassNotFoundException:
- *   com.kidsdrawing.kids_drawing.MainActivity
+ *   com.vozzi.kidsdrawing.MainActivity
  * </pre>
  *
  * <p>It simply hands over to the Flutter engine, which loads

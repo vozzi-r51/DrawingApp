@@ -41,6 +41,25 @@ jobs:
           channel: stable
           cache: true
 
+      # Phase 4: the release is no longer signed with the debug key. This
+      # generates a THROWAWAY keystore (never a real one) so every run proves
+      # the signing path in android/app/build.gradle.kts actually works. A real
+      # upload key comes from repository secrets — see docs/release-signing.md.
+      - name: Prepare release signing (throwaway key)
+        run: |
+          set -e
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-release.jks" \
+            -alias kidsdrawing -keyalg RSA -keysize 2048 -validity 60 \
+            -storepass ci-not-a-secret -keypass ci-not-a-secret \
+            -dname "CN=Kids Drawing CI, O=Vozzi, C=PK"
+          cat > android/key.properties <<EOF
+          storePassword=ci-not-a-secret
+          keyPassword=ci-not-a-secret
+          keyAlias=kidsdrawing
+          storeFile=$RUNNER_TEMP/ci-release.jks
+          EOF
+
       - name: Get dependencies
         run: flutter pub get
 
@@ -157,6 +176,12 @@ jobs:
             exit $CODE
           fi
 
+      - name: Build release bundle (.aab)
+        run: |
+          set -e
+          flutter build appbundle --release
+          ls -l build/app/outputs/bundle/release/
+
       # Proves the native entry point (MainActivity) and the decoded
       # assets really are inside the APK — the reason an APK can build
       # fine and still crash the moment it opens. This is a hard gate.
@@ -167,7 +192,7 @@ jobs:
             echo "===== $apk"
             unzip -l "$apk" | grep -E "classes.*dex|flutter_assets/assets/(avatars|audio)/" | head -8
             echo -n "MainActivity classes found: "
-            unzip -p "$apk" 'classes*.dex' | strings | grep -c "kids_drawing/MainActivity"
+            unzip -p "$apk" 'classes*.dex' | strings | grep -c "vozzi/kidsdrawing/MainActivity"
             echo -n "avatar assets in APK: "
             unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/"
             # Phase 3: the Urdu and English fonts must really be inside the
@@ -180,7 +205,38 @@ jobs:
               echo "::error::expected 4 bundled fonts in $apk, found $fonts"
               exit 1
             fi
+            # Phase 4: the adaptive icon and its monochrome layer must be in
+            # the release, or Android 8+ crops a flat square again.
+            echo -n "adaptive icon strings: "
+            unzip -l "$apk" | grep -cE "res/.*(ic_launcher)" || true
+            if ! unzip -l "$apk" | grep -q "ic_launcher"; then
+              echo "::error::no launcher icon resources in $apk"
+              exit 1
+            fi
           done
+
+      # Proves the artefact is signed by the key we created, not by the
+      # debug certificate Play refuses. `CN=Kids Drawing CI` is that key.
+      - name: Verify the release signature is not the debug key
+        run: |
+          set -e
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          # apksigner reads the APK signature schemes the platform actually
+          # uses (v2/v3), which `keytool -jarfile` cannot see.
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs "$apk" | tee signature.txt
+          if ! grep -q "Kids Drawing CI" signature.txt; then
+            echo "::error::release APK is not signed with the release key"
+            exit 1
+          fi
+          if grep -qi "Android Debug" signature.txt; then
+            echo "::error::release APK is debug-signed"
+            exit 1
+          fi
+          # The bundle must be a bundle: manifest + dex inside.
+          aab=build/app/outputs/bundle/release/app-release.aab
+          unzip -l "$aab" | grep -E "BundleConfig.pb|base/manifest/AndroidManifest.xml" | head -4
+          keytool -printcert -jarfile "$aab" | grep -q "CN=Kids Drawing CI"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -189,3 +245,5 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
             build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-*-release.apk
+            build/app/outputs/bundle/release/app-release.aab

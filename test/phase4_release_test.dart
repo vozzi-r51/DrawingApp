@@ -162,5 +162,20 @@ void main() {
       final text = doc.readAsStringSync();
       expect(text, contains('1.4.0'));
     });
+
+    test('pubspec and the release notes agree on the version', () {
+      final pubspec = _read('pubspec.yaml');
+      final version = RegExp(r'^version:\s*([0-9.]+)\+([0-9]+)',
+              multiLine: true)
+          .firstMatch(pubspec);
+      expect(version, isNotNull, reason: 'version must be name+build');
+      final name = version!.group(1)!;
+      final build = int.parse(version.group(2)!);
+
+      expect(name, '1.4.0', reason: 'the version that drifted to 1.22.0');
+      expect(build, greaterThan(26),
+          reason: 'Play refuses a versionCode that does not go up');
+      expect(_read('docs/release-1.4.0.md'), contains(name));
+    });
   });
 }

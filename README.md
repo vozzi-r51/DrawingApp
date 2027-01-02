@@ -2,14 +2,16 @@
 
 A child-friendly drawing and early-learning app for children aged **3 to 7 years**.
 
-- **Platforms:** Android and iPhone (one Flutter codebase), plus web build
+- **Platforms:** Android (what ships), plus a web build. **No iOS build yet** —
+  see the platform note below.
 - **Languages:** Urdu (اردو) and English, switchable any time — the whole
   layout flips to right-to-left in Urdu, and **every** child-facing line is
   translated: games, Art Lab (all 50 skills), stories (all 24 pages), the
   learning tracker and the story reader
 - **Voices:** Each of the 5 characters has their own English voice
-  (72 clips) with lip-sync animation while speaking.
-  See docs/voice-clips.md
+  (72 clips) with lip-sync animation while speaking. Urdu has **no recordings
+  yet**, so in Urdu the friends are silent rather than speaking English under
+  Urdu text ("audio clips baad mein"). See docs/voice-clips.md
 - **Dialogues:** **50 approved lines per friend** (250 in total), grouped by
   feature — drawing, colouring, quick fill, games, stories, Art Lab,
   learning, praise, encouragement, mistakes, goodbye — each line written in
@@ -99,12 +101,26 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 ## Status
 
+**Platform: Android only for now.** The app builds and is signed for Android
+(`com.vozzi.kidsdrawing`); `ios/` contains a leftover asset folder and cannot
+be built — see [ios/README.md](ios/README.md). No iPhone or iPad build is
+promised to a parent until an Xcode project exists.
+
+Release process: [docs/release-signing.md](docs/release-signing.md) (keystore,
+Play App Signing, what CI proves) and
+[docs/play-families.md](docs/play-families.md) (Designed for Families
+checklist).
+
 Fonts are bundled, not borrowed: Fredoka (English) and Noto Nastaliq Urdu
 (Urdu) live in `ci-assets/fonts/` with their OFL licences and are declared in
 `pubspec.yaml`, so Urdu looks the same on every device. Nastaliq gets extra
 leading in the theme, and drawing canvases stay left-to-right in both
 languages. Urdu has no voice recordings yet, so the friends stay silent in
 Urdu rather than speaking English under Urdu text.
+
+Release 1.4.0 (2027-01-01) — `1.4.0+27`, `com.vozzi.kidsdrawing`, adaptive
+icon, R8 + split APKs, real signing, Android-only stated plainly. Notes:
+[docs/release-1.4.0.md](docs/release-1.4.0.md).
 
 Release 1.3.0 (2027-01-01): Urdu + English, 50 lines per friend,
 close-up 3D avatars, 3D theme, onboarding, offline profile, unlock path

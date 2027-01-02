@@ -10,6 +10,7 @@ import 'canvas_fill.dart';
 import 'characters.dart';
 import 'main.dart' show KidColour, kColours, kBrushSizes;
 import 'l10n.dart';
+import 'ui_strings.dart' as strings;
 import 'profile.dart';
 
 /// Smooth shared drawing/colouring canvas used by Draw, Designs,
@@ -379,62 +380,68 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: LayoutBuilder(builder: (context, constraints) {
-              _canvasSize = constraints.biggest;
-              return RepaintBoundary(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: GestureDetector(
-                    onPanStart: (d) {
-                      if (!_fillMode) _down(d.localPosition);
-                    },
-                    onPanUpdate: (d) {
-                      if (!_fillMode) _move(d.localPosition);
-                    },
-                    onTapDown: (d) {
-                      if (_fillMode) {
-                        bucketFillAt(d.localPosition);
-                        return;
-                      }
-                      if (_stamp != null) _down(d.localPosition);
-                    },
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CustomPaint(
-                          painter: _StrokesPainter(strokes, _base, _bgImage),
-                          child: const SizedBox.expand(),
-                        ),
-                        if (widget.outlinePainter != null)
-                          IgnorePointer(
-                            child: CustomPaint(
-                              painter: widget.outlinePainter,
-                              child: const SizedBox.expand(),
-                            ),
+    // The paper is always laid out left-to-right, whatever the language: a
+    // mirrored canvas would put the child's own strokes on the wrong side and
+    // move the tools with them. Text around it stays right-to-left in Urdu.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: LayoutBuilder(builder: (context, constraints) {
+                _canvasSize = constraints.biggest;
+                return RepaintBoundary(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: GestureDetector(
+                      onPanStart: (d) {
+                        if (!_fillMode) _down(d.localPosition);
+                      },
+                      onPanUpdate: (d) {
+                        if (!_fillMode) _move(d.localPosition);
+                      },
+                      onTapDown: (d) {
+                        if (_fillMode) {
+                          bucketFillAt(d.localPosition);
+                          return;
+                        }
+                        if (_stamp != null) _down(d.localPosition);
+                      },
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CustomPaint(
+                            painter: _StrokesPainter(strokes, _base, _bgImage),
+                            child: const SizedBox.expand(),
                           ),
-                        if (_filling)
-                          const ColoredBox(
-                            color: Color(0x22FFFFFF),
-                            child: Center(
-                              child: CircularProgressIndicator(strokeWidth: 3),
+                          if (widget.outlinePainter != null)
+                            IgnorePointer(
+                              child: CustomPaint(
+                                painter: widget.outlinePainter,
+                                child: const SizedBox.expand(),
+                              ),
                             ),
-                          ),
-                      ],
+                          if (_filling)
+                            const ColoredBox(
+                              color: Color(0x22FFFFFF),
+                              child: Center(
+                                child: CircularProgressIndicator(strokeWidth: 3),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
-        ),
-        _colourBar(),
-        _toolBar(),
-      ],
+          _colourBar(),
+          _toolBar(),
+        ],
+      ),
     );
   }
 
@@ -450,7 +457,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
           final colour = kColours[i];
           final selected = !_eraser && _stamp == null && colour == _selected;
           return Semantics(
-            label: colour.english,
+            label: colour.name,
             button: true,
             child: GestureDetector(
               onTap: () => _pickColour(colour),
@@ -495,6 +502,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                 _stamp = null;
               }),
               child: const Icon(Icons.format_color_fill_rounded, size: 28),
+              label: 'Fill',
             ),
             for (final size in kBrushSizes)
               _tool(
@@ -514,6 +522,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                     shape: BoxShape.circle,
                   ),
                 ),
+                label: isUrdu ? 'برش کا سائز' : 'Brush size $size',
               ),
             if (widget.showStamps)
               for (final (emoji, _) in kCanvasStamps)
@@ -525,6 +534,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                     _fillMode = false;
                   }),
                   child: Text(emoji, style: const TextStyle(fontSize: 26)),
+                  label: 'Stamp',
                 ),
             _tool(
               selected: _eraser,
@@ -534,11 +544,13 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                 _fillMode = false;
               }),
               child: const Icon(Icons.auto_fix_off, size: 28),
+              label: 'Eraser',
             ),
             _tool(
               selected: false,
               onTap: undo,
               child: const Icon(Icons.undo, size: 28),
+              label: 'Undo',
             ),
             _tool(
               selected: false,
@@ -555,6 +567,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                 }
               },
               child: const Icon(Icons.save_alt, size: 28),
+              label: 'Save',
             ),
           ],
         ),
@@ -566,8 +579,14 @@ class DrawingCanvasState extends State<DrawingCanvas> {
     required bool selected,
     required VoidCallback onTap,
     required Widget child,
+    required String label,
   }) {
-    return Padding(
+    return Semantics(
+      // Icon-only buttons are silent to a screen reader without this.
+      label: strings.ui(label),
+      button: true,
+      selected: selected,
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: GestureDetector(
         onTap: onTap,
@@ -586,6 +605,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
           alignment: Alignment.center,
           child: child,
         ),
+      ),
       ),
     );
   }

@@ -59,8 +59,51 @@ class K3D {
 
   static BorderRadius get radius => BorderRadius.circular(26);
 
+  /// Extra leading for Nastaliq. Not a type-scale change: the font sizes are
+  /// identical in both languages, only the line boxes grow.
+  static const double _urduLeading = 1.6;
+
+  /// One type scale for both languages, with the font family named on every
+  /// style so a theme merge can never quietly drop it.
+  static TextTheme _textTheme(String family, double? leading) => TextTheme(
+        headlineMedium: TextStyle(
+          fontFamily: family,
+          fontSize: 26,
+          fontWeight: FontWeight.w900,
+          color: ink,
+          height: leading,
+        ),
+        titleLarge: TextStyle(
+          fontFamily: family,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: ink,
+          height: leading,
+        ),
+        titleMedium: TextStyle(
+          fontFamily: family,
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: ink,
+          height: leading,
+        ),
+        bodyMedium: TextStyle(
+            fontFamily: family, fontSize: 15, color: inkSoft, height: leading),
+        bodyLarge: TextStyle(
+            fontFamily: family, fontSize: 17, color: ink, height: leading),
+      );
+
+  /// The fonts we ship. Asked for by name so a device without them cannot
+  /// quietly substitute something else (Android has no Nastaliq by default).
+  static const String fontEnglish = 'Fredoka';
+  static const String fontUrdu = 'NotoNastaliqUrdu';
+
   /// The app theme.
-  static ThemeData theme() {
+  ///
+  /// [urdu] switches to the bundled Nastaliq face and gives it the extra
+  /// leading it needs: Nastaliq hangs far below the baseline, so a Latin line
+  /// height slices the tails off letters. The type scale itself never changes.
+  static ThemeData theme({bool urdu = false}) {
     final base = ColorScheme.fromSeed(
       seedColor: peach,
       primary: const Color(0xFFF2734F),
@@ -71,8 +114,9 @@ class K3D {
       useMaterial3: true,
       colorScheme: base,
       scaffoldBackgroundColor: cream,
+      fontFamily: urdu ? fontUrdu : fontEnglish,
       fontFamilyFallback: const [
-        // Urdu friendly fonts available on Android/iOS; graceful fallback.
+        // Urdu friendly fonts available on the device; graceful fallback.
         'Noto Nastaliq Urdu',
         'Noto Naskh Arabic',
         'Roboto',
@@ -82,23 +126,19 @@ class K3D {
         elevation: 0,
         margin: EdgeInsets.zero,
       ),
-      textTheme: const TextTheme(
-        headlineMedium: TextStyle(
-            fontSize: 26, fontWeight: FontWeight.w900, color: ink),
-        titleLarge: TextStyle(
-            fontSize: 20, fontWeight: FontWeight.w800, color: ink),
-        titleMedium: TextStyle(
-            fontSize: 17, fontWeight: FontWeight.w800, color: ink),
-        bodyMedium: TextStyle(fontSize: 15, color: inkSoft),
-        bodyLarge: TextStyle(fontSize: 17, color: ink),
-      ),
-      appBarTheme: const AppBarTheme(
+      textTheme:
+          _textTheme(urdu ? fontUrdu : fontEnglish, urdu ? _urduLeading : null),
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         foregroundColor: ink,
         titleTextStyle: TextStyle(
-            fontSize: 21, fontWeight: FontWeight.w900, color: ink),
+          fontSize: 21,
+          fontWeight: FontWeight.w900,
+          color: ink,
+          height: urdu ? _urduLeading : null,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,

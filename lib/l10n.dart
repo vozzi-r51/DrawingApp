@@ -12,6 +12,13 @@ import 'app_state.dart';
 class L10n {
   L10n._();
 
+  /// Every key the app can ask for. Used by the coverage test, so a screen can
+  /// never quietly fall back to English in Urdu mode.
+  static Iterable<String> get keys => _strings.keys;
+
+  /// The pair for [key]: `[English, اردو]`, or null when the key is unknown.
+  static List<String>? pairFor(String key) => _strings[key];
+
   /// key: [English, اردو]
   static const Map<String, List<String>> _strings = {
     // App shell

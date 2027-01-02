@@ -8,6 +8,7 @@ import 'app_state.dart';
 import 'characters.dart';
 import 'dialogues.dart';
 import 'l10n.dart';
+import 'voice_policy.dart';
 
 /// Character voices + calm background music.
 ///
@@ -164,8 +165,17 @@ class AudioService with WidgetsBindingObserver {
     await _playClip(characterId, clipKey);
   }
 
+  /// Counted for tests and for the parent report: how many clips the app
+  /// actually asked for. Counted before the player is touched, so the number
+  /// is the decision, not the platform's luck.
+  int clipsRequested = 0;
+
   Future<void> _playClip(String characterId, String clipKey) async {
-    if (!AppSettings.instance.voiceOn) return;
+    if (!voiceClipAllowed(
+        isUrdu: isUrdu, voiceOn: AppSettings.instance.voiceOn)) {
+      return;
+    }
+    clipsRequested++;
     await _playAsset(
       characterId,
       characterById(characterId).voiceClip(clipKey),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'profile.dart';
 import 'stories_data.dart';
 import 'theme3d.dart';
+import 'ui_strings.dart';
 
 /// A plain-language report of what the child has finished so far.
 ///
@@ -77,9 +79,9 @@ class ParentReport extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              const Text('First steps',
-                  style:
-                      TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text(ui('First steps'),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               for (final step in kAdventure)
                 Padding(
@@ -98,7 +100,7 @@ class ParentReport extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          step.titleEn,
+                          step.title(isUrdu),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: player.isDone(step.id)
@@ -108,7 +110,7 @@ class ParentReport extends StatelessWidget {
                         ),
                       ),
                       if (player.isDone(step.id))
-                        const Text('done',
+                        Text(ui('done'),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -117,9 +119,9 @@ class ParentReport extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 12),
-              const Text('Stories',
-                  style:
-                      TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text(ui('Stories'),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               for (final story in kStories)
                 Padding(
@@ -127,7 +129,7 @@ class ParentReport extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(story.titleEn,
+                        child: Text(story.title(isUrdu),
                             style: const TextStyle(fontSize: 14)),
                       ),
                       Text(

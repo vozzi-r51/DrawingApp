@@ -35,3 +35,19 @@ flutter:
     - assets/audio/voices/bobo/
     - assets/audio/voices/zimal/
     - assets/audio/voices/haroon/
+  # Bundled fonts (OFL): Fredoka for English, Noto Nastaliq Urdu for Urdu.
+  # The files are decoded from ci-assets/fonts/*.b64 by the build, exactly like
+  # the avatars and audio clips, so no binary blobs sit in git history.
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Fredoka-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fredoka-Bold.ttf
+          weight: 700
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf
+          weight: 400

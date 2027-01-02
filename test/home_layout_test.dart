@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kids_drawing/app.dart';
-import 'package:kids_drawing/l10n.dart';
 import 'package:kids_drawing/screens/canvas_screen.dart';
 import 'package:kids_drawing/screens/colour_categories.dart';
 import 'package:kids_drawing/store/pictures.dart';

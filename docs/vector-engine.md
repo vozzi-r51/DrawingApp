@@ -23,7 +23,7 @@ added.
 | Storage | `shared_preferences` only (`skillStars`, `storyPage`, `pageSteps`, `gallery`, profile, settings), defensive JSON parsing everywhere | Vector artwork uses one `SharedPreferences` key per illustration, parsed just as defensively. No `path_provider`, no `dart:io`, no files on disk. |
 | Tests | 47 tests (`flutter test`), all widget-level, no goldens | The vector engine adds unit tests (path parser, SVG parser, validation), interaction tests (hit-testing, fill/undo/erase, save/restore) and **pixel-level rendering tests** by rasterising in-test. |
 | CI | `.github/workflows/build-apk.yml`: decode base64 assets → `flutter analyze --no-fatal-infos` → `flutter test` → debug APK → release APK → APK content check | Nothing to add: the new code is pure Dart/Flutter, so the existing pipeline validates it. |
-| Dependencies | `audioplayers`, `shared_preferences`, `material_ui` | **No new dependency was added.** The SVG parser, path parser, colour picking, PNG export and hit-testing are all written against `dart:ui`. |
+| Dependencies | `audioplayers`, `shared_preferences` (`material_ui` has since been removed with the unused design catalogue) | **No new dependency was added.** The SVG parser, path parser, colour picking, PNG export and hit-testing are all written against `dart:ui`. |
 
 ### Conclusions that shaped the design
 

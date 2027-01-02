@@ -11,11 +11,6 @@ dependencies:
     sdk: flutter
   audioplayers: ^6.1.0
   shared_preferences: ^2.3.0
-
-  # Official Flutter Material library (used by lib/catalog.dart).
-  # Pinned instead of "any" so the APK build always resolves the
-  # same, known-good version.
-  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

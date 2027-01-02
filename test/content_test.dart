@@ -1,38 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kids_drawing/catalog.dart';
+
 import 'package:kids_drawing/characters.dart';
 import 'package:kids_drawing/skills_data.dart';
 import 'package:kids_drawing/stories_data.dart';
 
+/// The inventory a child actually meets: 50 Art Lab skills, 4 colouring
+/// stories, 5 friends with scripted lines, and the recorded clip each line
+/// resolves to.
+///
+/// These moved here when the unused design catalogue was deleted; the rest of
+/// that old test file guarded code no screen could reach.
 void main() {
-  group('design catalog', () {
-    test('10 categories, 100+ designs in every category', () {
-      expect(kCategories.length, 10);
-      for (final category in kCategories) {
-        expect(
-          designsForCategory(category.id).length,
-          greaterThanOrEqualTo(100),
-          reason: '${category.id} must have 100+ designs',
-        );
-      }
-      expect(kDesigns.length, greaterThanOrEqualTo(1000));
-    });
-
-    test('design names are unique', () {
-      final names = kDesigns.map((d) => d.nameEn).toSet();
-      expect(names.length, kDesigns.length);
-      for (final design in kDesigns) {
-        expect(design.motif, isNotEmpty);
-      }
-    });
-
-    test('search finds designs', () {
-      expect(searchDesigns('fairy'), isNotEmpty);
-      expect(searchDesigns('rocket'), isNotEmpty);
-    });
-  });
-
-  test('exactly 50 skills', () {
+  test('exactly 50 skills, each with an English prompt', () {
     expect(kSkills.length, 50);
     expect(kSkills.map((s) => s.id).toSet().length, 50);
     for (final skill in kSkills) {
@@ -67,7 +46,7 @@ void main() {
     }
   });
 
-  test('English voice clips exist for every character', () {
+  test('English voice clip paths follow the bundled layout', () {
     for (final character in kCharacters) {
       for (final key in [
         'greeting',
@@ -81,6 +60,7 @@ void main() {
             'audio/voices/${character.id}/$key.mp3');
       }
     }
+    // Noor and Coco also name the twelve colours.
     for (final id in ['noor', 'coco']) {
       for (final clip in kColourClipKeys.values) {
         expect(characterById(id).voiceClip(clip), 'audio/voices/$id/$clip.mp3');

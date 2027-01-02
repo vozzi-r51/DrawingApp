@@ -8,7 +8,8 @@ Android and iPhone from one Flutter codebase, plus web.
 1. Features and design, avatar friends (Noor, Coco, Bobo, Zimal,
    Haroon) with own dialogues, skills and animation
 2. Drawing canvas: 12 colours, brush sizes, stamps, eraser, undo
-3. Colouring: 1440 ready-made designs in 10 categories
+3. Colouring: 32 hand-drawn pages in 10 categories, plus the vector
+   Art Library (20 animals + the baby elephant)
 4. Gallery save on device, parent gate and settings
 5. Learning: English letters and numbers tracing
 6. Elite upgrade: character English voices with lip-sync, calm

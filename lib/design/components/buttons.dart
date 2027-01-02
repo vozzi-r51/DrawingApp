@@ -184,7 +184,6 @@ class _AppButtonState extends State<AppButton> {
   Widget build(BuildContext context) {
     final accent = widget.accent ?? Palette.primary;
     final colours = _colours(accent);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget body;
     if (widget.loading) {
@@ -217,10 +216,14 @@ class _AppButtonState extends State<AppButton> {
       // One flex row only: nesting a min-size Row inside another Row passes
       // unbounded width down to the Flexible and trips "children have non-zero
       // flex but incoming width constraints are unbounded".
+      //
+      // The row is *not* reversed for RTL — a Row already lays its first child
+      // out on the right in RTL, so reversing here would put the icon back on
+      // the left (design-system §5.1: icon leads in LTR, follows in RTL).
       body = Row(
         mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: rtl ? pieces.reversed.toList() : pieces,
+        children: pieces,
       );
     }
 

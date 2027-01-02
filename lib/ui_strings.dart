@@ -131,6 +131,7 @@ const Map<String, String> kUrduUi = {
 
   // Stories
   'Listen to the Story!': 'کہانی سنو!',
+  'Read the Story!': 'کہانی پڑھو!',
   'Colour the page first…': 'پہلے صفحہ رنگو…',
   'Next Page': 'اگلا صفحہ',
   'Story Finished!': 'کہانی مکمل!',

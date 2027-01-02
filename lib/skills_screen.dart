@@ -138,7 +138,8 @@ bool skillStepReady({
   required int fills,
   required int needed,
 }) {
-  return points >= needed;
+  // A finished page, however it was coloured, is a finished step.
+  return fills > 0 || points >= needed;
 }
 
 class SkillActivityScreen extends StatefulWidget {
@@ -158,6 +159,7 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
   late bool _done;
 
   int _points = 0;
+  int _fills = 0;
 
   @override
   void initState() {
@@ -186,6 +188,9 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
         _done = true;
       } else {
         _step += 1;
+        // The next step asks for new painting, not the last step's marks.
+        _points = 0;
+        _fills = 0;
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(
@@ -242,16 +247,17 @@ class _SkillActivityScreenState extends State<SkillActivityScreen> {
                             : 'noor',
                     onStrokeCount: (points, strokes) =>
                         setState(() => _points = points),
+                    onFill: () => setState(() => _fills++),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                   child: FilledButton.icon(
-                    onPressed:
-                        !skillStepReady(points: _points, fills: 0, needed: _need) ||
-                                _done
-                            ? null
-                            : _finish,
+                    onPressed: !skillStepReady(
+                                points: _points, fills: _fills, needed: _need) ||
+                            _done
+                        ? null
+                        : _finish,
                     icon: const Icon(Icons.star, size: 28),
                     label: Text(
                       ui(_done ? 'Done! ⭐' : 'Done! Give Me a Star'),

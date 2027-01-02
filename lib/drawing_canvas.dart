@@ -44,6 +44,7 @@ class DrawingCanvas extends StatefulWidget {
     this.voiceCharacter = 'noor',
     this.onStrokeCount,
     this.onTouch,
+    this.onFill,
     this.showStamps = true,
     this.saveLabel = 'Save',
     this.backgroundAsset,
@@ -63,6 +64,10 @@ class DrawingCanvas extends StatefulWidget {
   /// fill. The guided colouring steps use this so that filling with the
   /// bucket and drawing with the brush count exactly the same.
   final VoidCallback? onTouch;
+
+  /// Called when a bucket fill succeeds. Filling clears the brush strokes, so
+  /// screens that count progress need this to know the page was coloured.
+  final VoidCallback? onFill;
 
   final bool showStamps;
   final String saveLabel;
@@ -208,6 +213,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       });
       _notify();
       widget.onTouch?.call();
+      widget.onFill?.call();
       _advanceAdventure();
       AudioService.instance.say(widget.voiceCharacter, 'fill');
     } catch (_) {

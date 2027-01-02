@@ -179,6 +179,7 @@ class _GameScaffold extends StatelessWidget {
     this.friendId = 'zimal',
     this.accent = 'games',
     this.level = 0,
+    this.celebration,
   });
 
   final String titleEn;
@@ -193,6 +194,10 @@ class _GameScaffold extends StatelessWidget {
 
   /// Current level (1-based), or 0 when this game has no levels.
   final int level;
+
+  /// Shown over the board when the child finishes the last level: the friend
+  /// celebrating, Play Again and More Games.
+  final Widget? celebration;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +236,14 @@ class _GameScaffold extends StatelessWidget {
               children: [
                 _FriendStrip(friendId: friendId),
                 if (level > 0) _LevelBar(level: level),
-                Expanded(child: child),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      child,
+                      if (celebration != null) celebration!,
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -2247,10 +2259,9 @@ class _BubblePopGameState extends State<_BubblePopGame> {
     _hint = null;
   }
 
-  void _reset() => setState(() {
-        _level = 1;
-        _start();
-      });
+  /// Play Again replays the level just finished. Levels are earned, never
+  /// taken away, so replaying does not send the child back to the start.
+  void _reset() => setState(_start);
 
   void _tap(int index) {
     if (_done || _popped.contains(index)) return;
@@ -2298,6 +2309,9 @@ class _BubblePopGameState extends State<_BubblePopGame> {
       level: _level,
       friendId: 'coco',
       onReplay: _reset,
+      celebration: _done
+          ? _Celebration(praiseIndex: _praiseIndex, onReplay: _reset)
+          : null,
       child: Column(
         children: [
           _MessageCard(
@@ -2398,10 +2412,9 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
     _hint = null;
   }
 
-  void _reset() => setState(() {
-        _level = 1;
-        _start();
-      });
+  /// Play Again replays the level just finished. Levels are earned, never
+  /// taken away, so replaying does not send the child back to the start.
+  void _reset() => setState(_start);
 
   void _tap(int index) {
     if (_done) return;
@@ -2415,6 +2428,7 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
           if (_level > kGameLevels) {
             _done = true;
             _hint = _allLevelsLine;
+            _sendPraise(widget.onPraise, _praiseIndex);
           } else {
             _nextRound();
             _hint = _levelUpLine(_level);
@@ -2444,6 +2458,9 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
       level: _level,
       friendId: 'noor',
       onReplay: _reset,
+      celebration: _done
+          ? _Celebration(praiseIndex: _praiseIndex, onReplay: _reset)
+          : null,
       child: Column(
         children: [
           _MessageCard(
@@ -2556,10 +2573,9 @@ class _CountTapGameState extends State<_CountTapGame> {
     _hint = null;
   }
 
-  void _reset() => setState(() {
-        _level = 1;
-        _start();
-      });
+  /// Play Again replays the level just finished. Levels are earned, never
+  /// taken away, so replaying does not send the child back to the start.
+  void _reset() => setState(_start);
 
   void _tap(int value) {
     if (_done) return;
@@ -2573,6 +2589,7 @@ class _CountTapGameState extends State<_CountTapGame> {
           if (_level > kGameLevels) {
             _done = true;
             _hint = _allLevelsLine;
+            _sendPraise(widget.onPraise, _praiseIndex);
           } else {
             _nextRound();
             _hint = _levelUpLine(_level);
@@ -2602,6 +2619,9 @@ class _CountTapGameState extends State<_CountTapGame> {
       level: _level,
       friendId: 'bobo',
       onReplay: _reset,
+      celebration: _done
+          ? _Celebration(praiseIndex: _praiseIndex, onReplay: _reset)
+          : null,
       child: Column(
         children: [
           _MessageCard(
@@ -2756,10 +2776,9 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
     _hint = null;
   }
 
-  void _reset() => setState(() {
-        _level = 1;
-        _start();
-      });
+  /// Play Again replays the level just finished. Levels are earned, never
+  /// taken away, so replaying does not send the child back to the start.
+  void _reset() => setState(_start);
 
   void _tap(_WordItem item) {
     if (_done) return;
@@ -2773,6 +2792,7 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
           if (_level > kGameLevels) {
             _done = true;
             _hint = _allLevelsLine;
+            _sendPraise(widget.onPraise, _praiseIndex);
           } else {
             _nextRound();
             _hint = _levelUpLine(_level);
@@ -2803,6 +2823,9 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
       level: _level,
       friendId: 'coco',
       onReplay: _reset,
+      celebration: _done
+          ? _Celebration(praiseIndex: _praiseIndex, onReplay: _reset)
+          : null,
       child: Column(
         children: [
           _MessageCard(
@@ -2920,10 +2943,9 @@ class _PatternPathGameState extends State<_PatternPathGame> {
     _hint = null;
   }
 
-  void _reset() => setState(() {
-        _level = 1;
-        _start();
-      });
+  /// Play Again replays the level just finished. Levels are earned, never
+  /// taken away, so replaying does not send the child back to the start.
+  void _reset() => setState(_start);
 
   void _tap(String emoji) {
     if (_done) return;
@@ -2937,6 +2959,7 @@ class _PatternPathGameState extends State<_PatternPathGame> {
           if (_level > kGameLevels) {
             _done = true;
             _hint = _allLevelsLine;
+            _sendPraise(widget.onPraise, _praiseIndex);
           } else {
             _nextRound();
             _hint = _levelUpLine(_level);
@@ -2965,6 +2988,9 @@ class _PatternPathGameState extends State<_PatternPathGame> {
       level: _level,
       friendId: 'zimal',
       onReplay: _reset,
+      celebration: _done
+          ? _Celebration(praiseIndex: _praiseIndex, onReplay: _reset)
+          : null,
       child: Column(
         children: [
           _MessageCard(

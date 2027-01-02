@@ -69,15 +69,9 @@ int badgeProgress(RewardBadge badge) {
       }
       return pages;
     case BadgeKind.storyFinished:
-      return kStories
-          .where((story) =>
-              progress.unlockedPage(story.id) >= story.pages.length - 1)
-          .length;
+      return kStories.where((story) => progress.storyFinished(story.id)).length;
     case BadgeKind.allStories:
-      return kStories
-          .where((story) =>
-              progress.unlockedPage(story.id) >= story.pages.length - 1)
-          .length;
+      return kStories.where((story) => progress.storyFinished(story.id)).length;
     case BadgeKind.skillsTried:
       return progress.skillStars.values.where((s) => s > 0).length;
     case BadgeKind.streak:

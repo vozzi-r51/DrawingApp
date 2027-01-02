@@ -27,8 +27,10 @@ class _VectorLibraryScreenState extends State<VectorLibraryScreen> {
   @override
   void initState() {
     super.initState();
-    // Compose on the next microtask so the first frame paints immediately.
-    Future<void>.delayed(Duration.zero, () {
+    // Compose after the first frame so the screen (and the app bar) appears
+    // instantly; the grid takes a few dozen milliseconds to build twenty-one
+    // pages the first time and nothing at all afterwards.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() => _entries = kVectorLibraryEntries);
     });

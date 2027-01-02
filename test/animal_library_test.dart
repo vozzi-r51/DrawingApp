@@ -278,6 +278,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(theme: K3D.theme(), home: const VectorLibraryScreen()),
       );
+      // First frame: the screen + app bar. Second: the grid, composed in a
+      // post-frame callback (three pumps = belt and braces).
+      await tester.pump();
       await tester.pump();
       await tester.pump();
 

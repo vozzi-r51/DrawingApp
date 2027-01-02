@@ -5,18 +5,13 @@
 it has 13 skills and 3 games but no colouring page at all. This tool makes the
 four pages the bible asks for.
 
-Why a generator: every other page in the app is hand-drawn line art, and this
-one is *geometry* — straight edges, repeated angles, mathematically placed
-rings. Those are the one kind of illustration a script draws better than a
-human hand, and the pages stay editable: change a number, re-run, and the art
-follows. Nothing here is random; the mosaic jitter is a fixed seed.
+Why a generator: this island's content is *geometry* — straight edges,
+repeated angles, mathematically placed rings. Those are the one kind of
+illustration a script draws better than a human hand, and the pages stay
+editable: change a number, re-run, and the art follows. Nothing here is random.
 
-Output, matching the existing pages exactly:
-  * 1024 x 1024, pure black lines on white, 1-bit (same as the other 32),
-  * drawn at 4x and downsampled so the lines are smooth, then thresholded,
-  * lines 11-13 px wide at 1024 so a three-year-old's finger can hit a region
-    without crossing it, and no two separate shapes closer than ~24 px (a gap
-    thinner than the brush lets a bucket fill leak through).
+The house rules (line weight, gap size, output format, despeckling) live in
+`line_art.py`, shared with `make_space_pages.py`, so the two sets cannot drift.
 
 Writes `ci-assets/art/pages/<id>.png.b64` (single line, as the build expects).
 
@@ -25,108 +20,22 @@ Usage:  python3 tool/pages/make_pattern_pages.py [--preview DIR]
 
 from __future__ import annotations
 
-import base64
-import io
 import math
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-SIZE = 1024
-SCALE = 4  # drawn big, then downsampled
-CANVAS = SIZE * SCALE
-INK = 0
-PAPER = 255
-LINE = 12 * SCALE // 1  # 12 px at final size
-GAP = 26 * SCALE // 1  # the smallest space between two separate drawings
-
-
-# ---------------------------------------------------------------- helpers
-
-
-def blank() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    image = Image.new("L", (CANVAS, CANVAS), PAPER)
-    return image, ImageDraw.Draw(image)
-
-
-def polygon(draw: ImageDraw.ImageDraw, points, width=LINE):
-    """A closed outline, stroked at [width]. `polygon()` alone strokes 1 px,
-    which downsamples into a grey hairline — the one thing these pages must
-    not have."""
-    draw.line(
-        [(x * SCALE, y * SCALE) for x, y in points] + [(points[0][0] * SCALE, points[0][1] * SCALE)],
-        fill=INK,
-        width=width,
-        joint="curve",
-    )
-
-
-def line(draw: ImageDraw.ImageDraw, a, b, width=LINE):
-    draw.line([(a[0] * SCALE, a[1] * SCALE), (b[0] * SCALE, b[1] * SCALE)],
-              fill=INK, width=width)
-
-
-def circle(draw: ImageDraw.ImageDraw, centre, radius, width=LINE):
-    box = [
-        (centre[0] - radius) * SCALE,
-        (centre[1] - radius) * SCALE,
-        (centre[0] + radius) * SCALE,
-        (centre[1] + radius) * SCALE,
-    ]
-    draw.ellipse(box, outline=INK, width=width)
-
-
-MIN_REGION = 160  # px: anything smaller is an accident of two lines crossing
-
-
-def despeckle(bits: Image.Image) -> Image.Image:
-    """Close the pin-holes where two strokes cross.
-
-    Thresholding a downsampled drawing leaves one- or two-pixel white specks at
-    a few crossings. A child cannot fill them and they read as dirt on the page,
-    so every enclosed white area smaller than [MIN_REGION] becomes ink.
-    """
-    image = bits.convert("L")
-    width, height = image.size
-    pixels = image.load()
-    seen = bytearray(width * height)
-    for y in range(height):
-        for x in range(width):
-            if pixels[x, y] < 128 or seen[y * width + x]:
-                continue
-            stack = [(x, y)]
-            seen[y * width + x] = 1
-            region = [(x, y)]
-            touches_border = x in (0, width - 1) or y in (0, height - 1)
-            while stack:
-                cx, cy = stack.pop()
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = cx + dx, cy + dy
-                    if 0 <= nx < width and 0 <= ny < height:
-                        if pixels[nx, ny] > 128 and not seen[ny * width + nx]:
-                            seen[ny * width + nx] = 1
-                            stack.append((nx, ny))
-                            region.append((nx, ny))
-                            if nx in (0, width - 1) or ny in (0, height - 1):
-                                touches_border = True
-            if not touches_border and len(region) < MIN_REGION:
-                for px_, py_ in region:
-                    pixels[px_, py_] = INK
-    return image.point(lambda v: INK if v < 150 else PAPER, mode="L").convert("1")
-
-
-def save(image: Image.Image, path: str) -> None:
-    small = image.resize((SIZE, SIZE), Image.LANCZOS)
-    # Threshold back to pure line art: no grey, exactly like the other pages.
-    bits = despeckle(
-        small.point(lambda v: INK if v < 150 else PAPER, mode="L").convert("1"))
-    raw = io.BytesIO()
-    bits.save(raw, format="PNG", optimize=True)
-    data = raw.getvalue()
-    with open(path, "w", encoding="ascii") as handle:
-        handle.write(base64.b64encode(data).decode("ascii"))
-    print(f"{os.path.basename(path)}: {len(data)} bytes -> {len(data) * 4 // 3} base64")
+from line_art import (
+    LINE,
+    blank,
+    circle,
+    line,
+    page_dir,
+    polygon,
+    region_report,
+    write_page,
+)
 
 
 # ---------------------------------------------------------------- page 1
@@ -322,22 +231,14 @@ PAGES = {
 
 
 def main() -> int:
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.dirname(os.path.dirname(here))
-    out_dir = os.path.join(root, "ci-assets", "art", "pages")
-    preview = None
-    if "--preview" in sys.argv:
-        preview = sys.argv[sys.argv.index("--preview") + 1]
-        os.makedirs(preview, exist_ok=True)
-
+    out_dir, preview = page_dir(
+        sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None)
     for page_id, build in PAGES.items():
         image = build()
-        save(image, os.path.join(out_dir, f"{page_id}.png.b64"))
-        if preview:
-            small = image.resize((SIZE, SIZE), Image.LANCZOS)
-            bits = despeckle(small.point(lambda v: INK if v < 150 else PAPER,
-                                         mode="L").convert("1"))
-            bits.save(os.path.join(preview, f"{page_id}.png"))
+        write_page(page_id, image, out_dir, preview)
+        if "--report" in sys.argv:
+            count, smallest = region_report(image)
+            print(f"  {page_id}: {count} fillable regions, smallest {smallest} px")
     return 0
 
 

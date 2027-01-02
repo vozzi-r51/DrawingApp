@@ -5,7 +5,7 @@ Companion to [`ui-ux-blueprint.md`](ui-ux-blueprint.md) and [`design-system.md`]
 **Rule for this document:** every island states exactly what content exists **today** (verified in the
 repo) and what must be **created**. No island may imply content the app does not have.
 
-Content totals available today: **36 colouring pages**, **21 vector animal pages**, **50 Art Lab skills**,
+Content totals available today: **40 colouring pages**, **21 vector animal pages**, **50 Art Lab skills**,
 **10 games**, **4 stories (24 pages)**, **8 letters + 10 numbers**, **12 badges**, **5 characters**.
 
 Character roles (from `characters.dart`, verified): **Noor** colours & focus · **Coco** words & colours ·
@@ -247,7 +247,7 @@ one allowed above 720 ms (900 ms, once per entry).
 | **Guide** | **Haroon** (curiosity & letters) — in a little helmet, floating, asking "what if…". |
 | **Unlock** | Complete Storybook Land's third node. |
 | **Purpose** | imagination, contrast/light-dark colour work, the 3 space pages + imagination skills. |
-| **Honest content gap** | only 3 space pages exist. The island is carried by 6 Imagination skills + 1 game; it needs 3–4 new space pages to feel like a world. |
+| **Content** | Closed in code: **four new space pages** (`space-planet`, `space-satellite`, `space-lander`, `space-moon-stars`) from `tool/pages/make_space_pages.py` turn 3 pages into 7. The island is no longer carried by its skills. |
 
 **Environment.** L0 deep indigo sky with authored stars (no random noise). L1 the ringed planet, large,
 low contrast. L2 asteroids and a distant moon base. L3 the art platform: a floating deck with easels that
@@ -325,9 +325,9 @@ Exit = bulb dims. Flash must respect reduced-motion (dim only).
 | Nature Art Garden | scenery-beach, scenery-mountain, scenery-playground, sea-fish, sea-turtle | 5 |
 | Shape & Pattern Island | pattern-quilt, pattern-cogs, pattern-mandala, pattern-tiles | 4 |
 | Storybook Land | fairies-unicorn, fairy-dress | 2 |
-| Space Art Galaxy | space-rocket, space-astronaut, space-ufo | 3 |
+| Space Art Galaxy | space-rocket, space-planet, space-astronaut, space-satellite, space-ufo, space-lander, space-moon-stars | 7 |
 | Little Inventors Lab | machines-car, machines-tractor, machines-train, hero-flying, hero-robot, hero-superhero | 6 |
-| **Total** | | **36 ✔** |
+| **Total** | | **40 ✔** |
 
 ### 8.2 The 50 skills (8 groups)
 
@@ -396,7 +396,8 @@ scoreboard, kept next to the plan so the gaps are not lost.
 | Landmark silhouettes (procedural vector, one per island) | `lib/island_art.dart` |
 | Studio door always open, on the map and on every island | `lib/world_map_screen.dart`, tested |
 | Bilingual: island names, taglines, every new sentence | `lib/l10n.dart`, 16 keys |
-| Four Pattern colouring pages for Shape Island (the last honest content gap) | `tool/pages/make_pattern_pages.py` → `ci-assets/art/pages/pattern-*.png.b64`, registered in `lib/art_library.dart` |
+| Four Pattern colouring pages for Shape Island | `tool/pages/make_pattern_pages.py` → `ci-assets/art/pages/pattern-*.png.b64`, registered in `lib/art_library.dart` |
+| Four Space colouring pages for Space Art Galaxy (the last page-light island) | `tool/pages/make_space_pages.py` → `ci-assets/art/pages/space-*.png.b64` |
 
 **Not implemented, and why**
 
@@ -409,13 +410,21 @@ scoreboard, kept next to the plan so the gaps are not lost.
 | Space's 3 extra pages | Content work listed in §6; the galaxy still ships page-light (3 pages, 6 skills, 1 game). |
 | The linear adventure path retired | The map is additive for now — both entry points work, so nothing a child already learned disappears. |
 
-**The Pattern pages.** Four pages, drawn at 4x and downsampled to the same
-1024x1024 1-bit line art as the other 32, then despeckled: thresholding leaves
+**The generated pages (eight).** Four Pattern pages for Shape Island and four
+Space pages for the galaxy, drawn at 4x and downsampled to the same 1024x1024
+1-bit line art as the hand-drawn 32, then despeckled: thresholding leaves
 one-pixel holes where two strokes cross, which a child cannot fill and which
-read as dirt. Each page has 36-49 closed regions (a `pattern-quilt` triangle, a
-cog tooth, a mandala petal, a window tile), so a small hand can fill one thing
-and stop. `test/art_test.dart` checks every page - old and new - has a
-1024x1024 PNG in `ci-assets`.
+read as dirt. Each page has 16-49 closed regions (a quilt triangle, a cog tooth,
+a mandala petal, a window tile, a solar cell, a comet tail band), so a small
+hand can fill one thing and stop. Shared house rules live in
+`tool/pages/line_art.py`. `test/art_test.dart` checks every page - old and new -
+has a 1024x1024 PNG in `ci-assets`.
+
+Three rules the Space drafts taught, now encoded in the tool: a ring must be
+occluded by the planet it circles (two full ellipses read as a laser beam); a
+dish must be a closed cup, not an arc with a bar near it; and a five-point star
+smaller than about 46 px has a waist narrower than the stroke, so it blackens
+into a blob.
 
 **Verified in CI**
 

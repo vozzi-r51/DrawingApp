@@ -48,6 +48,13 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   Machines, Fruits & Food, Sea Life and Space (3-4 pages in every category). Thick black outlines on pure
   white, large fill-friendly regions, searchable, bilingual titles, and every
   page opens in the canvas with one-tap bucket fill.
+- **Vector Art Engine (new, prototype):** a hand-authored SVG baby elephant
+  with 37 regions (30 independently colourable) painted entirely from code —
+  no raster images, no image services, ~22 KB of source, crisp at any zoom.
+  Tap-to-fill with exact `Path.contains` hit-testing, palette plus any custom
+  colour, brush and eraser on their own layer, undo/redo, pinch-zoom and pan,
+  save/restore on the device and PNG export. The existing colouring pages are
+  untouched; see `docs/vector-engine.md`.
 - **Guided colouring** on every page: three gentle steps ("fill the big
   shapes", "now the small bits", "add your own touch") with the same 1-2-3
   bar as the games — a brush stroke and a bucket fill both count, finished

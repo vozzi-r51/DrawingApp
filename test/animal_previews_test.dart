@@ -25,6 +25,13 @@ void main() {
       final paths = RegExp(r'<path ').allMatches(svg).length;
       final tokens = numbers.allMatches(svg).length;
       digits.add('${recipe.id}:$paths:$tokens');
+      if (Platform.environment['PARITY_DETAIL'] == '1') {
+        final per = <String>[];
+        for (final m in RegExp(r'<path id="([^"]*)"[^>]*>').allMatches(svg)) {
+          per.add('${m.group(1)}=${numbers.allMatches(m.group(0)!).length}');
+        }
+        File('${dir.path}/${recipe.id}.tokens.txt').writeAsStringSync(per.join(';'));
+      }
     }
     // ignore: avoid_print
     print('PARITY_ALL ${digits.join(' ')}');

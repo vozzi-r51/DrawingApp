@@ -12,21 +12,22 @@ void main() {
     if (Platform.environment['DUMP_VECTOR_PREVIEWS'] != '1') return;
     final dir = Directory('build/vector-previews')..createSync(recursive: true);
     var total = 0;
-    final dLength = RegExp(r'd="([^"]*)"');
+    // A format-insensitive fingerprint of the geometry: how many regions and
+    // how many numbers each page is built from. CI publishes the totals as a
+    // run annotation, so the Dart composer can be checked against the reviewed
+    // Python artwork without downloading anything.
+    final numbers = RegExp(r'-?\d+(?:\.\d+)?');
+    final digits = <String>[];
     for (final recipe in kAnimalRecipes) {
       final svg = recipe.build();
       File('${dir.path}/${recipe.id}.svg').writeAsStringSync(svg);
       total += svg.length;
-      // One PARITY line per page: id, regions, and the summed length of all
-      // path data. CI turns these into annotations so the generated geometry
-      // can be compared with the reviewed artwork without downloading logs.
-      final paths = dLength.allMatches(svg).length;
-      final chars = dLength
-          .allMatches(svg)
-          .fold<int>(0, (a, m) => a + (m.group(1) ?? '').length);
-      // ignore: avoid_print
-      print('PARITY ${recipe.id} $paths $chars ${svg.length}');
+      final paths = RegExp(r'<path ').allMatches(svg).length;
+      final tokens = numbers.allMatches(svg).length;
+      digits.add('${recipe.id}:$paths:$tokens');
     }
+    // ignore: avoid_print
+    print('PARITY_ALL ${digits.join(' ')}');
     File('${dir.path}/index.txt').writeAsStringSync(
       'pages: ${kAnimalRecipes.length}\nbytes: $total\n',
     );

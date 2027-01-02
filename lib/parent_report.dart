@@ -23,7 +23,9 @@ class ParentReport extends StatelessWidget {
       animation: Listenable.merge([player, progress]),
       builder: (context, _) {
         final name = player.profile.name.trim();
-        final firstName = name.isEmpty ? 'your child' : name;
+        // A name typed in either script is inserted as-is; only the fallback
+        // needs translating.
+        final firstName = name.isEmpty ? t('parents.report.someChild') : name;
         final steps = kAdventure.length;
         final doneSteps = kAdventure
             .where((step) => player.isDone(step.id))
@@ -47,7 +49,7 @@ class ParentReport extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'What $firstName has finished',
+                      tIn('parents.report.title', {'name': firstName}),
                       style: const TextStyle(
                           fontSize: 17, fontWeight: FontWeight.w900),
                     ),
@@ -59,23 +61,32 @@ class ParentReport extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _Pill(emoji: '⭐', label: '$stars stars'),
-                  _Pill(emoji: '🎨', label: '$drawings drawings saved'),
+                  _Pill(
+                      emoji: '⭐',
+                      label: tIn('parents.report.stars', {'n': stars})),
+                  _Pill(
+                      emoji: '🎨',
+                      label: tIn('parents.report.drawings', {'n': drawings})),
                   _Pill(
                       emoji: '🧩',
-                      label: '$doneSteps of $steps first steps'),
+                      label: tIn('parents.report.steps',
+                          {'a': doneSteps, 'b': steps})),
                   _Pill(
                       emoji: '📖',
-                      label: '$storyPages of $totalStoryPages story pages'),
+                      label: tIn('parents.report.storyPages',
+                          {'a': storyPages, 'b': totalStoryPages})),
                   _Pill(
                       emoji: '✏️',
-                      label: '${skillsTouched.length} Art Lab skills tried'),
+                      label: tIn('parents.report.skills',
+                          {'n': skillsTouched.length})),
                   _Pill(
                       emoji: '🏅',
-                      label: '${skillsMastered.length} with 3 stars'),
+                      label: tIn('parents.report.mastered',
+                          {'n': skillsMastered.length})),
                   _Pill(
                       emoji: '🖍️',
-                      label: '${progress.pagesGuided} guided pages finished'),
+                      label: tIn('parents.report.guided',
+                          {'n': progress.pagesGuided})),
                 ],
               ),
               const SizedBox(height: 14),
@@ -133,8 +144,10 @@ class ParentReport extends StatelessWidget {
                             style: const TextStyle(fontSize: 14)),
                       ),
                       Text(
-                        '${progress.unlockedPage(story.id) + 1} / '
-                        '${story.pages.length} pages',
+                        tIn('parents.report.pages', {
+                          'a': progress.unlockedPage(story.id) + 1,
+                          'b': story.pages.length,
+                        }),
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w700),
                       ),
@@ -143,13 +156,9 @@ class ParentReport extends StatelessWidget {
                 ),
               const SizedBox(height: 12),
               Text(
-                doneSteps == 0 && stars == 0 && drawings == 0
-                    ? 'Nothing yet — open the app together and finish one '
-                        'first step. Every step is gentle, with no timer and '
-                        'no losing.'
-                    : 'Everything here is stored on this device only. '
-                        'Progress unlocks the next activity gently, and '
-                        'nothing is ever sent anywhere.',
+                t(doneSteps == 0 && stars == 0 && drawings == 0
+                    ? 'parents.report.empty'
+                    : 'parents.report.privacy'),
                 style: const TextStyle(fontSize: 12.5, color: K3D.inkSoft),
               ),
             ],

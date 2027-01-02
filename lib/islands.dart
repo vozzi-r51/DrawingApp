@@ -434,6 +434,35 @@ bool islandUnlocked(int index, ProgressStore progress) {
   return kIslands[index - 1].doneCount(progress) >= kIslandUnlockSteps;
 }
 
+/// Which island a home-screen nudge should open, given the section of the next
+/// unfinished adventure step.
+///
+/// Only sections whose content genuinely lives on an island are mapped:
+///
+///   * `colour` and `designs` are Colour Kingdom's pages and shelves;
+///   * `games` is the games shelf, which is a door on every island;
+///   * `stories` is Storybook Land;
+///   * `learn` is the blueprint letters of Little Inventors Lab.
+///
+/// `draw`, `skills` and `gallery` deliberately return null: drawing and the
+/// gallery are studio work that is never locked and belongs to no island, and
+/// the 50 Art Lab skills are spread across five islands. A wrong guess would
+/// send a child to a world that does not contain what they were promised.
+Island? islandForSection(String section) {
+  switch (section) {
+    case 'colour':
+    case 'designs':
+    case 'games':
+      return kIslands[0];
+    case 'stories':
+      return kIslands[4];
+    case 'learn':
+      return kIslands[6];
+    default:
+      return null;
+  }
+}
+
 /// How many islands are open right now.
 int openIslandCount(ProgressStore progress) {
   var open = 0;

@@ -172,8 +172,10 @@ class L10n {
     'island.colourPages': ['Colour pages', 'رنگ بھرنے کے صفحے'],
     'island.animalLibrary': ['Animal library', 'جانوروں کی لائبریری'],
     'island.everyFriend': ['Every friend tells a story here', 'یہاں ہر دوست کہانی سناتا ہے'],
-    'home.map': ['Explore the islands', 'ٹاپو دیکھو'],
-    'home.mapSub': [
+    'home.inWorld': ['in {island}', '{island} میں'],
+    'home.allDone': ['All done — pick anything!', 'سب مکمل — جو چاہو کرو!'],
+    'menu.islands': ['The islands', 'ٹاپو'],
+    'menu.islandsSub': [
       'Seven little worlds, each with its own path',
       'سات چھوٹی دنیائیں، ہر ایک کی اپنی راہ'
     ],

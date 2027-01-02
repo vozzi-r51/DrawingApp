@@ -8,6 +8,7 @@ import 'avatar_animation.dart';
 import 'characters.dart';
 import 'daily.dart';
 import 'designs_screen.dart';
+import 'island_screen.dart';
 import 'islands.dart';
 import 'world_map_screen.dart';
 import 'l10n.dart';
@@ -74,9 +75,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _DailyCard(onOpen: onOpen),
             const SizedBox(height: 16),
-            _AdventureCard(onOpen: onOpen),
-            const SizedBox(height: 16),
-            const _WorldMapCard(),
+            _TodayCard(onOpen: onOpen),
             const SizedBox(height: 16),
             GridView(
               gridDelegate: appGridDelegate(context,
@@ -132,6 +131,7 @@ class HomeScreen extends StatelessWidget {
                     titleKey: 'menu.gallery',
                     subKey: 'menu.gallerySub',
                     onOpen: onOpen),
+                const _IslandsTile(),
               ],
             ),
             const SizedBox(height: 14),
@@ -258,76 +258,126 @@ class _SpeechBubble extends StatelessWidget {
 }
 
 /// Today's unlocked adventure step + progress along the path.
-class _AdventureCard extends StatelessWidget {
-  const _AdventureCard({required this.onOpen});
+/// The one journey card on home.
+///
+/// This used to be two cards — "Today's adventure" with the 12-step path, and
+/// "Explore the islands" with the seven-world map — which meant a child met two
+/// progress bars and two vocabularies for the same app. There is now one card:
+/// the next thing to do, the world it belongs to, and that world's progress. When
+/// a step's world is still locked (stories before Storybook Land opens) or the
+/// step belongs to no island at all (drawing, the gallery), the card falls back
+/// to opening the activity itself, exactly as before.
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({required this.onOpen});
+
+  /// Opens a bottom-nav section — the fallback when no island owns this step.
   final void Function(String section) onOpen;
 
   @override
   Widget build(BuildContext context) {
     final store = PlayerStore.instance;
-    final next = store.nextStep;
-    return DepthCard(
-      colors: const [Color(0xFFEAF7FF), Color(0xFFDDEEFF)],
-      onTap: next == null ? null : () => onOpen(next.section),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final progress = ProgressStore.instance;
+    return AnimatedBuilder(
+      animation: Listenable.merge([store, progress]),
+      builder: (context, _) {
+        final next = store.nextStep;
+        final island = next == null ? null : islandForSection(next.section);
+        final islandIndex = island == null ? -1 : kIslands.indexOf(island);
+        final islandOpen = island != null && islandUnlocked(islandIndex, progress);
+        final world = islandOpen ? island!.name(isUrdu) : null;
+
+        void open() {
+          if (next == null) return;
+          if (islandOpen) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => IslandScreen(island: island!)),
+            );
+          } else {
+            onOpen(next.section);
+          }
+        }
+
+        return DepthCard(
+          colors: const [Color(0xFFEAF7FF), Color(0xFFDDEEFF)],
+          onTap: next == null ? null : open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(next?.emoji ?? '🏆', style: const TextStyle(fontSize: 26)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t('home.today'),
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: K3D.inkSoft)),
-                    Text(
-                      next == null
-                          ? (isUrdu ? 'سب مہمیں مکمل!' : 'All adventures done!')
-                          : next.title(isUrdu),
-                      style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: K3D.ink),
+              Row(
+                children: [
+                  Text(next?.emoji ?? '🏆', style: const TextStyle(fontSize: 26)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t('home.today'),
+                            style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: K3D.inkSoft)),
+                        Text(
+                          next == null
+                              ? t('home.allDone')
+                              : next.title(isUrdu),
+                          style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: K3D.ink),
+                        ),
+                        if (world != null)
+                          Text(
+                            tIn('home.inWorld', {'island': world}),
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: island!.accent),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
+                  if (next != null)
+                    const Icon(Icons.play_circle_fill_rounded,
+                        color: Color(0xFF3E8ED0), size: 34),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // One bar. When the step lives in a world it is that world's
+              // progress; otherwise it is the old path progress, because the
+              // step really is one of those twelve.
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: islandOpen
+                      ? island!.doneCount(progress) / island.length
+                      : store.pathProgress,
+                  minHeight: 10,
+                  backgroundColor: Colors.white,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                      islandOpen ? island!.accent : const Color(0xFF64B5F6)),
                 ),
               ),
-              if (next != null)
-                const Icon(Icons.play_circle_fill_rounded,
-                    color: Color(0xFF3E8ED0), size: 34),
+              const SizedBox(height: 6),
+              Text(
+                islandOpen
+                    ? tIn('island.progress', {
+                        'a': island!.doneCount(progress),
+                        'b': island.length,
+                      })
+                    : '${num3(store.finishedSteps)} / ${num3(store.totalSteps)}',
+                style: const TextStyle(fontSize: 13, color: K3D.inkSoft),
+              ),
             ],
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: store.pathProgress,
-              minHeight: 10,
-              backgroundColor: Colors.white,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(Color(0xFF64B5F6)),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${num3(store.finishedSteps)} / ${num3(store.totalSteps)}',
-            style: const TextStyle(fontSize: 13, color: K3D.inkSoft),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-/// The door to the seven islands. It is never locked and never gated behind a
-/// step: a child who wants a different world can always see what is waiting.
-class _WorldMapCard extends StatelessWidget {
-  const _WorldMapCard();
+/// The way into the map now that it is no longer a card of its own.
+class _IslandsTile extends StatelessWidget {
+  const _IslandsTile();
 
   @override
   Widget build(BuildContext context) {
@@ -336,64 +386,14 @@ class _WorldMapCard extends StatelessWidget {
       animation: progress,
       builder: (context, _) {
         final open = openIslandCount(progress);
-        return DepthCard(
-          colors: const [Color(0xFFF3FFF4), Color(0xFFE6FBEC)],
-          onTap: () => Navigator.of(context).push(
+        return _MenuTile(
+          section: 'islands',
+          emoji: '🗺️',
+          titleKey: 'menu.islands',
+          subKey: 'menu.islandsSub',
+          subText: tIn('map.openIslands', {'a': open, 'b': kIslands.length}),
+          onOpen: (_) => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const WorldMapScreen()),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 54,
-                height: 54,
-                child: Stack(
-                  children: [
-                    for (var i = 0; i < kIslands.length; i++)
-                      Positioned(
-                        left: (kIslands[i].spot.dx - 0.18) * 54,
-                        top: (kIslands[i].spot.dy - 0.18) * 54,
-                        child: Container(
-                          width: 13,
-                          height: 13,
-                          decoration: BoxDecoration(
-                            color: islandUnlocked(i, progress)
-                                ? kIslands[i].accent
-                                : const Color(0xFFD8D2C8),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t('home.map'),
-                        style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: K3D.ink)),
-                    Text(t('home.mapSub'),
-                        style: const TextStyle(
-                            fontSize: 12.5, color: K3D.inkSoft)),
-                    const SizedBox(height: 4),
-                    Text(
-                      tIn('map.openIslands',
-                          {'a': open, 'b': kIslands.length}),
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF3E8E5A)),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.explore_rounded,
-                  color: Color(0xFF3E8E5A), size: 30),
-            ],
           ),
         );
       },
@@ -409,17 +409,25 @@ class _MenuTile extends StatelessWidget {
     required this.titleKey,
     required this.subKey,
     required this.onOpen,
+    this.subText,
   });
 
   final String section;
   final String emoji;
   final String titleKey;
   final String subKey;
+
+  /// A subtitle computed at build time (islands open, for instance). When set
+  /// it wins over the static [subKey].
+  final String? subText;
   final void Function(String section) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final locked = !PlayerStore.instance.isUnlocked(section);
+    // The map is not an activity: a child can always look at the world, even
+    // before anything is unlocked (the doors inside stay as they are).
+    final locked =
+        section != 'islands' && !PlayerStore.instance.isUnlocked(section);
     final colors = K3D.colorsFor(section);
     return DepthCard(
       locked: locked,
@@ -452,7 +460,7 @@ class _MenuTile extends StatelessWidget {
                   fontSize: 17, fontWeight: FontWeight.w900, color: K3D.ink)),
           const SizedBox(height: 2),
           Text(
-            locked ? t('home.lockedHint') : t(subKey),
+            locked ? t('home.lockedHint') : (subText ?? t(subKey)),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 12.5, color: K3D.inkSoft),

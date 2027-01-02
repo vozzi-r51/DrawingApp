@@ -38,6 +38,7 @@ class K3D {
     'learn': [Color(0xFFFFC24B), Color(0xFF7FD8A2)],
     'gallery': [Color(0xFFF79AB8), Color(0xFFB79CF0)],
     'colour': [Color(0xFF7FD8A2), Color(0xFFFFC24B)],
+    'islands': [Color(0xFF7FD8A2), Color(0xFF3E8E5A)],
   };
 
   static List<Color> colorsFor(String id) =>

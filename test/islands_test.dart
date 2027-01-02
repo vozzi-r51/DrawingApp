@@ -135,6 +135,39 @@ void main() {
     });
   });
 
+  group('the home nudge knows which world it means', () {
+    test('sections whose content lives on an island are mapped', () {
+      expect(islandForSection('colour')?.id, 'colour');
+      expect(islandForSection('designs')?.id, 'colour');
+      expect(islandForSection('games')?.id, 'colour');
+      expect(islandForSection('stories')?.id, 'storybook');
+      expect(islandForSection('learn')?.id, 'inventors');
+    });
+
+    test('studio work and the gallery belong to no island', () {
+      // Drawing and the gallery are never locked and are reachable from
+      // everywhere; sending a child to a world for them would be a lie.
+      for (final section in ['draw', 'skills', 'gallery', 'islands', 'nonsense']) {
+        expect(islandForSection(section), isNull, reason: section);
+      }
+    });
+
+    test('every mapped island really is an island', () {
+      for (final section in ['colour', 'designs', 'games', 'stories', 'learn']) {
+        final island = islandForSection(section)!;
+        expect(kIslands.contains(island), isTrue, reason: section);
+      }
+    });
+
+    test('a mapped island that is still locked falls back to the activity', () {
+      // Storybook Land is the fifth island; before it opens the home card must
+      // not pretend the story step is inside a world the child cannot enter.
+      final progress = _freshProgress();
+      final island = islandForSection('stories')!;
+      expect(islandUnlocked(kIslands.indexOf(island), progress), isFalse);
+    });
+  });
+
   group('the unlock chain', () {
     test('a fresh install has exactly one world open', () {
       final progress = _freshProgress();

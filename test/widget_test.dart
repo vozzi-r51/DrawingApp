@@ -40,6 +40,13 @@ void main() {
     expect(find.text('Haroon'), findsWidgets);
     // The child's own name is greeted on home.
     expect(find.textContaining('Ayesha'), findsWidgets);
+    // One journey: a single "today" card, and the map as a tile rather than a
+    // second card with a second progress bar.
+    expect(find.text("Today's adventure"), findsOneWidget);
+    expect(find.text('Explore the islands'), findsNothing);
+    await tester.scrollUntilVisible(find.text('The islands'), 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('The islands'), findsOneWidget);
   });
 
   testWidgets('switching to Urdu shows Urdu UI right to left', (tester) async {

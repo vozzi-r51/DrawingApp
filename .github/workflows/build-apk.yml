@@ -100,7 +100,8 @@ jobs:
                       or 'Actual:' in line or 'Which:' in line
                       or 'EXCEPTION CAUGHT' in line
                       or 'Failed assertion' in line
-                      or 'overflowed' in line or 'Error:' in line):
+                      or 'overflowed' in line or 'Error:' in line
+                      or '(failed)' in line):
                   keep.append(line.strip())
                   # two following frames usually carry the widget/render name
                   keep.extend(l.strip() for l in lines[i + 1:i + 3])

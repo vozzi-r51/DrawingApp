@@ -188,10 +188,9 @@ class _AppButtonState extends State<AppButton> {
 
     Widget body;
     if (widget.loading) {
-      body = const PaperDots(
-        count: 3,
-        dot: 7,
-        colour: Palette.ink700,
+      body = const Center(
+        widthFactor: 1,
+        child: PaperDots(count: 3, dot: 7, colour: Palette.ink700),
       );
     } else {
       final glyph = widget.locked ? Icons.lock_rounded : widget.icon;
@@ -215,6 +214,9 @@ class _AppButtonState extends State<AppButton> {
           widget.trailing!,
         ],
       ];
+      // One flex row only: nesting a min-size Row inside another Row passes
+      // unbounded width down to the Flexible and trips "children have non-zero
+      // flex but incoming width constraints are unbounded".
       body = Row(
         mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -248,11 +250,7 @@ class _AppButtonState extends State<AppButton> {
                   ),
               ],
       ),
-      child: Row(
-        mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [body],
-      ),
+      child: body,
     );
 
     final content = Padding(

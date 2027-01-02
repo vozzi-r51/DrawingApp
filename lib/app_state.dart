@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'art_library.dart';
 import 'profile.dart';
 
 /// On-device settings and progress. Nothing leaves the device:
@@ -69,6 +70,12 @@ class ProgressStore extends ChangeNotifier {
   static final ProgressStore instance = ProgressStore._();
 
   final Map<String, int> skillStars = {};
+
+  /// Guided colouring: how many of the three steps each colouring page has
+  /// finished (0-3). Kept apart from [skillStars] so the Art Lab star
+  /// counts and the parent report stay honest.
+  final Map<String, int> pageSteps = {};
+
   final Map<String, int> storyPage = {}; // storyId -> unlocked page index
   final List<List<Map<String, dynamic>>> gallery = [];
 
@@ -113,6 +120,15 @@ class ProgressStore extends ChangeNotifier {
         // Ignore damaged star data; keep the rest.
       }
     }
+    final guided = _prefs!.getString('pageSteps');
+    if (guided != null) {
+      try {
+        (jsonDecode(guided) as Map<String, dynamic>)
+            .forEach((k, v) => pageSteps[k] = (v as num).toInt());
+      } catch (_) {
+        // Ignore damaged guided-step data; keep the rest.
+      }
+    }
     final stories = _prefs!.getString('storyPage');
     if (stories != null) {
       try {
@@ -145,6 +161,7 @@ class ProgressStore extends ChangeNotifier {
     _prefs = prefs;
     await prefs.setString('skillStars', jsonEncode(skillStars));
     await prefs.setString('storyPage', jsonEncode(storyPage));
+    await prefs.setString('pageSteps', jsonEncode(pageSteps));
     await prefs.setString('gallery', jsonEncode(gallery));
     if (dailyDate != null) await prefs.setString('dailyDate', dailyDate!);
     await prefs.setInt('dailyStreak', dailyStreak);
@@ -161,6 +178,22 @@ class ProgressStore extends ChangeNotifier {
   }
 
   int get totalStars => skillStars.values.fold(0, (a, b) => a + b);
+
+  /// Guided steps finished on one colouring page (0-3).
+  int stepsForPage(String pageId) => pageSteps[pageId] ?? 0;
+
+  /// Records one finished guided step on a page; a page never goes past
+  /// its three steps. Nothing is ever taken away.
+  Future<void> awardPageStep(String pageId) async {
+    final current = stepsForPage(pageId);
+    if (current < kGuidedColourSteps.length) pageSteps[pageId] = current + 1;
+    await _persist();
+    await PlayerStore.instance.complete('designs1');
+  }
+
+  /// Colouring pages the child has taken all the way through the guide.
+  int get pagesGuided =>
+      pageSteps.values.where((s) => s >= kGuidedColourSteps.length).length;
 
   int unlockedPage(String storyId) => storyPage[storyId] ?? 0;
 

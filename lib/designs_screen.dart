@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'app_state.dart';
 import 'art_library.dart';
+import 'audio_service.dart';
 import 'drawing_canvas.dart';
 import 'home.dart';
 import 'l10n.dart';
 import 'theme3d.dart';
+import 'ui_strings.dart';
 
 /// Browse the new artwork: real, hand-drawn colouring pages with thick
 /// outlines and large fill-friendly regions. Tap one to open it in the
@@ -161,27 +164,155 @@ class _PageCard extends StatelessWidget {
 
 /// One colouring page opened in the canvas: bucket fill any region,
 /// draw, stamp and save to the gallery.
-class PageColouringScreen extends StatelessWidget {
+///
+/// Guided colouring is on by default: three gentle steps ("fill the big
+/// shapes", "now the small bits", "add your own touch") with the same
+/// 1-2-3 bar as the games. Any paint action counts — a brush stroke or a
+/// bucket fill — and the guide is only ever a help: a child can switch it
+/// off with the lamp button and colour freely, and a page never loses a
+/// finished step.
+class PageColouringScreen extends StatefulWidget {
   const PageColouringScreen({super.key, required this.page});
 
   final ColouringPage page;
 
   @override
+  State<PageColouringScreen> createState() => _PageColouringScreenState();
+}
+
+class _PageColouringScreenState extends State<PageColouringScreen> {
+  /// 1-based guided step, starting where the saved steps left off.
+  late int _step;
+
+  /// Every paint action on this page: a stroke, a stamp or a fill.
+  int _touches = 0;
+
+  late bool _finished;
+  bool _guideOn = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final done = ProgressStore.instance.stepsForPage(widget.page.id);
+    _finished = done >= kGuidedColourSteps.length;
+    _step = _finished ? kGuidedColourSteps.length : done + 1;
+  }
+
+  String get _caption => isUrdu
+      ? 'مرحلہ ${num3(_step)} از ${num3(kGuidedColourSteps.length)}'
+      : 'Step $_step of ${kGuidedColourSteps.length}';
+
+  String get _prompt => isUrdu
+      ? kGuidedColourSteps[_step - 1].$2
+      : kGuidedColourSteps[_step - 1].$1;
+
+  String get _allDoneLine => isUrdu
+      ? 'تینوں مرحلے مکمل! گیلری میں محفوظ کرو 🌟'
+      : 'All three steps done! Save it in the gallery 🌟';
+
+  String get _nextStepLine => isUrdu
+      ? 'مرحلہ ${num3(_step)}! شاباش 🎉'
+      : 'Step $_step! Well done 🎉';
+
+  void _toast(String line) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(line)),
+    );
+  }
+
+  /// One paint action happened. Steps are never failed, they just wait.
+  void _onTouch() {
+    if (!_guideOn) return;
+    final touches = _touches + 1;
+    setState(() => _touches = touches);
+    if (_finished) return;
+    if (touches < kGuidedColourTouches[_step - 1]) return;
+
+    final wasLast = _step >= kGuidedColourSteps.length;
+    ProgressStore.instance.awardPageStep(widget.page.id);
+    AudioService.instance.praise('zimal');
+    setState(() {
+      if (wasLast) {
+        _finished = true;
+      } else {
+        _step += 1;
+      }
+    });
+    _toast(_finished ? _allDoneLine : _nextStepLine);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final category = artCategoryById(page.categoryId);
+    final category = artCategoryById(widget.page.categoryId);
+    final need = kGuidedColourTouches[_step - 1];
+    final shown = _touches > need ? need : _touches;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: Text(page.title(isUrdu))),
+      appBar: AppBar(
+        title: Text(widget.page.title(isUrdu)),
+        actions: [
+          IconButton(
+            tooltip: ui('Guide'),
+            onPressed: () => setState(() => _guideOn = !_guideOn),
+            icon: Icon(
+              _guideOn ? Icons.lightbulb : Icons.lightbulb_outline,
+              color: _guideOn ? K3D.mango : null,
+            ),
+          ),
+        ],
+      ),
       body: Screen3D(
         accent: category.id,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.only(top: kToolbarHeight + 8),
-            child: DrawingCanvas(
-              backgroundAsset: page.asset,
-              voiceCharacter: 'zimal',
-              showStamps: false,
-              saveLabel: t('common.save'),
+            child: Column(
+              children: [
+                if (_guideOn) ...[
+                  ThreeStepBar(
+                    current:
+                        _finished ? kGuidedColourSteps.length + 1 : _step,
+                    count: kGuidedColourSteps.length,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+                    child: Column(
+                      children: [
+                        Text(
+                          _finished ? _allDoneLine : _caption,
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _prompt,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                        if (!_finished) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            '🖌️ ${num3(shown)} / ${num3(need)}',
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                Expanded(
+                  child: DrawingCanvas(
+                    backgroundAsset: widget.page.asset,
+                    voiceCharacter: 'zimal',
+                    showStamps: false,
+                    saveLabel: t('common.save'),
+                    onTouch: _onTouch,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

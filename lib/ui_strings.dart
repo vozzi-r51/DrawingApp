@@ -146,6 +146,7 @@ const Map<String, String> kUrduUi = {
   'Imagination': 'خیال',
   'Storytelling': 'کہانی',
   'Art Lab': 'آرٹ لیب',
+  'Guide': 'رہنمائی',
   'Shapes': 'شکلیں',
 };
 

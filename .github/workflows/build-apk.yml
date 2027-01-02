@@ -109,14 +109,23 @@ jobs:
           exit $ANALYZE
 
       - name: Test
-        timeout-minutes: 20
+        timeout-minutes: 16
         run: |
           set +e
-          # Streamed AND captured: a hang is visible while it happens, and a
-          # failure still has a file to mine for evidence.
-          flutter test --reporter expanded --timeout 60s 2>&1 | tee test.log
+          # Streamed AND captured. The outer `timeout` is the watchdog: if the
+          # suite hangs, the last line of test.log names the test that hung,
+          # and it is published as an annotation instead of being lost with the
+          # job. (The sandbox cannot download runner logs, so the annotation is
+          # the only way this evidence reaches me.)
+          timeout --signal=INT 540 flutter test --reporter expanded --timeout 60s 2>&1 | tee test.log
           TEST=${PIPESTATUS[0]}
           echo "test exit: $TEST"
+          if [ $TEST -eq 124 ]; then
+            tail -6 test.log | while IFS= read -r line; do
+              echo "::error::hung: $line"
+            done
+            exit 1
+          fi
           if [ $TEST -ne 0 ]; then
             # GitHub keeps only ten annotations per run, so the useful evidence
             # is packed into ONE escaped annotation instead of thirty small

@@ -317,3 +317,17 @@ List<ColouringPage> get kQuickPages =>
 
 /// How many pages exist (shown on the home card).
 int get totalColouringPages => kColouringPages.length;
+
+/// Guided colouring: three gentle steps that any page can follow, so a
+/// child who does not know where to start still has a way in. Each entry
+/// is (English, اردو).
+const List<(String, String)> kGuidedColourSteps = [
+  ('Fill the big shapes first.', 'پہلے بڑی شکلیں بھرو۔'),
+  ('Now the small bits.', 'اب ننھے حصے بھرو۔'),
+  ('Add your own touch: dots, lines or a sky.', 'اپنا کچھ شامل کرو: نقطے، لکیریں یا آسمان۔'),
+];
+
+/// Paint actions (a brush stroke or a bucket fill, both count the same)
+/// needed to finish each guided step — a little more each time, never a
+/// test: three fills is a few seconds of tapping.
+const List<int> kGuidedColourTouches = [3, 6, 10];

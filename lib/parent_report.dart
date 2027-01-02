@@ -74,6 +74,9 @@ class ParentReport extends StatelessWidget {
                   _Pill(
                       emoji: '🏅',
                       label: '${skillsMastered.length} with 3 stars'),
+                  _Pill(
+                      emoji: '🖍️',
+                      label: '${progress.pagesGuided} guided pages finished'),
                 ],
               ),
               const SizedBox(height: 14),

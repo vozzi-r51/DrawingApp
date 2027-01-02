@@ -48,6 +48,11 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   Machines, Fruits & Food, Sea Life and Space (3-4 pages in every category). Thick black outlines on pure
   white, large fill-friendly regions, searchable, bilingual titles, and every
   page opens in the canvas with one-tap bucket fill.
+- **Guided colouring** on every page: three gentle steps ("fill the big
+  shapes", "now the small bits", "add your own touch") with the same 1-2-3
+  bar as the games — a brush stroke and a bucket fill both count, finished
+  steps are remembered on the device, and one lamp tap switches the guide
+  off for free colouring
 - **Quick Colour** uses the same canvas: four very simple first pages
   (apple, fish, house, flower) for the littlest artists
 - 50 drawing/colouring skills, **each with three gentle steps** (the skill's own

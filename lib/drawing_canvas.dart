@@ -38,6 +38,7 @@ class DrawingCanvas extends StatefulWidget {
     this.outlinePainter,
     this.voiceCharacter = 'noor',
     this.onStrokeCount,
+    this.onTouch,
     this.showStamps = true,
     this.saveLabel = 'Save',
     this.backgroundAsset,
@@ -51,6 +52,11 @@ class DrawingCanvas extends StatefulWidget {
 
   /// Called with total drawn points — used for story coverage checks.
   final void Function(int totalPoints, int strokeCount)? onStrokeCount;
+
+  /// Called once for every paint action — a new stroke, a stamp or a bucket
+  /// fill. The guided colouring steps use this so that filling with the
+  /// bucket and drawing with the brush count exactly the same.
+  final VoidCallback? onTouch;
 
   final bool showStamps;
   final String saveLabel;
@@ -182,6 +188,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
         strokes.clear();
       });
       _notify();
+      widget.onTouch?.call();
       AudioService.instance.say(widget.voiceCharacter, 'fill');
     } catch (_) {
       // Filling is a bonus: if this device cannot rasterise, keep drawing.
@@ -254,6 +261,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       AudioService.instance.praise(widget.voiceCharacter);
     }
     _notify();
+    widget.onTouch?.call();
   }
 
   void _move(Offset point) {

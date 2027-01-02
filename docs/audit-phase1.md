@@ -27,6 +27,12 @@ Both defects pass the existing test suite (98 tests green on CI). That is itself
 the suite tests the *mechanism* (`complete('colour1')` called directly in a test) but never the
 *reachability* (does the app ever call it?).
 
+**Phase 2 progress (2027-01-01):** ✅ **P0-1 fixed** and ✅ **P0-2 fixed**, both merged to `main`
+with tests (PRs #21, #22) — Quick Colour now finishes `colour1` (and bucket fills count), and a save
+flattens the canvas to one PNG, so the gallery shows exactly what the child saw. P1-14 (CI) is fixed
+next: pull requests are validated and a release build can no longer fail silently. Everything else in
+this register is unchanged and still stands.
+
 **Severity summary**
 
 | Severity | Count | Examples |
@@ -268,8 +274,8 @@ feeds hand-written stroke JSON straight into `GalleryPainter`.
 
 | ID | Defect | Where | Impact | Fix sketch |
 | --- | --- | --- | --- | --- |
-| P0-1 | Adventure step `colour1` is never completed; navigation gates on `isUnlocked` | `profile.dart:52-58` (step), `drawing_canvas.dart:244-247` (a colouring page completes `designs1`, never `colour1`), `main.dart:139-142` and `:267-275` (gates), no completion site anywhere | Designs/Games/Gallery tabs locked forever; Stories/Skills/Learn unreachable from Home; adventure card stuck; "whole adventure" badge impossible; daily tasks frequently point at locked sections | Either complete `colour1` when a `quick` page is painted, or remove `colour1` from `kAdventure`; then gate on the **step's own section**, not on prefix-completeness |
-| P0-2 | Gallery save drops the fill layer and all pre-fill strokes | `drawing_canvas.dart:186-190`, `:232-240`; `app_state.dart:208-214` | Saved art is blank/missing parts; the child's finished picture is lost | Save the fill layer (as regions) or flatten to PNG on save; both keep "what you see is what you save" |
+| P0-1 ✅ **fixed (#21)** | Adventure step `colour1` is never completed; navigation gates on `isUnlocked` | `profile.dart:52-58` (step), `drawing_canvas.dart:244-247` (a colouring page completes `designs1`, never `colour1`), `main.dart:139-142` and `:267-275` (gates), no completion site anywhere | Designs/Games/Gallery tabs locked forever; Stories/Skills/Learn unreachable from Home; adventure card stuck; "whole adventure" badge impossible; daily tasks frequently point at locked sections | Either complete `colour1` when a `quick` page is painted, or remove `colour1` from `kAdventure`; then gate on the **step's own section**, not on prefix-completeness |
+| P0-2 ✅ **fixed (#22)** | Gallery save drops the fill layer and all pre-fill strokes | `drawing_canvas.dart:186-190`, `:232-240`; `app_state.dart:208-214` | Saved art is blank/missing parts; the child's finished picture is lost | Save the fill layer (as regions) or flatten to PNG on save; both keep "what you see is what you save" |
 
 ### P1
 
@@ -286,7 +292,7 @@ feeds hand-written stroke JSON straight into `GalleryPainter`.
 | P1-11 | iOS target is a stub: 4 files, no `Runner.xcodeproj`, no `Info.plist`, no `Podfile`, no icon images | `ios/` | "Android and iPhone from one codebase" is not true; no iPhone build is possible |
 | P1-12 | Web manifest points at 4 icons that do not exist | `web/manifest.json` | PWA install shows no icon / 404s |
 | P1-13 | Release APK is signed with the **debug** key; `applicationId` is still the template placeholder | `android/app/build.gradle.kts:18`, `:34-36` | Cannot be published to Play; upgrade path impossible (different signing identity = new app) |
-| P1-14 | CI runs only on `push: [main]` and `workflow_dispatch`; release build and APK verification are `continue-on-error` | `.github/workflows/build-apk.yml:3-5`, `:108`, `:115` | PRs merge unvalidated; a broken release build looks green |
+| P1-14 ✅ **fixed (#23)** | CI runs only on `push: [main]` and `workflow_dispatch`; release build and APK verification are `continue-on-error` | `.github/workflows/build-apk.yml:3-5`, `:108`, `:115` | PRs merge unvalidated; a broken release build looks green |
 
 ### P2 (selected, full list in §9)
 

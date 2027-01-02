@@ -87,6 +87,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('settings-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    // Two digits, because the answer is two digits (6 + 7): a single digit is
+    // an unfinished answer, not a wrong one, and must not scold the parent.
+    await tester.tap(find.widgetWithText(TextButton, '1'));
+    await tester.pump();
     await tester.tap(find.widgetWithText(TextButton, '9'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

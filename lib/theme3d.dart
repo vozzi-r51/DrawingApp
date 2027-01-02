@@ -368,3 +368,59 @@ class Icon3D extends StatelessWidget {
     );
   }
 }
+
+/// The shared 1-2-3 progress bar (games' levels and Art Lab's steps).
+/// Done dots turn mint with a tick, the current one is a wide amber pill,
+/// the ones still to come stay white. Tapping is deliberately disabled —
+/// steps are earned, never chosen.
+class ThreeStepBar extends StatelessWidget {
+  const ThreeStepBar({
+    super.key,
+    required this.current,
+    this.count = 3,
+  });
+
+  /// 1-based number of the step the child is on.
+  final int current;
+
+  /// How many dots to draw.
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 1; i <= count; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: i == current ? 34 : 22,
+              height: 22,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: i < current
+                    ? K3D.mint
+                    : i == current
+                        ? K3D.mango
+                        : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: K3D.depth(blur: 8, y: 3),
+              ),
+              child: Text(
+                i < current ? '✓' : '$i',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: i == current ? Colors.white : K3D.ink,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -151,15 +151,22 @@ void main() {
 
   group('16. every translated string is really translated', () {
     test('no ui() key is missing its Urdu line', () {
+      // Adjacent literals are one string to Dart, so a call written across
+      // two lines (`ui('one ' 'two')`) must be read as one key — otherwise the
+      // very strings most likely to be forgotten are the ones the gate skips.
+      final call = RegExp(r"\bui\(\s*((?:'(?:[^'\\]|\\.)*'\s*)+)\)");
+      final piece = RegExp(r"'((?:[^'\\]|\\.)*)'");
       final used = <String>{};
       for (final file in Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'))) {
         final source = file.readAsStringSync();
-        for (final match
-            in RegExp(r"\bui\('([^']*)'\)").allMatches(source)) {
-          used.add(match.group(1)!);
+        for (final match in call.allMatches(source)) {
+          used.add(piece
+              .allMatches(match.group(1)!)
+              .map((p) => p.group(1)!)
+              .join());
         }
       }
       final missing =

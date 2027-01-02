@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'audio_service.dart';
 import 'characters.dart';
+import 'device_check_screen.dart';
 import 'home.dart';
 import 'l10n.dart';
 import 'parent_report.dart';
@@ -527,6 +528,23 @@ class ParentSettingsScreen extends StatelessWidget {
                     );
                   }),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // The release check: five things that only a real phone can answer.
+          Card(
+            color: const Color(0xFFEFF7F1),
+            child: ListTile(
+              leading: const Icon(Icons.fact_check_rounded,
+                  color: Color(0xFF2E9E5B)),
+              title: Text(t('parents.checkDevice'),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(t('parents.checkDeviceSub')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                    builder: (_) => const DeviceCheckScreen()),
               ),
             ),
           ),

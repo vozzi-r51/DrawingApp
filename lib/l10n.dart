@@ -116,6 +116,15 @@ class L10n {
     'parents.talk': ['How much they talk', 'کتنی بات کریں'],
     'parents.profile': ['Child profile (stays on device)', 'بچے کی پروفائل (اسی موبائل میں)'],
     'parents.reset': ['Reset progress', 'پیش رفت صاف کریں'],
+    'parents.deviceCheck': ['Check this device', 'اس موبائل کو جانچو'],
+    'parents.checkDevice': [
+      'Run the release check',
+      'ریلیز کی جانچ چلاؤ'
+    ],
+    'parents.checkDeviceSub': [
+      'Fonts, pictures, sound and filling, on this phone',
+      'فونٹ، تصویریں، آواز اور رنگ بھرنا، اسی موبائل پر'
+    ],
     'parents.english': ['English', 'English'],
     'parents.urdu': ['Urdu', 'اردو'],
   };

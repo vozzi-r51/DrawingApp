@@ -19,6 +19,21 @@ const Map<String, String> kUrduUi = {
   // Shared chrome
   'Games': 'کھیل',
   // Canvas tools (announced by a screen reader) that had no Urdu label.
+  // Device check (parent area)
+  'Fonts': 'فونٹ',
+  'Picture folder': 'تصویروں کا فولڈر',
+  'Saved settings': 'محفوظ ترتیبات',
+  'Sound': 'آواز',
+  'Bucket fill': 'رنگ بھرنا',
+  'Run again': 'دوبارہ چلاؤ',
+  'All good on this device.': 'اس موبائل پر سب ٹھیک ہے۔',
+  'Something above failed — that build is not ready.':
+      'اوپر کوئی چیز ناکام ہوئی — یہ بلڈ تیار نہیں۔',
+  'This checks the parts of a release build that fail '
+          'silently: fonts, the picture folder, saved settings, '
+          'sound and the bucket fill. Nothing is sent anywhere.':
+      'یہ اُن چیزوں کی جانچ کرتا ہے جو خاموشی سے خراب ہو سکتی ہیں: فونٹ، تصویروں کا '
+          'فولڈر، محفوظ ترتیبات، آواز اور رنگ بھرنا۔ کچھ بھی باہر نہیں جاتا۔',
   'First steps': 'پہلے قدم',
   'done': 'مکمل',
   'Stories': 'کہانیاں',

@@ -13,7 +13,12 @@ import 'package:kids_drawing/diagnostics.dart';
 /// be written — fails silently and only on a phone. These tests prove the
 /// *check* is honest: it reports what happened, it never hangs, and one broken
 /// probe does not hide the others.
-Future<ByteData> _fontBytes(String key) async {
+/// Every font present: a healthy build.
+Future<ByteData> _allFonts(String key) async => ByteData(4096);
+
+/// The exact failure this check exists for: a font the theme asks for is not
+/// inside the package.
+Future<ByteData> _missingNastaliq(String key) async {
   if (key.contains('NotoNastaliqUrdu')) {
     throw StateError('$key is not in the bundle');
   }
@@ -30,7 +35,7 @@ void main() {
   group('the check reports what really happened', () {
     test('a healthy device gets five ticks', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _allFonts,
         storage: () async => true,
         audio: () async {},
         preferences: () async => true,
@@ -47,7 +52,7 @@ void main() {
 
     test('a font missing from the bundle is a failure, named', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _missingNastaliq,
         storage: () async => true,
         audio: () async {},
         preferences: () async => true,
@@ -61,7 +66,7 @@ void main() {
 
     test('one broken plugin does not hide the others', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _allFonts,
         storage: () async => true,
         audio: () async => throw StateError('no audio plugin'),
         preferences: () async => true,
@@ -75,7 +80,7 @@ void main() {
 
     test('a probe that never answers is a failure, not a spinner', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _allFonts,
         storage: () => Completer<bool>().future, // never completes
         audio: () async {},
         preferences: () async => true,
@@ -89,7 +94,7 @@ void main() {
 
     test('a folder that cannot be written is a failure', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _allFonts,
         storage: () async => false,
         audio: () async {},
         preferences: () async => true,
@@ -101,7 +106,7 @@ void main() {
 
     test('the bucket fill really runs on a background isolate', () async {
       final results = await DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _allFonts,
         storage: () async => true,
         audio: () async {},
         preferences: () async => true,
@@ -119,7 +124,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       final check = DeviceCheck(
-        loadAsset: _fontBytes,
+        loadAsset: _missingNastaliq,
         storage: () async => true,
         audio: () async {},
         preferences: () async => true,

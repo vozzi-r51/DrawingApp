@@ -148,8 +148,9 @@ jobs:
           # closing line carries the real case count, and the run page is the
           # only place the number can survive (runner logs are not readable
           # from here). A 9-second "success" with no count proves nothing.
-          grep -o 'All tests passed!.*' test.log | tail -1 \
-            | sed 's/^/::notice::/' || echo "::notice::no test summary line"
+          grep 'All tests passed' test.log | tail -1 \
+            | sed 's/^[0-9:]* *//; s/^/::notice::tests /' \
+            || echo "::notice::no test summary line"
 
       - name: Build debug APK
         run: |

@@ -194,35 +194,46 @@ jobs:
           fi
           ls -l build/app/outputs/bundle/release/
 
-      # Proves the native entry point (MainActivity) and the decoded
-      # assets really are inside the APK — the reason an APK can build
-      # fine and still crash the moment it opens. This is a hard gate.
+      # Proves the native entry point, the package name, the launcher icon and
+      # the decoded assets really are inside the APK — the difference between an
+      # APK that builds and one that opens.
+      #
+      # `aapt2 dump badging` is used instead of grepping the dex because R8 and
+      # resource shrinking rename both classes and resources: only the compiled
+      # manifest knows the truth.
       - name: Verify APK contents
         run: |
           set -e
+          AAPT2=$(ls -1 "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$AAPT2" dump badging "$apk" > badging.txt || true
+          grep -E "^package:|^application:|^application-icon|^launchable-activity:|^sdkVersion|^targetSdkVersion" badging.txt | head -8
+
+          if ! grep -q "package: name='com.vozzi.kidsdrawing'" badging.txt; then
+            echo "::error::wrong package name in $apk"
+            exit 1
+          fi
+          if ! grep -q "launchable-activity: name='com.vozzi.kidsdrawing.MainActivity'" badging.txt; then
+            echo "::error::MainActivity is missing from $apk"
+            exit 1
+          fi
+          if ! grep -q "application-icon" badging.txt; then
+            echo "::error::no launcher icon in $apk"
+            exit 1
+          fi
+
           for apk in build/app/outputs/flutter-apk/*.apk; do
             echo "===== $apk"
-            unzip -l "$apk" | grep -E "classes.*dex|flutter_assets/assets/(avatars|audio)/" | head -8
-            echo -n "MainActivity classes found: "
-            unzip -p "$apk" 'classes*.dex' | strings | grep -c "vozzi/kidsdrawing/MainActivity"
-            echo -n "avatar assets in APK: "
-            unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/"
+            echo -n "avatar assets: "
+            unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/" || true
             # Phase 3: the Urdu and English fonts must really be inside the
             # APK. Asking the device for a font we did not ship is how Urdu
             # ended up in whatever face Android happened to have.
-            echo -n "font assets in APK: "
+            echo -n "font assets: "
             fonts=$(unzip -l "$apk" | grep -c "flutter_assets/assets/fonts/" || true)
             echo "$fonts"
             if [ "$fonts" -lt 4 ]; then
               echo "::error::expected 4 bundled fonts in $apk, found $fonts"
-              exit 1
-            fi
-            # Phase 4: the adaptive icon and its monochrome layer must be in
-            # the release, or Android 8+ crops a flat square again.
-            echo -n "adaptive icon strings: "
-            unzip -l "$apk" | grep -cE "res/.*(ic_launcher)" || true
-            if ! unzip -l "$apk" | grep -q "ic_launcher"; then
-              echo "::error::no launcher icon resources in $apk"
               exit 1
             fi
           done

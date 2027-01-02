@@ -2,4 +2,5 @@
 <resources>
     <!-- Warm cream, the same paper the app draws on. -->
     <color name="ic_launcher_background">#FFF3E0</color>
+    <color name="splash_background">#FFF6E9</color>
 </resources>

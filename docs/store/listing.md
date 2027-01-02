@@ -1,3 +1,8 @@
+<!-- PRE-v2 DRAFT. The product was replaced in P1 (docs/audit-v2.md): the
+     listing below still describes skills, games, stories, avatars, voices and
+     landscape. Do not paste it into Play Console. It is re-cut in P5, together
+     with the screenshots, which must now be PORTRAIT. -->
+
 # Play Store listing — text and assets
 
 Copy-paste material for the Play Console. Everything here is true of the

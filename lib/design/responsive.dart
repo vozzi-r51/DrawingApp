@@ -4,25 +4,24 @@ import 'tokens.dart';
 
 export 'tokens.dart';
 
-/// Landscape-first responsive rules (see `docs/design-system.md` §9.1).
+/// Portrait responsive rules.
 ///
-/// The app is held sideways, so breakpoints are chosen on the **shortest
-/// side**: a 1280×720 phone and a 1024×600 tablet then behave relative to
-/// their height, which is what actually limits how much fits on screen.
+/// The app is held upright (R2), so the width is what decides how many cards
+/// fit across a phone: 360 dp gives two, a small tablet gives three.
 ///
 /// Every rule here is a pure function of [Size] with a thin `BuildContext`
 /// wrapper, so layout maths is unit-testable without mounting a widget tree.
 enum Breakpoint {
-  /// < 360 dp shortest side — small phone in landscape.
+  /// < 360 dp wide — a small phone.
   compact,
 
-  /// 360–599 dp — ordinary phone in landscape (640×360, 800×480 …).
+  /// 360–599 dp wide — an ordinary phone (360×740, 400×800 …).
   phone,
 
-  /// 600–899 dp — small tablet (1024×600).
+  /// 600–899 dp — a small tablet held upright.
   tablet,
 
-  /// ≥ 900 dp — large tablet (1280×800 and up).
+  /// ≥ 900 dp — a large tablet upright.
   large,
 }
 
@@ -106,65 +105,8 @@ SliverGridDelegate appGridDelegate(
       gutter: gutter,
     );
 
-/// Below this height a landscape frame is too short for the tall furniture
-/// (labels under every nav icon, generous header blocks, 24 dp of padding).
-const double kCompactHeightLimit = 420;
-
-bool isCompactHeightForSize(Size size) => size.height < kCompactHeightLimit;
-
-bool isCompactHeight(BuildContext context) =>
-    isCompactHeightForSize(MediaQuery.sizeOf(context));
-
-/// Bottom navigation height: 64 normally, 60 in a short frame.
-double navBarHeightForSize(Size size) =>
-    isCompactHeightForSize(size) ? 60 : 64;
-
-double navBarHeight(BuildContext context) =>
-    navBarHeightForSize(MediaQuery.sizeOf(context));
-
 /// Touch targets: ≥ 48 dp absolute, ≥ 56 dp for anything tapped repeatedly
-/// (children miss small targets, especially mid-gesture).
+/// (children miss small targets, especially mid-gesture). The primary doors on
+/// Home are far bigger still — they are the whole card.
 const double kMinTapTarget = 48;
 const double kChildTapTarget = 56;
-
-/// A screen-filling layout that never overflows a short landscape frame:
-/// optional fixed [header], then either a flexing content area or a scroller.
-class LandscapeColumn extends StatelessWidget {
-  const LandscapeColumn({
-    super.key,
-    required this.children,
-    this.header,
-    this.padding,
-    this.scrollable = false,
-  });
-
-  /// Fixed-height furniture above the content (character header, ribbon …).
-  final Widget? header;
-
-  /// Typically a single `Expanded` grid or list.
-  final List<Widget> children;
-
-  final EdgeInsetsGeometry? padding;
-
-  /// When true the children scroll; the safe default for screens that are not
-  /// just one grid.
-  final bool scrollable;
-
-  @override
-  Widget build(BuildContext context) {
-    final insets = padding ?? screenInsets(context);
-    final body = scrollable
-        ? ListView(padding: insets, children: children)
-        : Padding(
-            padding: insets,
-            child: Column(children: children),
-          );
-    if (header == null) return body;
-    return Column(
-      children: [
-        header!,
-        Expanded(child: body),
-      ],
-    );
-  }
-}

@@ -8,8 +8,8 @@ import 'buttons.dart';
 /// (design-system §5.2).
 ///
 /// Slides in over 260 ms `easeOutCubic`. Height is capped so the sheet never
-/// swallows a short landscape frame: 76 % of the height by default, 38 % when
-/// it only has a title and one line.
+/// swallows the screen: 76 % of the height by default, 38 % when it only has a
+/// title and one line.
 class PaperSheet extends StatelessWidget {
   const PaperSheet({
     super.key,

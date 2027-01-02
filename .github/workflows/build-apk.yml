@@ -89,7 +89,11 @@ jobs:
 
       # Analyse + test, and re-print any failure as a GitHub annotation so
       # the exact compile/test error is visible on the run page.
-      - name: Analyze and test
+      # Analyze and test are separate steps on purpose: when the old combined
+      # step hung, the log was inside a redirected file and told us nothing.
+      # A hang now fails in minutes and names the test.
+      - name: Analyze
+        timeout-minutes: 12
         run: |
           set +e
           flutter analyze --no-fatal-infos > analyze.log 2>&1
@@ -102,42 +106,42 @@ jobs:
             | head -30 | while IFS= read -r line; do
             echo "::error::$line"
           done
-          flutter test > test.log 2>&1
-          TEST=$?
-          cat test.log
-          if [ $TEST -ne 0 ]; then
-            # GitHub keeps only ten annotations per run, so the useful evidence
-            # is packed into ONE escaped annotation instead of thirty small
-            # ones that get dropped: failing test names, the assertion text and
-            # the first frames after it.
-            python3 - <<'PYEOF'
-          import re
-          keep = []
+          exit $ANALYZE
+
+      - name: Test
+        timeout-minutes: 16
+        run: |
+          set +e
+          # Streamed AND captured. The outer `timeout` is the watchdog: if the
+          # suite hangs, the last line of test.log names the test that hung,
+          # and it is published as an annotation instead of being lost with the
+          # job. (The sandbox cannot download runner logs, so the annotation is
+          # the only way this evidence reaches me.)
+          timeout --signal=INT 540 flutter test --reporter expanded --timeout 20s 2>&1 | tee test.log
+          TEST=${PIPESTATUS[0]}
+          echo "test exit: $TEST"
+          # The named evidence, packed into ONE annotation: GitHub keeps only
+          # ten per run, so nine failing test names plus their details used to
+          # be truncated into uselessness. Each [E] line is followed by its own
+          # Expected/Actual lines in the expanded reporter.
+          python3 - <<'PYEOF'
           lines = open('test.log', errors='replace').read().splitlines()
+          parts = []
           for i, line in enumerate(lines):
-              if ('✖' in line or '❌' in line or 'Expected:' in line
-                      or 'Actual:' in line or 'Which:' in line
-                      or 'EXCEPTION CAUGHT' in line
-                      or 'Failed assertion' in line
-                      or 'overflowed' in line or 'Error:' in line
-                      or '(failed)' in line):
-                  keep.append(line.strip())
-                  # two following frames usually carry the widget/render name
-                  keep.extend(l.strip() for l in lines[i + 1:i + 3])
-          if not keep:
-              keep = [l.strip() for l in lines[-40:]]
-          text = ' | '.join(keep[:60])
-          print('::error::' + text.replace('%', '%25').replace('\r', ' '))
+              if '[E]' in line:
+                  name = line.split(': ', 2)[-1]
+                  # The exception itself is printed just above the summary line.
+                  before = [l.strip() for l in lines[max(0, i - 14):i]
+                            if l.strip() and not l.strip().startswith('package:')
+                            and not l.strip().startswith('dart:')]
+                  parts.append(f'{name} :: ' + ' / '.join(before[-6:]))
+          if not parts:
+              parts = [l.strip() for l in lines[-25:] if l.strip()]
+          text = ' || '.join(parts[:12])
+          print('::error::' + text.replace('%', '%25').replace('\r', ' ')[:6000])
           PYEOF
-          fi
-          # Two numbers worth having on the run page: how heavy the library is
-          # and how fast it composes.
-          grep -o 'animal library: 20 pages.*' test.log | head -1 \
-            | while read -r line; do echo "::notice::$line"; done
-          grep -o 'generated 20 animal pages.*' test.log | head -1 \
-            | while read -r line; do echo "::notice::$line"; done
-          if [ $ANALYZE -ne 0 ] || [ $TEST -ne 0 ]; then
-            echo "::error::analyze=$ANALYZE test=$TEST"
+          if [ $TEST -ne 0 ]; then
+            echo "::error::test=$TEST"
             exit 1
           fi
 
@@ -251,8 +255,26 @@ jobs:
 
           for apk in build/app/outputs/flutter-apk/*.apk; do
             echo "===== $apk"
-            echo -n "avatar assets: "
-            unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/" || true
+            # v2: the mascot and all forty colouring pages must really be
+            # inside the APK. A page that failed to decode in CI would leave a
+            # door that opens onto nothing.
+            echo -n "colouring pages: "
+            pages=$(unzip -l "$apk" | grep -c "flutter_assets/assets/art/pages/" || true)
+            echo "$pages"
+            if [ "$pages" -lt 40 ]; then
+              echo "::error::expected 40 colouring pages in $apk, found $pages"
+              exit 1
+            fi
+            echo -n "mascot: "
+            unzip -l "$apk" | grep -c "flutter_assets/assets/mascot/" || true
+            # Nothing from the old product may ship: no voices, no avatars, no
+            # story art. This is the gate that keeps a deleted feature out.
+            for gone in avatars audio art/stories; do
+              if unzip -l "$apk" | grep -q "flutter_assets/assets/$gone/"; then
+                echo "::error::$apk still contains deleted assets/$gone/"
+                exit 1
+              fi
+            done
             # Phase 3: the Urdu and English fonts must really be inside the
             # APK. Asking the device for a font we did not ship is how Urdu
             # ended up in whatever face Android happened to have.

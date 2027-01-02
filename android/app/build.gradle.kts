@@ -33,7 +33,9 @@ android {
 
     defaultConfig {
         applicationId = "com.vozzi.kidsdrawing"
-        minSdk = flutter.minSdkVersion
+        // Pinned: the launcher icon ships raster mipmaps for every
+        // density so old launchers never fall back to a blank vector.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -42,6 +42,7 @@ class DrawingCanvas extends StatefulWidget {
     this.showStamps = true,
     this.saveLabel = 'Save',
     this.backgroundAsset,
+    this.adventureStep,
   });
 
   /// Optional colouring outline drawn above the child's strokes.
@@ -66,6 +67,14 @@ class DrawingCanvas extends StatefulWidget {
   /// rasterised together with the strokes, the bucket tool fills its
   /// regions exactly.
   final String? backgroundAsset;
+
+  /// Adventure step finished by the first paint action on this canvas.
+  ///
+  /// Defaults to `designs1` on a colouring page and `draw1` on a blank
+  /// canvas. Quick Colour passes `colour1` explicitly, because its pages
+  /// are the step "Fill a quick colour page" — without this the step could
+  /// never be finished and the adventure path stalled at step two.
+  final String? adventureStep;
 
   @override
   State<DrawingCanvas> createState() => DrawingCanvasState();
@@ -189,6 +198,7 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       });
       _notify();
       widget.onTouch?.call();
+      _advanceAdventure();
       AudioService.instance.say(widget.voiceCharacter, 'fill');
     } catch (_) {
       // Filling is a bonus: if this device cannot rasterise, keep drawing.
@@ -240,11 +250,21 @@ class DrawingCanvasState extends State<DrawingCanvas> {
 
   void _notify() => widget.onStrokeCount?.call(totalPoints, strokes.length);
 
+  /// The adventure step any paint action on this canvas finishes.
+  String get _adventureStepId =>
+      widget.adventureStep ??
+      ((widget.outlinePainter != null || widget.backgroundAsset != null)
+          ? 'designs1'
+          : 'draw1');
+
+  /// A brush stroke, a stamp and a bucket fill all move the path forward the
+  /// same way — a child who colours a page entirely with the bucket still
+  /// finishes the step.
+  void _advanceAdventure() => PlayerStore.instance.complete(_adventureStepId);
+
   void _down(Offset point) {
     // Finishing any real stroke moves the adventure path forward.
-    final isColouringPage =
-        widget.outlinePainter != null || widget.backgroundAsset != null;
-    PlayerStore.instance.complete(isColouringPage ? 'designs1' : 'draw1');
+    _advanceAdventure();
     setState(() {
       if (_stamp != null) {
         strokes.add(CanvasStroke(_selected.colour, 0, stamp: _stamp)

@@ -355,6 +355,10 @@ class _PageColouringScreenState extends State<PageColouringScreen> {
                 Expanded(
                   child: DrawingCanvas(
                     backgroundAsset: widget.page.asset,
+                    // Quick Colour is the adventure step "Fill a quick colour
+                    // page"; the big designs are "Colour a design".
+                    adventureStep:
+                        widget.page.quick ? 'colour1' : 'designs1',
                     voiceCharacter: 'zimal',
                     showStamps: false,
                     saveLabel: t('common.save'),

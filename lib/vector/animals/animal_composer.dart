@@ -530,7 +530,7 @@ void mammal(
       );
     }
     if (bodySpots != null) {
-      for (var i = 0; i < bodySpots!.length; i++) {
+      for (var i = 0; i < bodySpots.length; i++) {
         final s = bodySpots[i];
         sc.add(
           '$prefix-body-spot-${i + 1}',
@@ -648,7 +648,7 @@ void mammal(
   }
 
   if (spots != null) {
-    for (var i = 0; i < spots!.length; i++) {
+    for (var i = 0; i < spots.length; i++) {
       final s = spots[i];
       sc.add(
         '$prefix-spot-${i + 1}',
@@ -696,7 +696,7 @@ void mammal(
   sc.cheeks(prefix, Offset(headCx, headCy + headRy * 0.34), spaced: headRx * 0.74);
 
   if (stripes != null) {
-    for (var i = 0; i < stripes!.length; i++) {
+    for (var i = 0; i < stripes.length; i++) {
       final s = stripes[i];
       sc.add(
         '$prefix-stripe-${i + 1}',

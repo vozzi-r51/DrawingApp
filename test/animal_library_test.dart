@@ -37,20 +37,28 @@ const Map<String, (int regions, int colourable)> kExpectedShape = {
 };
 
 /// Tap points measured independently in Python on the *visible* pixels of each
-/// region (see `artwork/gate.py`). If the Dart composer drifts, these move.
+/// region (see `tool/artwork/gate.py`, which labels a shape only where nothing
+/// painted later covers it). If the Dart composer drifts, these move.
 const Map<String, Map<String, Offset>> kTapPoints = {
   'lion': {
-    'lion-sun': Offset(65.5, 73.5),
-    'lion-body': Offset(199.5, 292.9),
+    'lion-sun': Offset(65, 73),
+    'lion-body': Offset(145, 285),
+    'lion-head': Offset(199, 165),
+    'lion-mane': Offset(161, 133),
   },
   'owl': {
-    'owl-belly': Offset(199.5, 304.3),
-    'owl-beak': Offset(199.5, 219.2),
+    'owl-belly': Offset(199, 304),
+    'owl-beak': Offset(199, 217),
+    'owl-wing-left': Offset(155, 277),
   },
-  'fish': {'fish-body': Offset(199.8, 214.6)},
+  'fish': {
+    'fish-body': Offset(227, 197),
+    'fish-tail-fin': Offset(287, 203),
+  },
   'turtle': {
-    'turtle-shell': Offset(199.5, 275),
-    'turtle-head': Offset(203.5, 158.4),
+    'turtle-shell': Offset(132, 240),
+    'turtle-head': Offset(203, 138),
+    'turtle-shell-ring': Offset(196, 276),
   },
 };
 

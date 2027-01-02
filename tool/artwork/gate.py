@@ -33,6 +33,33 @@ def _mask(d, stroke=False, w=400, h=400):
     arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
     return (arr[:, :, :3] != 255).any(axis=2)
 
+def deep_point(mask):
+    """A point well inside [mask]: erode it until it nearly vanishes, then
+    take the centroid of the last surviving pixels. Robust for rings and
+    other non-convex shapes, where a plain centroid can fall in a hole."""
+    m = mask.copy()
+    best = None
+    for _ in range(60):
+        shrunk = m.copy()
+        shrunk[1:, :] &= m[:-1, :]
+        shrunk[:-1, :] &= m[1:, :]
+        shrunk[:, 1:] &= m[:, :-1]
+        shrunk[:, :-1] &= m[:, 1:]
+        if not shrunk.any():
+            break
+        m = shrunk
+        best = m
+    if best is None:
+        best = mask
+    ys, xs = np.nonzero(best)
+    if len(xs) == 0:
+        ys, xs = np.nonzero(mask)
+    # An actual pixel nearest the centre of the surviving core: a per-axis
+    # median can land outside a ring or a crescent.
+    cx, cy = xs.mean(), ys.mean()
+    k = int(np.argmin((xs - cx) ** 2 + (ys - cy) ** 2))
+    return float(xs[k]), float(ys[k])
+
 def probe(parts):
     """Visible area per region: its own pixels minus everything painted later.
 
@@ -50,8 +77,7 @@ def probe(parts):
         visible = m & ~claimed
         counts[i] = int(visible.sum())
         if counts[i]:
-            ys, xs = np.nonzero(visible)
-            taps[i] = (float(xs.mean()), float(ys.mean()))
+            taps[i] = deep_point(visible)
         claimed |= m
     return counts, taps, 1.0
 

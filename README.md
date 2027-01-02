@@ -109,7 +109,9 @@ promised to a parent until an Xcode project exists.
 Release process: [docs/release-signing.md](docs/release-signing.md) (keystore,
 Play App Signing, what CI proves) and
 [docs/play-families.md](docs/play-families.md) (Designed for Families
-checklist).
+checklist). Store material (icon, feature graphic, listing text in English and
+Urdu, privacy policy) lives in [docs/store/](docs/store/listing.md) and
+[docs/privacy-policy.md](docs/privacy-policy.md).
 
 Fonts are bundled, not borrowed: Fredoka (English) and Noto Nastaliq Urdu
 (Urdu) live in `ci-assets/fonts/` with their OFL licences and are declared in

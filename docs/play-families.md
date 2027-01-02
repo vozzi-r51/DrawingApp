@@ -51,13 +51,20 @@ the listing gets rejected.
 
 ## Store assets
 
-- [ ] **Icon:** adaptive icon ships (`mipmap-anydpi-v26`), a 512×512 PNG is
-      still needed for the listing.
-- [ ] **Feature graphic** 1024×500.
-- [ ] **Screenshots:** phone (min 2) and 7"/10" tablet, English and Urdu.
-- [ ] **Short description** (80 chars) and **full description** (4000 chars).
-- [ ] **Content rating questionnaire** (expect "Everyone", no user interaction).
-- [ ] **Data safety form** filled as "no data collected".
+- [x] **Icon:** adaptive icon ships (`mipmap-anydpi-v26`), and the 512×512
+      listing icon is at `docs/store/play-icon-512.png`.
+- [x] **Feature graphic** 1024×500: `docs/store/feature-graphic-1024x500.png`.
+- [x] **Short description** (80 chars) and **full description** (4000 chars),
+      in English and Urdu: `docs/store/listing.md` — character counts are
+      enforced by `test/store_assets_test.dart`.
+- [x] **Content rating questionnaire** answers written out in `listing.md`
+      (expect "Everyone", no user interaction).
+- [x] **Data safety form** answers written out: "no data collected".
+- [x] **Privacy policy** text: `docs/privacy-policy.md`.
+- [ ] **Privacy policy URL:** the text still needs hosting, and the placeholder
+      email replaced. Play requires the link.
+- [ ] **Screenshots:** phone (min 2) and 7"/10" tablet, English and Urdu — the
+      one part that needs the device pass.
 
 ## Build checklist before upload
 

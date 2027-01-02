@@ -62,6 +62,16 @@ list will not go better.
 - [ ] Undo after a fill puts back what the fill swallowed.
 - [ ] Save: the picture in Gallery looks exactly like the screen.
 
+## 3b. The Pattern pages (Shape Island)
+
+- [ ] Shape Island → the four Pattern pages appear on its path and open.
+- [ ] Bucket-fill a quilt triangle, a cog tooth, a mandala petal and a window
+      tile: the colour stays inside and never leaks into the neighbour. Lines
+      are 12 px at 1024 — on a small phone they must still be thick enough to
+      stay inside.
+- [ ] Zoom/pinch if the colouring screen allows it: at full zoom-out the thin
+      diagonal of a quilt block should still be a line, not a grey smear.
+
 ## 4. Nothing is lost
 
 - [ ] Save three pictures, force-stop the app, reopen: all three are there.

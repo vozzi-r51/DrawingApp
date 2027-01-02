@@ -1,11 +1,15 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_drawing/art_library.dart';
 import 'package:kids_drawing/stories_data.dart';
 
 void main() {
   group('new artwork library', () {
-    test('ten categories, each with at least one colouring page', () {
-      expect(kArtCategories.length, 10);
+    test('eleven categories, each with at least one colouring page', () {
+      expect(kArtCategories.length, 11);
       for (final category in kArtCategories) {
         expect(
           pagesForCategory(category.id),
@@ -33,12 +37,30 @@ void main() {
       }
     });
 
-    test('quick colour has four simple pages, library has twenty', () {
-      expect(kColouringPages.length, 32);
+    test('quick colour has four simple pages, the library has thirty-six',
+        () {
+      expect(kColouringPages.length, 36);
       expect(kQuickPages.length, 4);
       expect(kQuickPages.every((p) => p.quick), isTrue);
       for (final page in kQuickPages) {
         expect(page.titleUr.trim(), isNotEmpty);
+      }
+    });
+
+    test('every page has 1024x1024 line art in ci-assets', () {
+      // The build decodes ci-assets/art/pages/*.png.b64 into assets/, so a page
+      // whose art was never committed - or was drawn at the wrong size - breaks
+      // the build or ships a scaled blur. Check the header, not just the file.
+      for (final page in kColouringPages) {
+        final file = File('ci-assets/art/pages/${page.id}.png.b64');
+        expect(file.existsSync(), isTrue,
+            reason: '${page.id} has no art in ci-assets/art/pages');
+        final bytes = base64Decode(file.readAsStringSync().trim());
+        expect(bytes.sublist(0, 8), <int>[137, 80, 78, 71, 13, 10, 26, 10],
+            reason: '${page.id} is not a PNG');
+        final header = ByteData.sublistView(Uint8List.fromList(bytes));
+        expect(header.getUint32(16), 1024, reason: '${page.id} width');
+        expect(header.getUint32(20), 1024, reason: '${page.id} height');
       }
     });
 

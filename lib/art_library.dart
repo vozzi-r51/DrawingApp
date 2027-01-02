@@ -34,6 +34,9 @@ const List<ArtCategory> kArtCategories = [
   ArtCategory('food', 'Fruits & Food', 'پھل اور کھانا', '🍎'),
   ArtCategory('sea', 'Sea Life', 'سمندری زندگی', '🐠'),
   ArtCategory('space', 'Space', 'خلا', '🚀'),
+  // Shape & Pattern Island's own pages: geometry you can colour, which the
+  // island had none of until these four existed (docs/islands.md §4).
+  ArtCategory('patterns', 'Patterns', 'نمونے', '🧩'),
 ];
 
 ArtCategory artCategoryById(String id) => kArtCategories
@@ -293,6 +296,35 @@ const List<ColouringPage> kColouringPages = [
     titleEn: 'Playground',
     titleUr: 'کھیل کا میدان',
     emoji: '🛝',
+  ),
+  // --- Patterns: the four pages drawn by tool/pages/make_pattern_pages.py ---
+  ColouringPage(
+    id: 'pattern-quilt',
+    categoryId: 'patterns',
+    titleEn: 'Patchwork Quilt',
+    titleUr: 'پیوندی رضائی',
+    emoji: '🧵',
+  ),
+  ColouringPage(
+    id: 'pattern-cogs',
+    categoryId: 'patterns',
+    titleEn: 'Cog Garden',
+    titleUr: 'پُرزوں کا باغ',
+    emoji: '⚙️',
+  ),
+  ColouringPage(
+    id: 'pattern-mandala',
+    categoryId: 'patterns',
+    titleEn: 'Sun Mandala',
+    titleUr: 'سورج کا گول پھول',
+    emoji: '🌻',
+  ),
+  ColouringPage(
+    id: 'pattern-tiles',
+    categoryId: 'patterns',
+    titleEn: 'Stained-Glass Window',
+    titleUr: 'رنگین کھڑکی',
+    emoji: '🪟',
   ),
 ];
 

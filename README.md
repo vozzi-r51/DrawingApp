@@ -99,6 +99,13 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 
 ## Status
 
+Fonts are bundled, not borrowed: Fredoka (English) and Noto Nastaliq Urdu
+(Urdu) live in `ci-assets/fonts/` with their OFL licences and are declared in
+`pubspec.yaml`, so Urdu looks the same on every device. Nastaliq gets extra
+leading in the theme, and drawing canvases stay left-to-right in both
+languages. Urdu has no voice recordings yet, so the friends stay silent in
+Urdu rather than speaking English under Urdu text.
+
 Release 1.3.0 (2027-01-01): Urdu + English, 50 lines per friend,
 close-up 3D avatars, 3D theme, onboarding, offline profile, unlock path
 and bucket fill. Verified with

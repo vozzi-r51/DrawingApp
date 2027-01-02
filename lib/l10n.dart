@@ -29,6 +29,10 @@ class L10n {
     'common.back': ['Back', 'پیچھے'],
     'common.start': ['Start', 'شروع کریں'],
     'common.save': ['Save', 'محفوظ کریں'],
+    'canvas.notSaved': [
+      'Not saved yet — try the save button again!',
+      'ابھی محفوظ نہیں ہوا — دوبارہ محفوظ کریں!',
+    ],
     'common.done': ['Done', 'ہو گیا'],
 
     // Onboarding

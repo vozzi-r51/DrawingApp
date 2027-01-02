@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -24,13 +25,15 @@ class GalleryScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: ProgressStore.instance,
       builder: (context, _) {
-        final drawings = ProgressStore.instance.gallery;
+        final artwork = ProgressStore.instance.artworks;
+        final legacy = ProgressStore.instance.gallery;
+        final total = artwork.length + legacy.length;
         // A friend is always present, even before the first drawing.
         final header = const CharacterHeader(
           characterId: 'haroon',
           feature: 'draw',
         );
-        if (drawings.isEmpty) {
+        if (total == 0) {
           return Column(
             children: [
               header,
@@ -65,7 +68,7 @@ class GalleryScreen extends StatelessWidget {
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                 ),
-                itemCount: drawings.length,
+                itemCount: total,
                 itemBuilder: (context, i) => Card(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
@@ -79,10 +82,13 @@ class GalleryScreen extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: CustomPaint(
-                        painter: GalleryPainter(drawings[i]),
-                        child: const SizedBox.expand(),
-                      ),
+                      child: i < artwork.length
+                          ? _ArtImage(artwork[i].png)
+                          : CustomPaint(
+                              painter: GalleryPainter(
+                                  legacy[i - artwork.length]),
+                              child: const SizedBox.expand(),
+                            ),
                     ),
                   ),
                 ),
@@ -133,9 +139,14 @@ class _GalleryViewScreenState extends State<_GalleryViewScreen> {
       ),
     );
     if (yes != true) return;
-    await ProgressStore.instance.deleteDrawing(index);
+    final store = ProgressStore.instance;
+    if (index < store.artworks.length) {
+      await store.deleteArtwork(index);
+    } else {
+      await store.deleteDrawing(index - store.artworks.length);
+    }
     if (!mounted) return;
-    if (ProgressStore.instance.gallery.isEmpty) {
+    if (store.drawingsCount == 0) {
       Navigator.pop(context);
     } else {
       setState(() {
@@ -156,8 +167,10 @@ class _GalleryViewScreenState extends State<_GalleryViewScreen> {
     return AnimatedBuilder(
       animation: ProgressStore.instance,
       builder: (context, _) {
-        final drawings = ProgressStore.instance.gallery;
-        if (drawings.isEmpty) return const SizedBox.shrink();
+        final artwork = ProgressStore.instance.artworks;
+        final legacy = ProgressStore.instance.gallery;
+        final total = artwork.length + legacy.length;
+        if (total == 0) return const SizedBox.shrink();
         final name = PlayerStore.instance.profile.name.trim();
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -188,10 +201,13 @@ class _GalleryViewScreenState extends State<_GalleryViewScreen> {
                     Expanded(
                       child: PageView.builder(
                         controller: _controller,
-                        itemCount: drawings.length,
+                        itemCount: total,
                         onPageChanged: (page) => setState(() => _page = page),
                         itemBuilder: (context, i) => _FramedArt(
-                          strokes: drawings[i],
+                          png: i < artwork.length ? artwork[i].png : null,
+                          strokes: i < artwork.length
+                              ? null
+                              : legacy[i - artwork.length],
                           caption: name.isEmpty
                               ? (isUrdu
                                   ? 'میرا فن ${num3(i + 1)}'
@@ -207,7 +223,7 @@ class _GalleryViewScreenState extends State<_GalleryViewScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          for (var i = 0; i < drawings.length; i++)
+                          for (var i = 0; i < total; i++)
                             Container(
                               width: i == _page ? 20 : 9,
                               height: 9,
@@ -234,11 +250,40 @@ class _GalleryViewScreenState extends State<_GalleryViewScreen> {
   }
 }
 
+/// The flattened picture, or the strokes of a picture saved by an older
+/// build, drawn on a plain white page.
+class _ArtImage extends StatelessWidget {
+  const _ArtImage(this.png);
+
+  final Uint8List png;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Colors.white,
+      child: Image.memory(
+        png,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => const Center(
+          child: Icon(Icons.broken_image_outlined, size: 34),
+        ),
+      ),
+    );
+  }
+}
+
 /// One drawing on a warm paper frame, with the child's name underneath.
 class _FramedArt extends StatelessWidget {
-  const _FramedArt({required this.strokes, required this.caption});
+  const _FramedArt({this.png, this.strokes, required this.caption});
 
-  final List<Map<String, dynamic>> strokes;
+  /// The saved picture (new artwork).
+  final Uint8List? png;
+
+  /// Raw strokes of a picture saved by an older build.
+  final List<Map<String, dynamic>>? strokes;
+
   final String caption;
 
   @override
@@ -266,10 +311,12 @@ class _FramedArt extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: CustomPaint(
-                      painter: GalleryPainter(strokes),
-                      child: const SizedBox.expand(),
-                    ),
+                    child: png != null
+                        ? _ArtImage(png!)
+                        : CustomPaint(
+                            painter: GalleryPainter(strokes ?? const []),
+                            child: const SizedBox.expand(),
+                          ),
                   ),
                 ),
               ),

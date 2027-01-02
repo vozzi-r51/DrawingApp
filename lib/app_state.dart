@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +64,30 @@ class AppSettings extends ChangeNotifier {
   bool get isYoungMode => ageMode.startsWith('Little');
 }
 
+/// One finished picture in the gallery.
+///
+/// It is the **flattened PNG of exactly what the child saw** — the page, the
+/// bucket fills, the brush strokes and the stamps — because a saved picture
+/// that differs from the screen is a lost picture. Older builds stored raw
+/// strokes instead; those entries are still read from [ProgressStore.gallery]
+/// and drawn by `GalleryPainter`, so nothing a child already made is lost.
+class Artwork {
+  const Artwork({
+    required this.id,
+    required this.png,
+    this.createdAt = 0,
+  });
+
+  /// Sortable id, also the key the bytes are stored under.
+  final String id;
+
+  /// PNG bytes of the flattened picture.
+  final Uint8List png;
+
+  /// Milliseconds since the epoch, for the gallery order.
+  final int createdAt;
+}
+
 /// Stars per skill, story progress and saved gallery artwork,
 /// persisted locally as JSON.
 class ProgressStore extends ChangeNotifier {
@@ -77,7 +102,18 @@ class ProgressStore extends ChangeNotifier {
   final Map<String, int> pageSteps = {};
 
   final Map<String, int> storyPage = {}; // storyId -> unlocked page index
+
+  /// Saved pictures, newest first. Each new save is one flattened PNG kept
+  /// under its own preference key, so a save rewrites a single picture
+  /// instead of the whole gallery.
+  final List<Artwork> artworks = [];
+
+  /// Pictures saved by older builds as raw strokes (read-only, kept so a
+  /// child never loses the art they already made).
   final List<List<Map<String, dynamic>>> gallery = [];
+
+  /// How many pictures the child has saved, however they were stored.
+  int get drawingsCount => artworks.length + gallery.length;
 
   /// Daily job tracking: the last day the child finished it, and how many
   /// days in a row (a gentle streak, never a punishment for missing one).
@@ -140,6 +176,27 @@ class ProgressStore extends ChangeNotifier {
     }
     dailyDate = _prefs!.getString('dailyDate');
     dailyStreak = _prefs!.getInt('dailyStreak') ?? 0;
+    // Flattened pictures: an index of ids, then one key per picture.
+    final artIndex = _prefs!.getString('kid.art.index');
+    if (artIndex != null) {
+      try {
+        for (final entry in jsonDecode(artIndex) as List<dynamic>) {
+          final map = entry as Map<String, dynamic>;
+          final id = map['id'] as String?;
+          if (id == null) continue;
+          final raw = _prefs!.getString('kid.art.$id');
+          if (raw == null) continue; // picture removed, index stale
+          artworks.add(Artwork(
+            id: id,
+            png: base64Decode(raw),
+            createdAt: (map['t'] as num?)?.toInt() ?? 0,
+          ));
+        }
+        artworks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      } catch (_) {
+        // Ignore damaged artwork data; the rest of the progress survives.
+      }
+    }
     final saved = _prefs!.getString('gallery');
     if (saved != null) {
       try {
@@ -203,33 +260,56 @@ class ProgressStore extends ChangeNotifier {
     await PlayerStore.instance.complete('story1');
   }
 
-  /// A drawing is a list of strokes; each stroke is
-  /// {c: colourValue, w: width, p: [x1,y1,x2,y2,...]}.
-  Future<void> saveDrawing(List<Map<String, dynamic>> strokes) async {
-    gallery.add(strokes);
-    await _persist();
+  /// Saves one finished picture. [png] must be the flattened canvas, so what
+  /// the gallery shows is exactly what the child saw.
+  ///
+  /// Returns the stored artwork, or null when the bytes could not be written.
+  Future<Artwork?> saveArtwork(Uint8List png) async {
+    if (png.isEmpty) return null;
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    final now = DateTime.now();
+    final id = now.microsecondsSinceEpoch.toString();
+    final written = await prefs.setString('kid.art.$id', base64Encode(png));
+    if (!written) return null;
+    final artwork = Artwork(
+      id: id,
+      png: png,
+      createdAt: now.millisecondsSinceEpoch,
+    );
+    artworks.insert(0, artwork);
+    await _persistArtIndex();
     // Saving art finishes both the "first drawing" and "gallery" steps.
     await PlayerStore.instance.complete('draw1');
     await PlayerStore.instance.complete('gallery1');
+    notifyListeners();
+    return artwork;
   }
 
+  Future<void> deleteArtwork(int index) async {
+    if (index < 0 || index >= artworks.length) return;
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    final removed = artworks.removeAt(index);
+    await prefs.remove('kid.art.${removed.id}');
+    await _persistArtIndex();
+    notifyListeners();
+  }
+
+  /// Deletes a picture saved by an older build (raw strokes).
   Future<void> deleteDrawing(int index) async {
     if (index >= 0 && index < gallery.length) gallery.removeAt(index);
     await _persist();
   }
-}
 
-/// Serialise canvas strokes for the gallery.
-List<Map<String, dynamic>> strokesToJson(
-  List<({Color colour, double width, List<Offset> points})> strokes,
-) =>
-    [
-      for (final s in strokes)
-        {
-          'c': s.colour.toARGB32(),
-          'w': s.width,
-          'p': [
-            for (final p in s.points) ...[p.dx, p.dy]
-          ],
-        },
-    ];
+  Future<void> _persistArtIndex() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    await prefs.setString(
+      'kid.art.index',
+      jsonEncode([
+        for (final art in artworks) {'id': art.id, 't': art.createdAt},
+      ]),
+    );
+  }
+}

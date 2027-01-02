@@ -15,6 +15,17 @@ Regenerate them with `python3 tool/store/make_store_images.py`. They are drawn
 from the launcher art and the bundled fonts, so the icon in the store and the
 icon on the home screen cannot drift apart.
 
+## Store record
+
+| | |
+| --- | --- |
+| Package | `com.vozzi.kidsdrawing` |
+| This release | `1.5.0+28` (from `pubspec.yaml`) |
+| Category | Educational |
+| Orientation | **Landscape** — the app is held sideways; screenshots must match |
+| Platforms | Android (this release); iOS later |
+| Price | Free, no ads, no in-app purchases |
+
 ## Title (max 30)
 
 Kids Drawing: Colour & Learn
@@ -130,8 +141,9 @@ Expected outcome: **Everyone / Everyone 10 and under**, no interactive elements.
 
 ## Screenshots still to take
 
-Play needs at least two phone screenshots (16:9 or 9:16) and, for the tablet
-listing, 7" and 10". Take them on the device pass — the checklist in
+Play needs at least two phone screenshots and, for the tablet listing, 7" and
+10". **They must be landscape (16:9)**: the app is locked to landscape, so a
+portrait screenshot would misrepresent it. Take them on the device pass — the checklist in
 `docs/device-checklist.md` produces exactly the states worth showing:
 Home in English, a colouring page in Urdu, a finished drawing in the Gallery,
 and the parent report.

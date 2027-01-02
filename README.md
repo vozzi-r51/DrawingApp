@@ -120,6 +120,11 @@ leading in the theme, and drawing canvases stay left-to-right in both
 languages. Urdu has no voice recordings yet, so the friends stay silent in
 Urdu rather than speaking English under Urdu text.
 
+**Shipping 1.5.0? Start with [`docs/ship-checklist.md`](docs/ship-checklist.md)**
+and the release notes in [`docs/release-1.5.0.md`](docs/release-1.5.0.md). Three
+blockers stand between the code and the store, and all three need a person with a
+phone or an account.
+
 Release 1.4.0 (2027-01-01) — `1.4.0+27`, `com.vozzi.kidsdrawing`, adaptive
 icon, R8 + split APKs, real signing, Android-only stated plainly. Notes:
 [docs/release-1.4.0.md](docs/release-1.4.0.md).

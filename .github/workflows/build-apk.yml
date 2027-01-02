@@ -222,6 +222,33 @@ jobs:
             exit 1
           fi
 
+          # The privacy policy's central promise. A new dependency can add
+          # INTERNET through a merged manifest without a line of our code
+          # changing, so the shipped APK is checked, not the source.
+          "$AAPT2" dump permissions "$apk" > permissions.txt || true
+          cat permissions.txt
+          if grep -q "android.permission.INTERNET" permissions.txt; then
+            echo "::error::$apk asks for INTERNET, but the privacy policy says the app has no internet permission"
+            exit 1
+          fi
+
+          # The version on the store page and the versionCode Play accepts both
+          # come from pubspec.yaml. An upload with the wrong code is rejected an
+          # hour later; a wrong name is a lie on the listing.
+          PUB=$(grep -E '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+          NAME=${PUB%%+*}
+          CODE=${PUB##*+}
+          echo "::notice::pubspec version $PUB (name $NAME, code $CODE)"
+          if ! grep -q "versionName='$NAME'" badging.txt; then
+            echo "::error::$apk versionName does not match pubspec ($NAME)"
+            exit 1
+          fi
+          if ! grep -q "versionCode='$CODE'" badging.txt; then
+            echo "::error::$apk versionCode does not match pubspec ($CODE)"
+            exit 1
+          fi
+          echo "::notice::release apk $(stat -c%s "$apk") bytes"
+
           for apk in build/app/outputs/flutter-apk/*.apk; do
             echo "===== $apk"
             echo -n "avatar assets: "
@@ -260,6 +287,7 @@ jobs:
           aab=build/app/outputs/bundle/release/app-release.aab
           unzip -l "$aab" | grep -E "BundleConfig.pb|base/manifest/AndroidManifest.xml" | head -4
           keytool -printcert -jarfile "$aab" | grep -q "CN=Kids Drawing CI"
+          echo "::notice::release aab $(stat -c%s "$aab") bytes"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

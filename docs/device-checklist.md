@@ -46,8 +46,12 @@ list will not go better.
       still locked (nothing creative is ever locked).
 - [ ] In Urdu: island names fit under their circles without clipping, and the
       path tiles on a page are right-aligned.
-- [ ] A short screen (e.g. 640 dp tall) can scroll to the last island
-      (Little Inventors Lab) without the studio door covering it.
+- [ ] The map is a landscape board: four islands on the top row, three on the
+      bottom, all visible without scrolling on a normal phone. On a very short
+      landscape screen (under ~230 dp of map height) the second row may need a
+      short scroll — check the studio door never covers it.
+- [ ] Rotating the phone never turns the app portrait (it is landscape-only),
+      and the map does not jump or clip when the phone is turned 180°.
 
 ## 3. Drawing and filling
 

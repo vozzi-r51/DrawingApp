@@ -20,10 +20,11 @@ import 'theme3d.dart';
 class WorldMapScreen extends StatelessWidget {
   const WorldMapScreen({super.key});
 
-  /// The map's design size. The layout test checks the island spacing at
-  /// exactly this size, so two islands can never quietly land on top of
-  /// each other.
-  static const Size designSize = Size(390, 820);
+  /// The map's design size: a landscape board, because the app is held
+  /// sideways (manifest `sensorLandscape`, blueprint §3). The layout test
+  /// checks the island spacing at exactly this size, so two islands can never
+  /// quietly land on top of each other.
+  static const Size designSize = Size(800, 280);
 
   /// How big one island's button is (its tap target is never smaller).
   static const Size buttonSize = Size(108, 126);

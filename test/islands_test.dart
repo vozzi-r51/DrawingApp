@@ -198,6 +198,13 @@ void main() {
   });
 
   group('the map fits on a screen', () {
+    test('the map is landscape, because the app is', () {
+      // The manifest pins sensorLandscape and main() asks for it too. A map
+      // designed for a portrait phone would be a column inside a wide window.
+      expect(WorldMapScreen.designSize.width,
+          greaterThan(WorldMapScreen.designSize.height));
+    });
+
     test('no two islands overlap at the design size', () {
       const size = WorldMapScreen.designSize;
       const button = WorldMapScreen.buttonSize;
@@ -256,7 +263,7 @@ void main() {
   group('the map screen', () {
     testWidgets('shows all seven islands, locked ones say so', (tester) async {
       _freshProgress();
-      await tester.binding.setSurfaceSize(const Size(400, 900));
+      await tester.binding.setSurfaceSize(const Size(900, 420));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
           const MaterialApp(home: WorldMapScreen()));
@@ -274,7 +281,7 @@ void main() {
     testWidgets('a locked island explains itself and opens nothing',
         (tester) async {
       _freshProgress();
-      await tester.binding.setSurfaceSize(const Size(400, 900));
+      await tester.binding.setSurfaceSize(const Size(900, 420));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(const MaterialApp(home: WorldMapScreen()));
       await tester.pump();
@@ -294,7 +301,7 @@ void main() {
 
     testWidgets('an open island opens its path', (tester) async {
       _freshProgress();
-      await tester.binding.setSurfaceSize(const Size(400, 900));
+      await tester.binding.setSurfaceSize(const Size(900, 420));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(const MaterialApp(home: WorldMapScreen()));
       await tester.pump();
@@ -310,7 +317,7 @@ void main() {
     testWidgets('the studio door is on the map before any island opens',
         (tester) async {
       _freshProgress();
-      await tester.binding.setSurfaceSize(const Size(400, 900));
+      await tester.binding.setSurfaceSize(const Size(900, 420));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(const MaterialApp(home: WorldMapScreen()));
       await tester.pump();
@@ -323,7 +330,7 @@ void main() {
     testWidgets('the map speaks Urdu in Urdu mode', (tester) async {
       _freshProgress();
       AppSettings.instance.language = 'ur';
-      await tester.binding.setSurfaceSize(const Size(400, 900));
+      await tester.binding.setSurfaceSize(const Size(900, 420));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(const MaterialApp(home: WorldMapScreen()));
       await tester.pump();

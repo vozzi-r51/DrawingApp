@@ -209,6 +209,9 @@ class Island {
 
   /// Where the island sits on the map, as a fraction of the map's width and
   /// height. The map widget and the layout test read the same numbers.
+  ///
+  /// The app is landscape-only, so the map is a wide two-row board, not a tall
+  /// scrolling column: a child never has to scroll to find a world.
   final Offset spot;
 
   final List<IslandNode> path;
@@ -231,8 +234,9 @@ class Island {
   }
 }
 
-/// The map's islands, in unlock order. Colours and landmarks are from
-/// `docs/islands.md`; page, skill and story ids are from the registries.
+/// The map's islands, in unlock order: four across the top row, three across
+/// the bottom. Colours and landmarks are from `docs/islands.md`; page, skill
+/// and story ids are from the registries.
 const List<Island> kIslands = <Island>[
   Island(
     id: 'colour',
@@ -243,7 +247,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFFE85F3C),
     landmark: IslandLandmark.castle,
     guide: 'noor',
-    spot: Offset(0.24, 0.14),
+    spot: Offset(0.13, 0.27),
     path: <IslandNode>[
       IslandNode.page('quick-apple'),
       IslandNode.page('quick-flower'),
@@ -269,7 +273,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFF3E8E5A),
     landmark: IslandLandmark.owlTree,
     guide: 'coco',
-    spot: Offset(0.76, 0.09),
+    spot: Offset(0.37, 0.27),
     path: <IslandNode>[
       IslandNode.page('animals-cat'),
       IslandNode.page('animals-dog'),
@@ -295,7 +299,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFF7FB069),
     landmark: IslandLandmark.greenhouse,
     guide: 'zimal',
-    spot: Offset(0.74, 0.35),
+    spot: Offset(0.61, 0.27),
     path: <IslandNode>[
       IslandNode.page('scenery-beach'),
       IslandNode.page('sea-fish'),
@@ -322,7 +326,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFF4A7BC8),
     landmark: IslandLandmark.cogs,
     guide: 'bobo',
-    spot: Offset(0.28, 0.43),
+    spot: Offset(0.85, 0.27),
     // The island used to be lessons-only: no colouring page at all. The four
     // Pattern pages (tool/pages/make_pattern_pages.py) fill that gap, so the
     // path alternates a lesson with a page to colour.
@@ -350,7 +354,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFFB7793F),
     landmark: IslandLandmark.bookHill,
     guide: null,
-    spot: Offset(0.74, 0.60),
+    spot: Offset(0.22, 0.73),
     path: <IslandNode>[
       IslandNode.story('lost-star'),
       IslandNode.story('rainbow-rocket'),
@@ -375,7 +379,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFF5B4B8A),
     landmark: IslandLandmark.rocket,
     guide: 'haroon',
-    spot: Offset(0.30, 0.71),
+    spot: Offset(0.47, 0.73),
     // Three pages could not carry a galaxy. The four pages from
     // tool/pages/make_space_pages.py make this island a place to colour, and
     // the skills become the last step of the path rather than most of it.
@@ -403,7 +407,7 @@ const List<Island> kIslands = <Island>[
     accent: Color(0xFF3F8C8C),
     landmark: IslandLandmark.workshop,
     guide: 'zimal',
-    spot: Offset(0.72, 0.87),
+    spot: Offset(0.72, 0.73),
     path: <IslandNode>[
       IslandNode.page('machines-car'),
       IslandNode.page('machines-tractor'),

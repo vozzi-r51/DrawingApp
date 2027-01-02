@@ -8,8 +8,7 @@ import 'home.dart';
 import 'l10n.dart';
 import 'theme3d.dart';
 import 'ui_strings.dart';
-import 'vector/vector_colour_screen.dart';
-import 'vector/vector_gallery.dart';
+import 'vector/vector_library_screen.dart';
 
 /// Browse the new artwork: real, hand-drawn colouring pages with thick
 /// outlines and large fill-friendly regions. Tap one to open it in the
@@ -107,13 +106,13 @@ class _DesignsScreenState extends State<DesignsScreen> {
   }
 }
 
-/// The Vector Art Engine's own page, offered next to the existing raster
+/// The Vector Art Engine's own library, offered next to the existing raster
 /// pages without touching them. Everything else on this screen stays exactly
-/// as it was.
+/// as it was: tapping this card opens the vector Art Library (the hand-drawn
+/// elephant prototype plus every generated animal page).
 class _VectorPageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final art = babyElephantArt;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: DepthCard(
@@ -121,20 +120,20 @@ class _VectorPageCard extends StatelessWidget {
         colors: const [Color(0xFFFFFFFF), Color(0xFFFFF3D6)],
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => VectorColourScreen(art: art),
+          MaterialPageRoute<void>(
+            builder: (_) => const VectorLibraryScreen(),
           ),
         ),
         child: Row(
           children: [
-            const Text('🐘', style: TextStyle(fontSize: 30)),
+            const Text('🦁', style: TextStyle(fontSize: 30)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${art.title(isUrdu)} · ${ui('New vector page')}',
+                    '${ui('Art Library')} · ${vectorLibrarySummary()}',
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w900),
                   ),

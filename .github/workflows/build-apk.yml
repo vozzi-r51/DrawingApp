@@ -36,6 +36,30 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # Export every animal page as SVG so the artwork can be inspected from
+      # the run page even when the suite below is red. Never fails the build.
+      - name: Export vector previews
+        if: always()
+        continue-on-error: true
+        env:
+          DUMP_VECTOR_PREVIEWS: '1'
+        run: |
+          flutter test test/animal_previews_test.dart > previews.log 2>&1 || true
+          ls -l build/vector-previews | head -30
+          # One notice with the geometry fingerprint of every page
+          # (id:regions:numbers). Lets the artwork be compared with the
+          # authoring previews straight from the run page.
+          grep -o 'PARITY_ALL.*' previews.log | head -1 \
+            | while read -r line; do echo "::notice::$line"; done
+
+      - name: Upload vector previews
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: vector-previews
+          path: build/vector-previews
+
       # Analyse + test, and re-print any failure as a GitHub annotation so
       # the exact compile/test error is visible on the run page.
       - name: Analyze and test
@@ -58,7 +82,18 @@ jobs:
             grep -E "Error|error •|Expected:|Actual:|failed" test.log | head -20 | while IFS= read -r line; do
               echo "::error::test: $line"
             done
+            # The first 30 lines of the first failing test, so the run page
+            # explains the failure without needing the raw log.
+            awk '/❌/ {flag=1} flag' test.log | head -30 | while IFS= read -r line; do
+              echo "::error::detail: $line"
+            done
           fi
+          # Two numbers worth having on the run page: how heavy the library is
+          # and how fast it composes.
+          grep -o 'animal library: 20 pages.*' test.log | head -1 \
+            | while read -r line; do echo "::notice::$line"; done
+          grep -o 'generated 20 animal pages.*' test.log | head -1 \
+            | while read -r line; do echo "::notice::$line"; done
           if [ $ANALYZE -ne 0 ] || [ $TEST -ne 0 ]; then
             echo "::error::analyze=$ANALYZE test=$TEST"
             exit 1

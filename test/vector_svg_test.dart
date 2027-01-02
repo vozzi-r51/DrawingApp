@@ -135,9 +135,13 @@ void main() {
       }
     });
 
-    test('the library exposes the prototype and can grow', () {
-      expect(kVectorArtLibrary.length, 1);
+    test('the library exposes the prototype plus the animal pages', () {
+      // The elephant prototype stays first; the generated animal library
+      // follows it (see test/animal_library_test.dart for the pages).
       expect(kVectorArtLibrary.first.id, 'baby-elephant');
+      expect(kVectorArtLibrary.length, 21);
+      final ids = kVectorArtLibrary.map((a) => a.id).toList();
+      expect(ids.toSet().length, ids.length, reason: 'page ids must be unique');
     });
   });
 

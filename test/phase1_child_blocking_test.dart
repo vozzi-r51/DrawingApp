@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,7 +22,7 @@ Future<void> _freshStore() async {
   await PlayerStore.instance.resetPath();
   PlayerStore.instance.profile = ChildProfile(name: 'Ayesha', age: 5);
   await ProgressStore.instance.load();
-  await ProgressStore.instance.resetForTest();
+  ProgressStore.instance.resetForTest();
 }
 
 void main() {
@@ -159,7 +158,9 @@ void main() {
 
       final card = find.text(task.title(false));
       expect(card, findsWidgets);
-      await tester.tap(card.first);
+      await tester.ensureVisible(card.first);
+      await tester.pump();
+      await tester.tap(card.first, warnIfMissed: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 

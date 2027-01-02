@@ -227,6 +227,11 @@ void main() {
 
     testWidgets('lists the elephant plus twenty animals and opens a page',
         (tester) async {
+      // A phone-sized surface big enough to show the first rows of the grid,
+      // so the tap really lands on the card a child sees.
+      tester.view.physicalSize = const Size(1000, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(const MaterialApp(home: VectorLibraryScreen()));
       await tester.pump();
       await tester.pumpAndSettle();
@@ -235,6 +240,7 @@ void main() {
       expect(find.text('Baby Elephant'), findsOneWidget);
       expect(kVectorArtLibrary.length, 21);
 
+      await tester.ensureVisible(find.text('Lion'));
       await tester.tap(find.text('Lion'));
       await tester.pumpAndSettle();
       expect(find.byType(VectorColourScreen), findsOneWidget);

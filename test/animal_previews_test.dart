@@ -12,12 +12,20 @@ void main() {
     if (Platform.environment['DUMP_VECTOR_PREVIEWS'] != '1') return;
     final dir = Directory('build/vector-previews')..createSync(recursive: true);
     var total = 0;
+    final dLength = RegExp(r'd="([^"]*)"');
     for (final recipe in kAnimalRecipes) {
       final svg = recipe.build();
       File('${dir.path}/${recipe.id}.svg').writeAsStringSync(svg);
       total += svg.length;
+      // One PARITY line per page: id, regions, and the summed length of all
+      // path data. CI turns these into annotations so the generated geometry
+      // can be compared with the reviewed artwork without downloading logs.
+      final paths = dLength.allMatches(svg).length;
+      final chars = dLength
+          .allMatches(svg)
+          .fold<int>(0, (a, m) => a + (m.group(1) ?? '').length);
       // ignore: avoid_print
-      print('${recipe.id}: ${svg.length} bytes');
+      print('PARITY ${recipe.id} $paths $chars ${svg.length}');
     }
     File('${dir.path}/index.txt').writeAsStringSync(
       'pages: ${kAnimalRecipes.length}\nbytes: $total\n',

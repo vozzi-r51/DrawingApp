@@ -39,7 +39,129 @@ class DrawingSkill {
 
   /// Who leads the activity: noor, coco, bobo, zimal or haroon.
   final String character;
+
+  /// The three gentle steps of this skill: the skill's own prompt first,
+  /// then two small stretches chosen by the skill's group. Doing the same
+  /// activity again therefore always has a fresh, kind purpose — and it is
+  /// how the three stars on the card fill up.
+  List<SkillStep> get steps {
+    final stretch = kStretchSteps[group] ?? kFallbackSteps;
+    return [
+      SkillStep(en: promptEn, ur: promptUr ?? promptEn),
+      for (final step in stretch.take(2)) SkillStep(en: step.$1, ur: step.$2),
+    ];
+  }
 }
+
+/// One gentle step of a [DrawingSkill]. Never a test: any version of it,
+/// however wobbly, counts as done.
+class SkillStep {
+  const SkillStep({required this.en, required this.ur});
+
+  final String en;
+  final String ur;
+
+  String text(bool urdu) => urdu && ur.isNotEmpty ? ur : en;
+}
+
+/// How many gentle steps each Art Lab skill has.
+const int kSkillSteps = 3;
+
+/// Steps two and three for each skill group: (English, اردو).
+const Map<String, List<(String, String)>> kStretchSteps = {
+  'Fine Motor': [
+    (
+      'Do it once more, slower, in a different colour.',
+      'ایک بار پھر کرو، آہستہ آہستہ، کسی دوسرے رنگ میں۔',
+    ),
+    (
+      'Make the same shape big, then tiny.',
+      'وہی شکل پہلے بڑی، پھر ننھی بناؤ۔',
+    ),
+  ],
+  'Lines & Shapes': [
+    (
+      'Draw the same line three ways: straight, wiggly, round.',
+      'وہی لکیر تین طرح کھینچو: سیدھی، لہراتی، گول۔',
+    ),
+    (
+      'Hide one shape inside another shape.',
+      'ایک شکل کو دوسری شکل کے اندر چھپا دو۔',
+    ),
+  ],
+  'Colours': [
+    (
+      'Colour it again with the colours left in the box.',
+      'اِسے دوبارہ اُن رنگوں سے رنگو جو ڈبے میں بچے ہیں۔',
+    ),
+    (
+      'Make it rainbow: many colours, side by side.',
+      'اِسے اندردھنش بناؤ: بہت سے رنگ، ایک دوسرے کے ساتھ۔',
+    ),
+  ],
+  'Patterns': [
+    (
+      'Repeat your pattern one more time, the same way.',
+      'اپنا نمونہ ایک بار پھر اُسی طرح دہراؤ۔',
+    ),
+    (
+      'Change one thing in the pattern and keep it going.',
+      'نمونے میں ایک چیز بدلو اور اُسے جاری رکھو۔',
+    ),
+  ],
+  'Nature': [
+    (
+      'Add the sky around it: sun, cloud or stars.',
+      'اِس کے گرد آسمان شامل کرو: سورج، بادل یا ستارے۔',
+    ),
+    (
+      'Add the ground and one small thing living there.',
+      'زمین شامل کرو اور وہاں رہنے والی ایک ننھی چیز۔',
+    ),
+  ],
+  'Animals & People': [
+    (
+      'Give it a face: two eyes and a smile.',
+      'اِسے چہرہ دو: دو آنکھیں اور ایک مسکراہٹ۔',
+    ),
+    (
+      'Draw a friend standing next to it.',
+      'اِس کے پاس کھڑا ایک دوست بناؤ۔',
+    ),
+  ],
+  'Imagination': [
+    (
+      'Change one part into something impossible.',
+      'ایک حصہ کسی ناممکن چیز میں بدل دو۔',
+    ),
+    (
+      'Draw the place where your idea lives.',
+      'جہاں تمہارا خیال رہتا ہے، وہ جگہ بناؤ۔',
+    ),
+  ],
+  'Storytelling': [
+    (
+      'Draw what happened just before this picture.',
+      'اِس تصویر سے ذرا پہلے کیا ہوا، وہ بناؤ۔',
+    ),
+    (
+      'Draw what happens next.',
+      'اگے کیا ہوگا، وہ بناؤ۔',
+    ),
+  ],
+};
+
+/// Used only if a future skill arrives in a group with no stretch steps.
+const List<(String, String)> kFallbackSteps = [
+  (
+    'Do it once more in your favourite colour.',
+    'اِسے ایک بار پھر اپنے پسندیدہ رنگ میں کرو۔',
+  ),
+  (
+    'Add one thing of your own to the picture.',
+    'تصویر میں اپنا ایک نئی چیز شامل کرو۔',
+  ),
+];
 
 const List<DrawingSkill> kSkills = [
   DrawingSkill(

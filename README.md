@@ -50,7 +50,8 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
   page opens in the canvas with one-tap bucket fill.
 - **Quick Colour** uses the same canvas: four very simple first pages
   (apple, fish, house, flower) for the littlest artists
-- 50 drawing/colouring skills with stars saved on device
+- 50 drawing/colouring skills, **each with three gentle steps** (the skill's own
+  prompt, then two small stretches for its group) and stars saved on device
 - 4 colouring stories (6 pages each, **24 hand-drawn pages**), narrated page
   by page as the child colours and fully bilingual: *Noor and the Lost Star*,
   *Haroon and the Rainbow Rocket*, *Zimal and the Fairy Garden* and

@@ -128,6 +128,9 @@ void main() {
         storage: () async => true,
         audio: () async {},
         preferences: () async => true,
+        // A widget test cannot spawn an isolate, so the fill is faked here;
+        // the plain test above runs the real one.
+        fill: () async => '8×8 filled on a background isolate',
       );
       await tester.pumpWidget(MaterialApp(home: DeviceCheckScreen(check: check)));
       await tester.pumpAndSettle();

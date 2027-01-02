@@ -47,6 +47,10 @@ typedef AudioProbe = Future<void> Function();
 /// Reads back a preference it just wrote.
 typedef PreferencesProbe = Future<bool> Function();
 
+/// Runs the bucket fill's background scan. A widget test cannot spawn an
+/// isolate, so this is a seam like the others.
+typedef FillProbe = Future<String> Function();
+
 /// The four font files the release promises.
 const List<String> kFontAssets = <String>[
   'assets/fonts/Fredoka-Regular.ttf',
@@ -61,16 +65,19 @@ class DeviceCheck {
     StorageProbe? storage,
     AudioProbe? audio,
     PreferencesProbe? preferences,
+    FillProbe? fill,
     this.timeout = const Duration(seconds: 3),
   })  : _loadAsset = loadAsset ?? rootBundle.load,
         _storage = storage ?? _checkArtFolder,
         _audio = audio ?? _checkAudioPlayer,
-        _preferences = preferences ?? _checkPreferences;
+        _preferences = preferences ?? _checkPreferences,
+        _fill = fill ?? _fillEngine;
 
   final AssetLoader _loadAsset;
   final StorageProbe _storage;
   final AudioProbe _audio;
   final PreferencesProbe _preferences;
+  final FillProbe _fill;
 
   /// Every probe is bounded: a plugin that never answers must not leave a
   /// parent staring at a spinner.
@@ -93,7 +100,7 @@ class DeviceCheck {
         await _audio();
         return 'player created and volume set (silently)';
       }),
-      await _probe('Bucket fill', _fillEngine),
+      await _probe('Bucket fill', _fill),
     ];
   }
 
@@ -163,7 +170,7 @@ class DeviceCheck {
 
   /// The bucket fill runs its scan on a background isolate; if isolate creation
   /// were unavailable the tool would silently stop filling.
-  Future<String> _fillEngine() async {
+  static Future<String> _fillEngine() async {
     final size = 8;
     final pixels = Uint8List(size * size * 4);
     for (var i = 0; i < pixels.length; i += 4) {

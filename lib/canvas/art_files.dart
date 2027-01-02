@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Finished pictures live in **files**, one PNG per picture, in the app's own
@@ -79,9 +78,9 @@ class ArtworkFiles {
     }
   }
 
-  /// Ids of the pictures actually on disk (used to notice pictures that are
-  /// missing or orphaned).
-  @visibleForTesting
+  /// Ids of the pictures actually on disk. This is how the gallery builds its
+  /// index — by listing the folder, never by trusting a stored list — and how
+  /// "delete all" finds a file an interrupted save left behind.
   Future<Set<String>> ids() async {
     try {
       final found = <String>{};

@@ -3,7 +3,15 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  # Every pull request is analysed, tested and built before it can merge:
+  # until now only `main` was validated, which is how a locked adventure path
+  # reached a release.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
@@ -102,17 +110,16 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
-      # Smaller and faster on a child's phone. If a release-only step
-      # ever fails, the working debug APK is still uploaded below.
+      # Smaller and faster on a child's phone. A broken release build is a
+      # real failure, so it turns the run red instead of hiding behind a
+      # green check (the debug APK is uploaded either way).
       - name: Build release APK
-        continue-on-error: true
         run: flutter build apk --release
 
       # Proves the native entry point (MainActivity) and the decoded
       # assets really are inside the APK — the reason an APK can build
-      # fine and still crash the moment it opens.
+      # fine and still crash the moment it opens. This is a hard gate.
       - name: Verify APK contents
-        continue-on-error: true
         run: |
           set -e
           for apk in build/app/outputs/flutter-apk/*.apk; do

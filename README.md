@@ -58,8 +58,8 @@ A child-friendly drawing and early-learning app for children aged **3 to 7 years
 - 10 child-friendly games (Colour by Number, Guess the Colour, Shape Hunt,
   Memory Match, Finish the Picture, Bubble Pop, Odd One Out, **Count and Tap**,
   **First Letter**, **Pattern Path**) — each with its own animated friend and
-  its own 3D colour world, and **three gentle levels** (more choices, more
-  rounds, same forgiving rules) for eight of them
+  its own 3D colour world, and **three gentle levels** in all ten (more
+  choices, more rounds, a fading guide — same forgiving rules)
   (Noor, Coco, Bobo, Zimal, Haroon talk and react while the child plays) —
   plus learning (letters and numbers tracing), a persistent gallery, the
   parent gate and settings

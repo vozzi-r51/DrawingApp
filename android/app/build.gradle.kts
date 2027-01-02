@@ -75,9 +75,15 @@ android {
     // One APK per CPU: a phone installs only the code it can run instead of
     // carrying three architectures. The universal APK is still built for
     // sideloading and for anyone who downloads a single file.
+    //
+    // Not when building an app bundle: Play does its own per-device splitting,
+    // and AGP refuses to combine the two.
+    val buildingBundle = gradle.startParameter.taskNames.any {
+        it.contains("bundle", ignoreCase = true)
+    }
     splits {
         abi {
-            isEnable = true
+            isEnable = !buildingBundle
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86_64")
             isUniversalApk = true

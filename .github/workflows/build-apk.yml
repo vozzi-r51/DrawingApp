@@ -178,8 +178,20 @@ jobs:
 
       - name: Build release bundle (.aab)
         run: |
-          set -e
-          flutter build appbundle --release
+          set +e
+          flutter build appbundle --release > build-bundle.log 2>&1
+          CODE=$?
+          tail -80 build-bundle.log
+          if [ $CODE -ne 0 ]; then
+            python3 - <<'PYEOF'
+          lines = open('build-bundle.log', errors='replace').read().splitlines()
+          keep = [l.strip() for l in lines
+                  if 'error' in l.lower() or 'FAILURE' in l or 'Exception' in l
+                  or 'What went wrong' in l or 'not supported' in l]
+          print('::error::bundle build: ' + ' | '.join(keep[:40]).replace('%', '%25'))
+          PYEOF
+            exit $CODE
+          fi
           ls -l build/app/outputs/bundle/release/
 
       # Proves the native entry point (MainActivity) and the decoded

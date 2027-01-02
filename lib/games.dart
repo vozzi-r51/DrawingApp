@@ -54,6 +54,19 @@ const Color _ink = Color(0xFF4A3728);
 /// Urdu name for a palette colour ('Red' → 'لال').
 String _colourUr(String en) => kColourUrdu[en] ?? en;
 
+/// Every game with rounds has three gentle levels: a few more choices,
+/// a round or two more, and exactly the same forgiving rules. Nothing is
+/// ever lost by stopping at level one.
+const int kGameLevels = 3;
+
+String _levelUpLine(int level) => isUrdu
+    ? 'لیول ${num3(level)}! اب ذرا مشکل 🎉'
+    : 'Level $level! A little harder 🎉';
+
+String get _allLevelsLine => isUrdu
+    ? 'تینوں لیول مکمل! شاندار 🎉'
+    : 'All three levels done! Brilliant 🎉';
+
 void _sendPraise(PraiseCallback? callback, int praiseIndex) {
   if (callback == null) return;
   final character = _characters[praiseIndex % _characters.length];
@@ -160,6 +173,7 @@ class _GameScaffold extends StatelessWidget {
     required this.child,
     this.friendId = 'zimal',
     this.accent = 'games',
+    this.level = 0,
   });
 
   final String titleEn;
@@ -171,6 +185,9 @@ class _GameScaffold extends StatelessWidget {
 
   /// 3D accent palette for this game's backdrop.
   final String accent;
+
+  /// Current level (1-based), or 0 when this game has no levels.
+  final int level;
 
   @override
   Widget build(BuildContext context) {
@@ -208,11 +225,57 @@ class _GameScaffold extends StatelessWidget {
             child: Column(
               children: [
                 _FriendStrip(friendId: friendId),
+                if (level > 0) _LevelBar(level: level),
                 Expanded(child: child),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Three dots under the friend: done, current, still to come. Tapping is
+/// deliberately disabled — levels are earned, never chosen.
+class _LevelBar extends StatelessWidget {
+  const _LevelBar({required this.level});
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 1; i <= kGameLevels; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: i == level ? 34 : 22,
+              height: 22,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: i < level
+                    ? K3D.mint
+                    : i == level
+                        ? K3D.mango
+                        : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: K3D.depth(blur: 8, y: 3),
+              ),
+              child: Text(
+                i < level ? '✓' : '$i',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: i == level ? Colors.white : K3D.ink,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -903,7 +966,8 @@ class _GuessColourGame extends StatefulWidget {
 }
 
 class _GuessColourGameState extends State<_GuessColourGame> {
-  static const int _rounds = 6;
+  int _level = 1;
+  int get _roundLimit => 2 + _level;
   final Random _random = Random();
 
   late List<int> _order;
@@ -926,6 +990,7 @@ class _GuessColourGameState extends State<_GuessColourGame> {
 
   void _startGame() {
     _order = List.generate(_colourItems.length, (i) => i)..shuffle(_random);
+    _level = 1;
     _round = 0;
     _stars = 0;
     _done = false;
@@ -936,14 +1001,17 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     _target = _colourItems[_order[_round % _order.length]];
     final others = _colourItems.where((item) => item != _target).toList()
       ..shuffle(_random);
-    _options = [_target, ...others.take(3)]..shuffle(_random);
+    _options = [_target, ...others.take(2 + _level)]..shuffle(_random);
     _triedWrong.clear();
     _correctPick = null;
     _locked = false;
     _hintEn = null;
   }
 
-  void _reset() => setState(_startGame);
+  void _reset() => setState(() {
+        _level = 1;
+        _startGame();
+      });
 
   void _tap(_ColourItem item) {
     if (_locked || _done) return;
@@ -961,8 +1029,18 @@ class _GuessColourGameState extends State<_GuessColourGame> {
       Future<void>.delayed(const Duration(milliseconds: 1500), () {
         if (!mounted) return;
         setState(() {
-          if (_round + 1 >= _rounds) {
-            _done = true;
+          if (_round + 1 >= _roundLimit) {
+            _round = 0;
+            _level++;
+            if (_level > kGameLevels) {
+              _level = kGameLevels;
+              _done = true;
+              _hintEn = _allLevelsLine;
+            } else {
+              _stars = 0;
+              _setupRound();
+              _hintEn = _levelUpLine(_level);
+            }
           } else {
             _round++;
             _setupRound();
@@ -985,6 +1063,7 @@ class _GuessColourGameState extends State<_GuessColourGame> {
     return _GameScaffold(
       titleEn: 'Guess the Colour',
       accent: 'designs',
+      level: _level,
       friendId: 'coco',
       onReplay: _reset,
       child: Stack(
@@ -1002,7 +1081,7 @@ class _GuessColourGameState extends State<_GuessColourGame> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (var i = 0; i < _rounds; i++)
+                  for (var i = 0; i < _roundLimit; i++)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Text(
@@ -1209,7 +1288,10 @@ class _ShapeHuntGame extends StatefulWidget {
 }
 
 class _ShapeHuntGameState extends State<_ShapeHuntGame> {
-  static const int _targetCount = 3;
+  int _level = 1;
+
+  /// Level one hides two shapes, level three hides four.
+  int get _targetCount => 1 + _level;
   static const int _cellCount = 16;
   static const List<Color> _colours = [
     Color(0xFFEF5350),
@@ -1254,7 +1336,10 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
     _hintEn = null;
   }
 
-  void _reset() => setState(_startGame);
+  void _reset() => setState(() {
+        _level = 1;
+        _startGame();
+      });
 
   void _tap(int index) {
     if (_done || _found.contains(index)) return;
@@ -1265,7 +1350,17 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
         _hintEn = isUrdu
             ? 'ایک مل گیا! ${_found.length} / $_targetCount ${_target.nameUr}! ⭐'
             : 'Found one! ${_found.length} of $_targetCount ${_target.nameEn}! ⭐';
-        if (_found.length == _targetCount) _done = true;
+        if (_found.length == _targetCount) {
+          _level++;
+          if (_level > kGameLevels) {
+            _level = kGameLevels;
+            _done = true;
+            _hintEn = _allLevelsLine;
+          } else {
+            _startGame();
+            _hintEn = _levelUpLine(_level);
+          }
+        }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
     } else {
@@ -1283,6 +1378,7 @@ class _ShapeHuntGameState extends State<_ShapeHuntGame> {
     return _GameScaffold(
       titleEn: 'Shape Hunt',
       accent: 'skills',
+      level: _level,
       friendId: 'bobo',
       onReplay: _reset,
       child: Stack(
@@ -1399,7 +1495,10 @@ class _MemoryMatchGame extends StatefulWidget {
 }
 
 class _MemoryMatchGameState extends State<_MemoryMatchGame> {
-  static const int _pairCount = 6;
+  int _level = 1;
+
+  /// Three pairs at level one, five at level three.
+  int get _pairCount => 2 + _level;
   final Random _random = Random();
 
   /// Item index for each card position (each item appears twice).
@@ -1428,7 +1527,10 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     _msgEn = 'Tap a card to flip it. Find the matching pair!';
   }
 
-  void _reset() => setState(_startGame);
+  void _reset() => setState(() {
+        _level = 1;
+        _startGame();
+      });
 
   void _tap(int position) {
     if (_locked ||
@@ -1451,7 +1553,17 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
         _msgEn = isUrdu
             ? 'جوڑا مل گیا! ${item.nameUr}! ⭐'
             : 'A match! ${item.nameEn}! ⭐';
-        if (_matched.length == _cards.length) _done = true;
+        if (_matched.length == _cards.length) {
+          _level++;
+          if (_level > kGameLevels) {
+            _level = kGameLevels;
+            _done = true;
+            _msgEn = _allLevelsLine;
+          } else {
+            _startGame();
+            _msgEn = _levelUpLine(_level);
+          }
+        }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
     } else {
@@ -1475,6 +1587,7 @@ class _MemoryMatchGameState extends State<_MemoryMatchGame> {
     return _GameScaffold(
       titleEn: 'Memory Match',
       accent: 'games',
+      level: _level,
       friendId: 'zimal',
       onReplay: _reset,
       child: Stack(
@@ -2041,8 +2154,11 @@ class _BubblePopGameState extends State<_BubblePopGame> {
     (Color(0xFF66BB6A), 'green', 'ہرا'),
     (Color(0xFFAB47BC), 'purple', 'جامنی'),
   ];
-  static const int _bubbleCount = 12;
-  static const int _targetBubbles = 4;
+  int _level = 1;
+
+  /// More bubbles and more to find at each level.
+  int get _targetBubbles => 1 + _level;
+  int get _bubbleCount => 6 + _level * 3;
 
   final Random _random = Random();
   late int _targetIndex;
@@ -2071,7 +2187,10 @@ class _BubblePopGameState extends State<_BubblePopGame> {
     _hint = null;
   }
 
-  void _reset() => setState(_start);
+  void _reset() => setState(() {
+        _level = 1;
+        _start();
+      });
 
   void _tap(int index) {
     if (_done || _popped.contains(index)) return;
@@ -2086,10 +2205,17 @@ class _BubblePopGameState extends State<_BubblePopGame> {
             ? 'شاباش! ${target.$3} بلبل مل گیا ⭐'
             : 'Found one ${target.$2} bubble! Keep going ⭐';
         if (left == 0) {
-          _done = true;
-          _hint = isUrdu
-              ? 'سب بلبل مل گئے! بہت خوب 🎉'
-              : 'You popped them all! Well done 🎉';
+          _level++;
+          if (_level > kGameLevels) {
+            _level = kGameLevels;
+            _done = true;
+            _hint = isUrdu
+                ? 'سب بلبل مل گئے! بہت خوب 🎉'
+                : 'You popped them all! Well done 🎉';
+          } else {
+            _start();
+            _hint = _levelUpLine(_level);
+          }
         }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -2109,6 +2235,7 @@ class _BubblePopGameState extends State<_BubblePopGame> {
     return _GameScaffold(
       titleEn: 'Bubble Pop',
       accent: 'stories',
+      level: _level,
       friendId: 'coco',
       onReplay: _reset,
       child: Column(
@@ -2179,7 +2306,8 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
   static const List<String> _pictures = [
     '🍎', '🍌', '🍇', '🍓', '🚗', '🐟', '🌞', '⭐', '🦋', '🌸', '🐸', '🎈',
   ];
-  static const int _rounds = 5;
+  int _level = 1;
+  int get _roundLimit => 2 + _level;
 
   final Random _random = Random();
   late String _common;
@@ -2210,7 +2338,10 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
     _hint = null;
   }
 
-  void _reset() => setState(_start);
+  void _reset() => setState(() {
+        _level = 1;
+        _start();
+      });
 
   void _tap(int index) {
     if (_done) return;
@@ -2218,14 +2349,21 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
       _praiseIndex++;
       setState(() {
         _round++;
-        if (_round >= _rounds) {
-          _done = true;
-          _hint = isUrdu ? 'سب مل گئے! شاندار 🎉' : 'You found them all! Brilliant 🎉';
+        if (_round >= _roundLimit) {
+          _round = 0;
+          _level++;
+          if (_level > kGameLevels) {
+            _done = true;
+            _hint = _allLevelsLine;
+          } else {
+            _nextRound();
+            _hint = _levelUpLine(_level);
+          }
         } else {
           _nextRound();
           _hint = isUrdu
-              ? 'صحیح! اب ${_round + 1} / $_rounds'
-              : 'Correct! Now ${_round + 1} of $_rounds';
+              ? 'صحیح! اب ${_round + 1} / $_roundLimit'
+              : 'Correct! Now ${_round + 1} of $_roundLimit';
         }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -2243,6 +2381,7 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
     return _GameScaffold(
       titleEn: 'Odd One Out',
       accent: 'gallery',
+      level: _level,
       friendId: 'noor',
       onReplay: _reset,
       child: Column(
@@ -2250,7 +2389,7 @@ class _OddOneOutGameState extends State<_OddOneOutGame> {
           _MessageCard(
             emoji: '👀',
             textEn: _done
-                ? 'All ${_rounds} rounds done! 🎉'
+                ? 'All ${_roundLimit} rounds done! 🎉'
                 : (_hint ??
                     (isUrdu
                         ? 'جو تصویر مختلف ہے اُس پر ہاتھ لگاؤ!'
@@ -2322,7 +2461,8 @@ class _CountTapGameState extends State<_CountTapGame> {
     ('🚗', 'cars', 'گاڑیاں'),
     ('🦋', 'butterflies', 'تتلیاں'),
   ];
-  static const int _rounds = 5;
+  int _level = 1;
+  int get _roundLimit => 2 + _level;
 
   final Random _random = Random();
   late (String, String, String) _picture;
@@ -2341,7 +2481,7 @@ class _CountTapGameState extends State<_CountTapGame> {
 
   void _nextRound() {
     _picture = _pictures[_random.nextInt(_pictures.length)];
-    _count = 1 + _random.nextInt(5);
+    _count = 1 + _random.nextInt(2 + _level);
     final options = <int>{_count};
     while (options.length < 3) {
       options.add(1 + _random.nextInt(5));
@@ -2356,7 +2496,10 @@ class _CountTapGameState extends State<_CountTapGame> {
     _hint = null;
   }
 
-  void _reset() => setState(_start);
+  void _reset() => setState(() {
+        _level = 1;
+        _start();
+      });
 
   void _tap(int value) {
     if (_done) return;
@@ -2364,16 +2507,21 @@ class _CountTapGameState extends State<_CountTapGame> {
       _praiseIndex++;
       setState(() {
         _round++;
-        if (_round >= _rounds) {
-          _done = true;
-          _hint = isUrdu
-              ? 'سب گن لیے! شاندار 🎉'
-              : 'All rounds counted! Brilliant 🎉';
+        if (_round >= _roundLimit) {
+          _round = 0;
+          _level++;
+          if (_level > kGameLevels) {
+            _done = true;
+            _hint = _allLevelsLine;
+          } else {
+            _nextRound();
+            _hint = _levelUpLine(_level);
+          }
         } else {
           _nextRound();
           _hint = isUrdu
-              ? 'صحیح! اب ${_round + 1} / $_rounds'
-              : 'Correct! Now ${_round + 1} of $_rounds';
+              ? 'صحیح! اب ${_round + 1} / $_roundLimit'
+              : 'Correct! Now ${_round + 1} of $_roundLimit';
         }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -2391,6 +2539,7 @@ class _CountTapGameState extends State<_CountTapGame> {
     return _GameScaffold(
       titleEn: 'Count and Tap',
       accent: 'learn',
+      level: _level,
       friendId: 'bobo',
       onReplay: _reset,
       child: Column(
@@ -2398,7 +2547,7 @@ class _CountTapGameState extends State<_CountTapGame> {
           _MessageCard(
             emoji: '🔢',
             textEn: _done
-                ? 'All ${_rounds} rounds counted! 🎉'
+                ? 'All ${_roundLimit} rounds counted! 🎉'
                 : (_hint ??
                     (isUrdu
                         ? 'کتنے ${_picture.$3} ہیں؟ نمبر دباؤ!'
@@ -2511,7 +2660,8 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
     _WordItem('🌞', 'Sun', 'سورج', 'S'),
     _WordItem('🌳', 'Tree', 'درخت', 'T'),
   ];
-  static const int _rounds = 5;
+  int _level = 1;
+  int get _roundLimit => 2 + _level;
 
   final Random _random = Random();
   late _WordItem _target;
@@ -2534,7 +2684,7 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
     final others = pool
         .skip(1)
         .where((w) => w.letter != _target.letter)
-        .take(2)
+        .take(1 + _level)
         .toList();
     _choices = [_target, ...others]..shuffle(_random);
   }
@@ -2546,7 +2696,10 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
     _hint = null;
   }
 
-  void _reset() => setState(_start);
+  void _reset() => setState(() {
+        _level = 1;
+        _start();
+      });
 
   void _tap(_WordItem item) {
     if (_done) return;
@@ -2554,16 +2707,21 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
       _praiseIndex++;
       setState(() {
         _round++;
-        if (_round >= _rounds) {
-          _done = true;
-          _hint = isUrdu
-              ? 'سب حروف مل گئے! شاندار 🎉'
-              : 'You found them all! Brilliant 🎉';
+        if (_round >= _roundLimit) {
+          _round = 0;
+          _level++;
+          if (_level > kGameLevels) {
+            _done = true;
+            _hint = _allLevelsLine;
+          } else {
+            _nextRound();
+            _hint = _levelUpLine(_level);
+          }
         } else {
           _nextRound();
           _hint = isUrdu
-              ? 'شاباش! اب ${_round + 1} / $_rounds'
-              : 'Well done! Now ${_round + 1} of $_rounds';
+              ? 'شاباش! اب ${_round + 1} / $_roundLimit'
+              : 'Well done! Now ${_round + 1} of $_roundLimit';
         }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -2582,6 +2740,7 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
     return _GameScaffold(
       titleEn: 'First Letter',
       accent: 'draw',
+      level: _level,
       friendId: 'coco',
       onReplay: _reset,
       child: Column(
@@ -2589,7 +2748,7 @@ class _FirstLetterGameState extends State<_FirstLetterGame> {
           _MessageCard(
             emoji: '🔤',
             textEn: _done
-                ? 'All ${_rounds} rounds done! 🎉'
+                ? 'All ${_roundLimit} rounds done! 🎉'
                 : (_hint ??
                     (isUrdu
                         ? 'کون سی چیز ’${_target.letter}‘ سے شروع ہوتی ہے؟'
@@ -2658,7 +2817,8 @@ class _PatternPathGameState extends State<_PatternPathGame> {
   static const List<String> _pool = [
     '🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '🌸', '🍀',
   ];
-  static const int _rounds = 5;
+  int _level = 1;
+  int get _roundLimit => 2 + _level;
 
   final Random _random = Random();
   late List<String> _shown;
@@ -2678,7 +2838,7 @@ class _PatternPathGameState extends State<_PatternPathGame> {
   void _nextRound() {
     final shuffled = [..._pool]..shuffle(_random);
     // Pattern length 2, 3 or 4, repeated at least three times.
-    final unitLength = 2 + _random.nextInt(3);
+    final unitLength = 1 + _level;
     final unit = shuffled.take(unitLength).toList();
     final sequence = [
       for (var i = 0; i < 7; i++) unit[i % unitLength],
@@ -2700,7 +2860,10 @@ class _PatternPathGameState extends State<_PatternPathGame> {
     _hint = null;
   }
 
-  void _reset() => setState(_start);
+  void _reset() => setState(() {
+        _level = 1;
+        _start();
+      });
 
   void _tap(String emoji) {
     if (_done) return;
@@ -2708,16 +2871,21 @@ class _PatternPathGameState extends State<_PatternPathGame> {
       _praiseIndex++;
       setState(() {
         _round++;
-        if (_round >= _rounds) {
-          _done = true;
-          _hint = isUrdu
-              ? 'سب نمونے مکمل! شاندار 🎉'
-              : 'All patterns finished! Brilliant 🎉';
+        if (_round >= _roundLimit) {
+          _round = 0;
+          _level++;
+          if (_level > kGameLevels) {
+            _done = true;
+            _hint = _allLevelsLine;
+          } else {
+            _nextRound();
+            _hint = _levelUpLine(_level);
+          }
         } else {
           _nextRound();
           _hint = isUrdu
-              ? 'صحیح! اب ${_round + 1} / $_rounds'
-              : 'Correct! Now ${_round + 1} of $_rounds';
+              ? 'صحیح! اب ${_round + 1} / $_roundLimit'
+              : 'Correct! Now ${_round + 1} of $_roundLimit';
         }
       });
       _sendPraise(widget.onPraise, _praiseIndex);
@@ -2734,6 +2902,7 @@ class _PatternPathGameState extends State<_PatternPathGame> {
     return _GameScaffold(
       titleEn: 'Pattern Path',
       accent: 'designs',
+      level: _level,
       friendId: 'zimal',
       onReplay: _reset,
       child: Column(
@@ -2741,7 +2910,7 @@ class _PatternPathGameState extends State<_PatternPathGame> {
           _MessageCard(
             emoji: '🧩',
             textEn: _done
-                ? 'All ${_rounds} patterns done! 🎉'
+                ? 'All ${_roundLimit} patterns done! 🎉'
                 : (_hint ??
                     (isUrdu ? 'آگے کیا آئے گا؟' : 'What comes next?')),
           ),

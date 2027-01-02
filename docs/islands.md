@@ -5,7 +5,7 @@ Companion to [`ui-ux-blueprint.md`](ui-ux-blueprint.md) and [`design-system.md`]
 **Rule for this document:** every island states exactly what content exists **today** (verified in the
 repo) and what must be **created**. No island may imply content the app does not have.
 
-Content totals available today: **32 colouring pages**, **21 vector animal pages**, **50 Art Lab skills**,
+Content totals available today: **36 colouring pages**, **21 vector animal pages**, **50 Art Lab skills**,
 **10 games**, **4 stories (24 pages)**, **8 letters + 10 numbers**, **12 badges**, **5 characters**.
 
 Character roles (from `characters.dart`, verified): **Noor** colours & focus · **Coco** words & colours ·
@@ -169,7 +169,7 @@ bloom fades. Reduced-motion: a simple crossfade.
 | **Guide** | **Bobo** (shapes & numbers) — sits on a gear, counts shapes out loud. |
 | **Unlock** | Complete Nature Garden's third node. |
 | **Purpose** | geometry, fine-motor patterns, counting skills; the "brainy" island. |
-| **Honest content gap** | **this island has no colouring pages today.** Its content is 13 skills + 3 games; it needs either 4 new pattern/geometry colouring pages or it ships as a *lesson-first* island. |
+| **Content** | Closed in code: **four Pattern colouring pages** now exist (`pattern-quilt`, `pattern-cogs`, `pattern-mandala`, `pattern-tiles`), drawn by `tool/pages/make_pattern_pages.py`, so the island is no longer lesson-first. 13 skills + 3 games + 4 pages. |
 
 **Environment.** L0 rotating sky of faint concentric rings. L1 distant cog hills. L2 tangram cliffs in
 cobalt/cobalt-tints. L3 the workshop yard: rotating gears, a woven rope bridge, a mosaic floor.
@@ -323,11 +323,11 @@ Exit = bulb dims. Flash must respect reduced-motion (dim only).
 | Colour Kingdom | quick-apple, quick-flower, quick-fish, quick-house, food-cupcake, fruits-basket | 6 |
 | Animal Art Forest | animals-cat, animals-dog, animals-lion, animals-panda, jungle-dino, jungle-elephant, jungle-tiger, birds-duck, birds-owl, birds-parrot | 10 |
 | Nature Art Garden | scenery-beach, scenery-mountain, scenery-playground, sea-fish, sea-turtle | 5 |
-| Shape & Pattern Island | — (needs 4 new pattern pages) | 0 |
+| Shape & Pattern Island | pattern-quilt, pattern-cogs, pattern-mandala, pattern-tiles | 4 |
 | Storybook Land | fairies-unicorn, fairy-dress | 2 |
 | Space Art Galaxy | space-rocket, space-astronaut, space-ufo | 3 |
 | Little Inventors Lab | machines-car, machines-tractor, machines-train, hero-flying, hero-robot, hero-superhero | 6 |
-| **Total** | | **32 ✔** |
+| **Total** | | **36 ✔** |
 
 ### 8.2 The 50 skills (8 groups)
 
@@ -396,6 +396,7 @@ scoreboard, kept next to the plan so the gaps are not lost.
 | Landmark silhouettes (procedural vector, one per island) | `lib/island_art.dart` |
 | Studio door always open, on the map and on every island | `lib/world_map_screen.dart`, tested |
 | Bilingual: island names, taglines, every new sentence | `lib/l10n.dart`, 16 keys |
+| Four Pattern colouring pages for Shape Island (the last honest content gap) | `tool/pages/make_pattern_pages.py` → `ci-assets/art/pages/pattern-*.png.b64`, registered in `lib/art_library.dart` |
 
 **Not implemented, and why**
 
@@ -405,8 +406,16 @@ scoreboard, kept next to the plan so the gaps are not lost.
 | Per-island entry/exit transitions, ambience loops | Need audio and motion work; the map opens with the standard route push. |
 | Hotspot props (paint fountain, owl-tree hollow, greenhouse dome interior) | Tied to the painted layers above. |
 | Games tracked per island | `games.dart` has no per-game ids, so an island's games door opens the shelf; no island path node counts a game as a step. |
-| Shape & Pattern Island's 4 pattern pages, Space's 3 extra pages | Content work listed in §4 and §6; the islands ship lesson-first and page-light, exactly as the "content beats decoration" rule allows. |
+| Space's 3 extra pages | Content work listed in §6; the galaxy still ships page-light (3 pages, 6 skills, 1 game). |
 | The linear adventure path retired | The map is additive for now — both entry points work, so nothing a child already learned disappears. |
+
+**The Pattern pages.** Four pages, drawn at 4x and downsampled to the same
+1024x1024 1-bit line art as the other 32, then despeckled: thresholding leaves
+one-pixel holes where two strokes cross, which a child cannot fill and which
+read as dirt. Each page has 36-49 closed regions (a `pattern-quilt` triangle, a
+cog tooth, a mandala petal, a window tile), so a small hand can fill one thing
+and stop. `test/art_test.dart` checks every page - old and new - has a
+1024x1024 PNG in `ci-assets`.
 
 **Verified in CI**
 

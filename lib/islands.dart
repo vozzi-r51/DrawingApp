@@ -323,14 +323,18 @@ const List<Island> kIslands = <Island>[
     landmark: IslandLandmark.cogs,
     guide: 'bobo',
     spot: Offset(0.28, 0.43),
+    // The island used to be lessons-only: no colouring page at all. The four
+    // Pattern pages (tool/pages/make_pattern_pages.py) fill that gap, so the
+    // path alternates a lesson with a page to colour.
     path: <IslandNode>[
       IslandNode.skill('ls-01'),
+      IslandNode.page('pattern-quilt'),
       IslandNode.skill('ls-02'),
-      IslandNode.skill('ls-03'),
-      IslandNode.skill('ls-04'),
+      IslandNode.page('pattern-cogs'),
+      IslandNode.page('pattern-mandala'),
       IslandNode.skill('pa-01'),
-      IslandNode.skill('pa-02'),
-      IslandNode.skill('pa-03'),
+      IslandNode.page('pattern-tiles'),
+      IslandNode.skill('ls-03'),
     ],
     doors: <IslandNode>[
       IslandNode.games(),

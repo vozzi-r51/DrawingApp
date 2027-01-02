@@ -87,14 +87,28 @@ jobs:
           TEST=$?
           cat test.log
           if [ $TEST -ne 0 ]; then
-            grep -E "Error|error •|Expected:|Actual:|failed" test.log | head -20 | while IFS= read -r line; do
-              echo "::error::test: $line"
-            done
-            # The first 30 lines of the first failing test, so the run page
-            # explains the failure without needing the raw log.
-            awk '/❌/ {flag=1} flag' test.log | head -30 | while IFS= read -r line; do
-              echo "::error::detail: $line"
-            done
+            # GitHub keeps only ten annotations per run, so the useful evidence
+            # is packed into ONE escaped annotation instead of thirty small
+            # ones that get dropped: failing test names, the assertion text and
+            # the first frames after it.
+            python3 - <<'PYEOF'
+          import re
+          keep = []
+          lines = open('test.log', errors='replace').read().splitlines()
+          for i, line in enumerate(lines):
+              if ('✖' in line or '❌' in line or 'Expected:' in line
+                      or 'Actual:' in line or 'Which:' in line
+                      or 'EXCEPTION CAUGHT' in line
+                      or 'Failed assertion' in line
+                      or 'overflowed' in line or 'Error:' in line):
+                  keep.append(line.strip())
+                  # two following frames usually carry the widget/render name
+                  keep.extend(l.strip() for l in lines[i + 1:i + 3])
+          if not keep:
+              keep = [l.strip() for l in lines[-40:]]
+          text = ' | '.join(keep[:60])
+          print('::error::' + text.replace('%', '%25').replace('\r', ' '))
+          PYEOF
           fi
           # Two numbers worth having on the run page: how heavy the library is
           # and how fast it composes.
@@ -108,13 +122,39 @@ jobs:
           fi
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: |
+          set +e
+          flutter build apk --debug > build-debug.log 2>&1
+          CODE=$?
+          cat build-debug.log
+          if [ $CODE -ne 0 ]; then
+            python3 - <<'PYEOF'
+          lines = open('build-debug.log', errors='replace').read().splitlines()
+          keep = [l.strip() for l in lines
+                  if 'error' in l.lower() or 'FAILURE' in l or 'Exception' in l]
+          print('::error::debug build: ' + ' | '.join(keep[:40]).replace('%', '%25'))
+          PYEOF
+            exit $CODE
+          fi
 
       # Smaller and faster on a child's phone. A broken release build is a
       # real failure, so it turns the run red instead of hiding behind a
       # green check (the debug APK is uploaded either way).
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          set +e
+          flutter build apk --release > build-release.log 2>&1
+          CODE=$?
+          cat build-release.log
+          if [ $CODE -ne 0 ]; then
+            python3 - <<'PYEOF'
+          lines = open('build-release.log', errors='replace').read().splitlines()
+          keep = [l.strip() for l in lines
+                  if 'error' in l.lower() or 'FAILURE' in l or 'Exception' in l]
+          print('::error::release build: ' + ' | '.join(keep[:40]).replace('%', '%25'))
+          PYEOF
+            exit $CODE
+          fi
 
       # Proves the native entry point (MainActivity) and the decoded
       # assets really are inside the APK — the reason an APK can build

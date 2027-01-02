@@ -89,7 +89,11 @@ jobs:
 
       # Analyse + test, and re-print any failure as a GitHub annotation so
       # the exact compile/test error is visible on the run page.
-      - name: Analyze and test
+      # Analyze and test are separate steps on purpose: when the old combined
+      # step hung, the log was inside a redirected file and told us nothing.
+      # A hang now fails in minutes and names the test.
+      - name: Analyze
+        timeout-minutes: 12
         run: |
           set +e
           flutter analyze --no-fatal-infos > analyze.log 2>&1
@@ -102,9 +106,17 @@ jobs:
             | head -30 | while IFS= read -r line; do
             echo "::error::$line"
           done
-          flutter test > test.log 2>&1
-          TEST=$?
-          cat test.log
+          exit $ANALYZE
+
+      - name: Test
+        timeout-minutes: 20
+        run: |
+          set +e
+          # Streamed AND captured: a hang is visible while it happens, and a
+          # failure still has a file to mine for evidence.
+          flutter test --reporter expanded --timeout 60s 2>&1 | tee test.log
+          TEST=${PIPESTATUS[0]}
+          echo "test exit: $TEST"
           if [ $TEST -ne 0 ]; then
             # GitHub keeps only ten annotations per run, so the useful evidence
             # is packed into ONE escaped annotation instead of thirty small
@@ -120,9 +132,9 @@ jobs:
                       or 'EXCEPTION CAUGHT' in line
                       or 'Failed assertion' in line
                       or 'overflowed' in line or 'Error:' in line
-                      or '(failed)' in line):
+                      or '(failed)' in line or 'TimeoutException' in line
+                      or 'timed out' in line):
                   keep.append(line.strip())
-                  # two following frames usually carry the widget/render name
                   keep.extend(l.strip() for l in lines[i + 1:i + 3])
           if not keep:
               keep = [l.strip() for l in lines[-40:]]
@@ -130,14 +142,8 @@ jobs:
           print('::error::' + text.replace('%', '%25').replace('\r', ' '))
           PYEOF
           fi
-          # Two numbers worth having on the run page: how heavy the library is
-          # and how fast it composes.
-          grep -o 'animal library: 20 pages.*' test.log | head -1 \
-            | while read -r line; do echo "::notice::$line"; done
-          grep -o 'generated 20 animal pages.*' test.log | head -1 \
-            | while read -r line; do echo "::notice::$line"; done
-          if [ $ANALYZE -ne 0 ] || [ $TEST -ne 0 ]; then
-            echo "::error::analyze=$ANALYZE test=$TEST"
+          if [ $TEST -ne 0 ]; then
+            echo "::error::test=$TEST"
             exit 1
           fi
 

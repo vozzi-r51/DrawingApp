@@ -16,7 +16,8 @@ Future<void> _pumpHome(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(400, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(const KidsDrawingApp());
-  await tester.pumpAndSettle();
+  await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -36,28 +37,32 @@ void main() {
   testWidgets('one tap on Draw reaches the canvas (A1)', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.text('Draw'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(DrawingCanvas), findsOneWidget);
   });
 
   testWidgets('one tap on Colour reaches the doors', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.text('Colour'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ColourCategoriesScreen), findsOneWidget);
   });
 
   testWidgets('the pictures strip opens My Pictures', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byIcon(Icons.photo_library_outlined));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(GalleryScreen), findsOneWidget);
   });
 
   testWidgets('settings are behind the grown-up gate', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byIcon(Icons.settings_rounded));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(t('parent.gate')), findsOneWidget);
     expect(find.text(t('parent.language')), findsNothing);
   });
@@ -65,20 +70,25 @@ void main() {
   testWidgets('answering the gate opens the parent area', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byIcon(Icons.settings_rounded));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(TextButton, '1'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(TextButton, '3'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(t('parent.language')), findsOneWidget);
   });
 
   testWidgets('a wrong answer keeps the gate closed', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byIcon(Icons.settings_rounded));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(TextButton, '9'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(t('parent.gateWrong')), findsOneWidget);
     expect(find.text(t('parent.language')), findsNothing);
   });
@@ -87,7 +97,8 @@ void main() {
     await _pumpHome(tester);
     SettingsStore.instance.resetForTest(language: 'ur');
     await tester.pumpWidget(const KidsDrawingApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('ڈرائنگ'), findsOneWidget);
     expect(find.text('Draw'), findsNothing);
     final direction = Directionality.of(

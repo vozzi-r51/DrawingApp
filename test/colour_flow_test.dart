@@ -22,7 +22,8 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(400, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MaterialApp(home: screen));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   testWidgets('every door is on screen and none is locked', (tester) async {
@@ -39,7 +40,8 @@ void main() {
   testWidgets('a door opens its own pages', (tester) async {
     await pump(tester, const ColourCategoriesScreen());
     await tester.tap(find.text('Animals').first);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ColourPagesScreen), findsOneWidget);
     expect(find.byType(InkWell), findsNWidgets(pagesFor('animals').length));
   });

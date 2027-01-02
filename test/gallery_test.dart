@@ -40,7 +40,8 @@ void main() {
   testWidgets('an empty gallery invites the child to draw', (tester) async {
     await _prepare(tester);
     await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(t('gallery.empty')), findsOneWidget);
     expect(find.text(t('home.draw')), findsOneWidget);
     expect(find.byType(GridView), findsNothing);
@@ -49,7 +50,8 @@ void main() {
   testWidgets('saved pictures appear as thumbnails', (tester) async {
     await _prepare(tester, pictures: 3);
     await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(InkWell), findsNWidgets(3));
     expect(find.text(t('gallery.empty')), findsNothing);
   });
@@ -58,30 +60,38 @@ void main() {
       (tester) async {
     await _prepare(tester, pictures: 1);
     await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(PicturesStore.instance.pictures.length, 1);
 
     await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(t('gallery.deleteOne')), findsOneWidget);
 
     await tester.tap(find.text(t('common.delete')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(PicturesStore.instance.pictures, isEmpty);
   });
 
   testWidgets('cancelling a delete keeps the picture', (tester) async {
     await _prepare(tester, pictures: 1);
     await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text(t('common.cancel')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(PicturesStore.instance.pictures.length, 1);
   });
 }

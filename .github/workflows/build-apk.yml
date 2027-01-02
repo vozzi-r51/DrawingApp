@@ -64,6 +64,25 @@ jobs:
             exit 1
           fi
 
+      # Export every animal page as SVG so the artwork can be inspected from
+      # the run page (and diffed against the authoring previews). Never fails
+      # the build: it is a convenience, not a gate.
+      - name: Export vector previews
+        continue-on-error: true
+        env:
+          DUMP_VECTOR_PREVIEWS: '1'
+        run: |
+          flutter test test/animal_previews_test.dart || true
+          ls -l build/vector-previews | head -30
+
+      - name: Upload vector previews
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: vector-previews
+          path: build/vector-previews
+
       - name: Build debug APK
         run: flutter build apk --debug
 

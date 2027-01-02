@@ -117,6 +117,46 @@ class L10n {
     'parents.profile': ['Child profile (stays on device)', 'بچے کی پروفائل (اسی موبائل میں)'],
     'parents.reset': ['Reset progress', 'پیش رفت صاف کریں'],
     'parents.deviceCheck': ['Check this device', 'اس موبائل کو جانچو'],
+    // The report: sentences with numbers in them. `{n}` is filled by tIn()
+    // and turned into Urdu digits, so a parent reading Urdu never meets a
+    // Latin numeral or an English noun.
+    'parents.report.title': [
+      'What {name} has finished',
+      '{name} نے کیا کیا'
+    ],
+    'parents.report.someChild': ['your child', 'آپ کا بچہ'],
+    'parents.report.stars': ['{n} stars', '{n} ستارے'],
+    'parents.report.drawings': ['{n} drawings saved', '{n} تصویریں محفوظ'],
+    'parents.report.steps': [
+      '{a} of {b} first steps',
+      '{b} میں سے {a} پہلے قدم'
+    ],
+    'parents.report.storyPages': [
+      '{a} of {b} story pages',
+      '{b} میں سے {a} کہانی کے صفحے'
+    ],
+    'parents.report.skills': ['{n} Art Lab skills tried', '{n} آرٹ لیب مہارتیں آزمائی'],
+    'parents.report.mastered': [
+      '{n} with 3 stars',
+      '{n} تین ستاروں کے ساتھ'
+    ],
+    'parents.report.guided': [
+      '{n} guided pages finished',
+      '{n} رہنمائی والے صفحے مکمل'
+    ],
+    'parents.report.pages': ['{a} / {b} pages', '{a} / {b} صفحے'],
+    'parents.report.empty': [
+      'Nothing yet — open the app together and finish one first step. Every '
+          'step is gentle, with no timer and no losing.',
+      'ابھی کچھ نہیں — ساتھ بیٹھ کر ایک پہلا قدم مکمل کریں۔ ہر قدم نرم ہے، نہ کوئی '
+          'وقت، نہ ہار۔'
+    ],
+    'parents.report.privacy': [
+      'Everything here is stored on this device only. Progress unlocks the '
+          'next activity gently, and nothing is ever sent anywhere.',
+      'یہ سب صرف اسی موبائل میں محفوظ ہے۔ پیش رفت اگلی سرگرمی نرمی سے کھولتی ہے، '
+          'اور کچھ بھی باہر نہیں جاتا۔'
+    ],
     'parents.checkDevice': [
       'Run the release check',
       'ریلیز کی جانچ چلاؤ'
@@ -143,6 +183,19 @@ class L10n {
 
 /// Short alias used all over the UI: `t('menu.draw')`.
 String t(String key) => L10n.text(key);
+
+/// A sentence with numbers in it: `tIn('parents.report.steps', {'a': 3, 'b': 8})`.
+///
+/// Ints are written in the script of the chosen language (Urdu digits in
+/// Urdu), strings are inserted as-is, so a child's own name is never mangled.
+String tIn(String key, Map<String, Object> values) {
+  var text = t(key);
+  values.forEach((name, value) {
+    final rendered = value is int ? num3(value) : '$value';
+    text = text.replaceAll('{$name}', rendered);
+  });
+  return text;
+}
 
 /// True when the app is in Urdu: enables right-to-left layout.
 bool get isUrdu => AppSettings.instance.language == 'ur';

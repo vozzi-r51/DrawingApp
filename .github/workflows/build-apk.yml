@@ -170,6 +170,16 @@ jobs:
             unzip -p "$apk" 'classes*.dex' | strings | grep -c "kids_drawing/MainActivity"
             echo -n "avatar assets in APK: "
             unzip -l "$apk" | grep -c "flutter_assets/assets/avatars/"
+            # Phase 3: the Urdu and English fonts must really be inside the
+            # APK. Asking the device for a font we did not ship is how Urdu
+            # ended up in whatever face Android happened to have.
+            echo -n "font assets in APK: "
+            fonts=$(unzip -l "$apk" | grep -c "flutter_assets/assets/fonts/" || true)
+            echo "$fonts"
+            if [ "$fonts" -lt 4 ]; then
+              echo "::error::expected 4 bundled fonts in $apk, found $fonts"
+              exit 1
+            fi
           done
 
       - name: Upload APK artifact

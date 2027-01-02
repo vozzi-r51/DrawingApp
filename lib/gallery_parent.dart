@@ -11,6 +11,7 @@ import 'l10n.dart';
 import 'parent_report.dart';
 import 'profile.dart';
 import 'theme3d.dart';
+import 'ui_strings.dart';
 import 'design/components/states.dart';
 import 'design/responsive.dart';
 
@@ -444,14 +445,13 @@ class ParentSettingsScreen extends StatelessWidget {
       builder: (context, _) => ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Parent Settings',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          Text(t('parents.title'),
+              style:
+                  const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text(
-            'Kids Drawing has no ads, chat, external links or child '
-            'data. Everything stays offline on this device. '
-            'Each character has its own friendly English voice '
-            '(human-like, not robotic).',
+          Text(
+            ui('Everything stays on this device. No ads, no accounts, '
+                'no internet.'),
           ),
           const SizedBox(height: 16),
           const ParentReport(),
@@ -531,20 +531,23 @@ class ParentSettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _choice('Age mode', settings.ageMode,
+          _choice(t('parents.ageMode'), settings.ageMode,
               ['Little Artist (3–4)', 'Big Artist (5–7)'], (v) {
             settings.ageMode = v;
             settings.save();
           }),
-          _choice('How much characters talk', settings.talkAmount,
+          _choice(t('parents.talk'), settings.talkAmount,
               ['Normal', 'Less', 'Off'], (v) {
             settings.talkAmount = v;
             settings.voiceOn = v != 'Off';
             settings.save();
           }),
           SwitchListTile(
-            title: const Text('Character voices'),
-            subtitle: const Text('Each character has its own voice'),
+            title: Text(t('parents.voice')),
+            // Honest about the one language that has no recordings yet.
+            subtitle: Text(isUrdu
+                ? ui('No Urdu voice yet — the friends stay quiet in Urdu')
+                : ui('Each character has its own friendly voice')),
             value: settings.voiceOn,
             onChanged: (v) {
               settings.voiceOn = v;
@@ -552,8 +555,8 @@ class ParentSettingsScreen extends StatelessWidget {
             },
           ),
           SwitchListTile(
-            title: const Text('Calm background music'),
-            subtitle: const Text('A soft, calm tune'),
+            title: Text(t('parents.music')),
+            subtitle: Text(ui('A soft, calm tune')),
             value: settings.musicOn,
             onChanged: (v) async {
               settings.musicOn = v;
@@ -603,7 +606,9 @@ class ParentSettingsScreen extends StatelessWidget {
             children: [
               for (final option in options)
                 ChoiceChip(
-                  label: Text(option),
+                  // Translated for the eye, the stored value stays English so
+                  // an older save keeps working.
+                  label: Text(ui(option)),
                   selected: value == option,
                   onSelected: (_) => onChanged(option),
                 ),

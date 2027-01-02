@@ -18,6 +18,28 @@ import 'l10n.dart';
 const Map<String, String> kUrduUi = {
   // Shared chrome
   'Games': 'کھیل',
+  // Canvas tools (announced by a screen reader) that had no Urdu label.
+  'First steps': 'پہلے قدم',
+  'done': 'مکمل',
+  'Stories': 'کہانیاں',
+  'Stamp': 'مہر',
+  'Eraser': 'مٹاؤ',
+  // Library chrome that was still falling back to English.
+  'Art Library': 'آرٹ لائبریری',
+  'PNG': 'PNG',
+  // Parent area (the headings come from L10n; these are its detail lines).
+  'Everything stays on this device. No ads, no accounts, no internet.':
+      'سب کچھ اسی موبائل میں رہتا ہے۔ کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، انٹرنیٹ نہیں۔',
+  'Each character has its own friendly voice':
+      'ہر دوست کی اپنی پیاری آواز ہے',
+  'A soft, calm tune': 'دھیمی اور پرسکون دھن',
+  'Little Artist (3–4)': 'چھوٹا فنکار (۳–۴)',
+  'Big Artist (5–7)': 'بڑا فنکار (۵–۷)',
+  'Normal': 'عام',
+  'Less': 'کم',
+  'Off': 'بند',
+  'No Urdu voice yet — the friends stay quiet in Urdu':
+      'اردو آواز ابھی نہیں — اردو میں دوست خاموش رہتے ہیں',
   'Back': 'پیچھے',
   'Next': 'آگے',
   'Play again': 'دوبارہ کھیلو',

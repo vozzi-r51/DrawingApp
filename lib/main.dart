@@ -70,7 +70,7 @@ class KidsDrawingApp extends StatelessWidget {
         return MaterialApp(
           title: t('app.title'),
           debugShowCheckedModeBanner: false,
-          theme: K3D.theme(),
+          theme: K3D.theme(urdu: isUrdu),
           builder: (context, child) => Directionality(
             textDirection: appTextDirection,
             child: MediaQuery.withClampedTextScaling(

@@ -11,6 +11,7 @@ import 'l10n.dart';
 import 'parent_report.dart';
 import 'profile.dart';
 import 'theme3d.dart';
+import 'design/components/states.dart';
 import 'design/responsive.dart';
 
 /// Gallery (on-device persistence) and parent area.
@@ -35,24 +36,18 @@ class GalleryScreen extends StatelessWidget {
           feature: 'draw',
         );
         if (total == 0) {
+          // Design-system §5.13: an empty screen is one sentence on paper, not
+          // a bare centred label — and it scrolls in a short landscape frame.
           return Column(
             children: [
               header,
               Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      isUrdu
-                          ? 'گیلری ابھی خالی ہے۔\nایک ڈرائنگ بناؤ اور محفوظ کرو، '
-                              'تمہاری تصویر یہاں محفوظ رہے گی!'
-                          : 'Your gallery is empty.\nMake a drawing and tap Save, '
-                              'and your picture will stay safe here!',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 19, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                child: EmptyState(
+                  message: isUrdu
+                      ? 'گیلری ابھی خالی ہے۔ ایک ڈرائنگ بناؤ اور محفوظ کرو، '
+                          'تمہاری تصویر یہاں محفوظ رہے گی!'
+                      : 'Your gallery is empty. Make a drawing and tap Save, '
+                          'and your picture will stay safe here!',
                 ),
               ),
             ],

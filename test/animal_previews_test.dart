@@ -23,15 +23,13 @@ void main() {
       File('${dir.path}/${recipe.id}.svg').writeAsStringSync(svg);
       total += svg.length;
       final paths = RegExp(r'<path ').allMatches(svg).length;
-      final tokens = numbers.allMatches(svg).length;
-      digits.add('${recipe.id}:$paths:$tokens');
-      if (Platform.environment['PARITY_DETAIL'] == '1') {
-        final per = <String>[];
-        for (final m in RegExp(r'<path id="([^"]*)"[^>]*>').allMatches(svg)) {
-          per.add('${m.group(1)}=${numbers.allMatches(m.group(0)!).length}');
-        }
-        File('${dir.path}/${recipe.id}.tokens.txt').writeAsStringSync(per.join(';'));
+      // Only the numbers inside the path data: that is pure geometry, so it can
+      // be compared with the Python authoring pass exactly.
+      var tokens = 0;
+      for (final m in RegExp(r' d="([^"]*)"').allMatches(svg)) {
+        tokens += numbers.allMatches(m.group(1)!).length;
       }
+      digits.add('${recipe.id}:$paths:$tokens');
     }
     // ignore: avoid_print
     print('PARITY_ALL ${digits.join(' ')}');

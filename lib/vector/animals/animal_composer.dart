@@ -31,6 +31,7 @@ const Color kHillMid = Color(0xFF9BD770);
 const Color kGrassGreen = Color(0xFF8ACB63);
 const Color kCream = Color(0xFFFFF6E0);
 const Color kCheekPink = Color(0xFFF7A8C0);
+const Color kEarPink = Color(0xFFF3B7CD);
 const Color kEyeWhite = Color(0xFFFFFFFF);
 
 /// One finished region of a page, before it becomes SVG + a parsed path.
@@ -266,7 +267,7 @@ class AnimalScene {
     double headRx,
     double headRy,
     double size, {
-    Color inner = kCheekPink,
+    Color inner = kEarPink,
     Color? earFill,
     Color? innerFill,
   }) {

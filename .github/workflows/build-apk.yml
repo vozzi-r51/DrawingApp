@@ -43,13 +43,8 @@ jobs:
         continue-on-error: true
         env:
           DUMP_VECTOR_PREVIEWS: '1'
-          PARITY_DETAIL: '1'
         run: |
           flutter test test/animal_previews_test.dart > previews.log 2>&1 || true
-          for f in build/vector-previews/panda.tokens.txt build/vector-previews/horse.tokens.txt build/vector-previews/sheep.tokens.txt; do
-            [ -f "$f" ] || continue
-            echo "::notice::TOKENS $(basename "$f" .tokens.txt) $(cat "$f")"
-          done
           ls -l build/vector-previews | head -30
           # One notice with the geometry fingerprint of every page
           # (id:regions:numbers). Lets the artwork be compared with the

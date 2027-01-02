@@ -326,6 +326,35 @@ const List<ColouringPage> kColouringPages = [
     titleUr: 'رنگین کھڑکی',
     emoji: '🪟',
   ),
+  // --- Space: the four pages drawn by tool/pages/make_space_pages.py ---
+  ColouringPage(
+    id: 'space-planet',
+    categoryId: 'space',
+    titleEn: 'Ringed Planet',
+    titleUr: 'چھلے والا سیارہ',
+    emoji: '🪐',
+  ),
+  ColouringPage(
+    id: 'space-satellite',
+    categoryId: 'space',
+    titleEn: 'Satellite',
+    titleUr: 'مصنوعی چاند',
+    emoji: '📡',
+  ),
+  ColouringPage(
+    id: 'space-lander',
+    categoryId: 'space',
+    titleEn: 'Moon Lander',
+    titleUr: 'چاند پر اُترنے والا',
+    emoji: '🛬',
+  ),
+  ColouringPage(
+    id: 'space-moon-stars',
+    categoryId: 'space',
+    titleEn: 'Moon and Stars',
+    titleUr: 'چاند اور تارے',
+    emoji: '🌙',
+  ),
 ];
 
 List<ColouringPage> pagesForCategory(String categoryId) =>

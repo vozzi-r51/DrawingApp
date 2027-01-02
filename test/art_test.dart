@@ -37,9 +37,9 @@ void main() {
       }
     });
 
-    test('quick colour has four simple pages, the library has thirty-six',
+    test('quick colour has four simple pages, the library has forty',
         () {
-      expect(kColouringPages.length, 36);
+      expect(kColouringPages.length, 40);
       expect(kQuickPages.length, 4);
       expect(kQuickPages.every((p) => p.quick), isTrue);
       for (final page in kQuickPages) {

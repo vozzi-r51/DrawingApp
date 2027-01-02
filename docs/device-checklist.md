@@ -62,9 +62,11 @@ list will not go better.
 - [ ] Undo after a fill puts back what the fill swallowed.
 - [ ] Save: the picture in Gallery looks exactly like the screen.
 
-## 3b. The Pattern pages (Shape Island)
+## 3b. The generated pages (Shape Island's Patterns, Space Galaxy)
 
 - [ ] Shape Island → the four Pattern pages appear on its path and open.
+- [ ] Space Galaxy → the four new space pages appear and open; the ringed
+      planet's ring disappears behind the planet rather than crossing it.
 - [ ] Bucket-fill a quilt triangle, a cog tooth, a mandala petal and a window
       tile: the colour stays inside and never leaks into the neighbour. Lines
       are 12 px at 1024 — on a small phone they must still be thick enough to

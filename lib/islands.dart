@@ -376,14 +376,18 @@ const List<Island> kIslands = <Island>[
     landmark: IslandLandmark.rocket,
     guide: 'haroon',
     spot: Offset(0.30, 0.71),
+    // Three pages could not carry a galaxy. The four pages from
+    // tool/pages/make_space_pages.py make this island a place to colour, and
+    // the skills become the last step of the path rather than most of it.
     path: <IslandNode>[
       IslandNode.page('space-rocket'),
+      IslandNode.page('space-planet'),
       IslandNode.page('space-astronaut'),
+      IslandNode.page('space-satellite'),
       IslandNode.page('space-ufo'),
+      IslandNode.page('space-lander'),
+      IslandNode.page('space-moon-stars'),
       IslandNode.skill('im-01'),
-      IslandNode.skill('im-02'),
-      IslandNode.skill('im-03'),
-      IslandNode.skill('im-04'),
     ],
     doors: <IslandNode>[
       IslandNode.games(),

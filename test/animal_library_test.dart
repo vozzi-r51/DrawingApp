@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:kids_drawing/theme3d.dart';
 import 'package:kids_drawing/vector/animals/animal_library.dart';
 import 'package:kids_drawing/vector/animals/animal_recipes.dart';
 import 'package:kids_drawing/vector/vector_art.dart';
@@ -34,6 +35,33 @@ const Map<String, (int regions, int colourable)> kExpectedShape = {
   'owl': (32, 21),
   'fish': (26, 15),
   'turtle': (35, 26),
+};
+
+/// Numbers inside the path data of each page, measured by the authoring
+/// scripts (`tool/artwork/species2.py` + `vsvg.py`). Pure geometry: the same
+/// total means the Dart composer drew exactly the reviewed artwork, down to
+/// every control point.
+const Map<String, int> kExpectedGeometry = {
+  'lion': 1750,
+  'tiger': 1610,
+  'cat': 1566,
+  'rabbit': 1072,
+  'giraffe': 2090,
+  'panda': 1034,
+  'bear': 1020,
+  'dog': 1100,
+  'deer': 1178,
+  'monkey': 1454,
+  'horse': 1146,
+  'cow': 1518,
+  'sheep': 1166,
+  'pig': 1442,
+  'frog': 978,
+  'duck': 988,
+  'penguin': 1254,
+  'owl': 820,
+  'fish': 1064,
+  'turtle': 1588,
 };
 
 /// Tap points measured independently in Python on the *visible* pixels of each
@@ -111,6 +139,20 @@ void main() {
         expect(art.regions.length, expected.$1, reason: '${entry.key} region count');
         expect(art.colourableRegions.length, expected.$2,
             reason: '${entry.key} colourable count');
+      }
+    });
+
+    test('every page holds exactly the geometry that was drawn', () {
+      final numbers = RegExp(r'-?\d+(?:\.\d+)?');
+      for (final recipe in kAnimalRecipes) {
+        final svg = recipe.build();
+        var tokens = 0;
+        for (final m in RegExp(r' d="([^"]*)"').allMatches(svg)) {
+          tokens += numbers.allMatches(m.group(1)!).length;
+        }
+        expect(tokens, kExpectedGeometry[recipe.id],
+            reason: '${recipe.id}: the composer no longer matches the reviewed '
+                'artwork (${tokens} coordinate numbers)');
       }
     });
 
@@ -227,23 +269,27 @@ void main() {
 
     testWidgets('lists the elephant plus twenty animals and opens a page',
         (tester) async {
-      // A phone-sized surface big enough to show the first rows of the grid,
-      // so the tap really lands on the card a child sees.
-      tester.view.physicalSize = const Size(1000, 1800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: VectorLibraryScreen()));
+      // A phone-sized surface big enough for the first rows of the grid, so the
+      // tap really lands on the card a child sees. No pumpAndSettle anywhere:
+      // the colouring screen animates forever by design.
+      await tester.binding.setSurfaceSize(const Size(500, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        MaterialApp(theme: K3D.theme(), home: const VectorLibraryScreen()),
+      );
       await tester.pump();
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text('Lion'), findsOneWidget);
       expect(find.text('Baby Elephant'), findsOneWidget);
       expect(kVectorArtLibrary.length, 21);
 
-      await tester.ensureVisible(find.text('Lion'));
       await tester.tap(find.text('Lion'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(VectorColourScreen), findsOneWidget);
+      expect(find.textContaining('Colours used'), findsOneWidget);
     });
   });
 }

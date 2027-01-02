@@ -264,6 +264,7 @@ Measured on the authoring machine (`artwork/species2.py`, same algorithms):
 | --- | --- |
 | Compose + write SVG, all 20 pages | **0.28 s** (14 ms per page) |
 | SVG → PNG preview, all 20 pages | 0.55 s |
+| Dart: compose + parse, all 20 pages | see the run page — the suite prints it on every CI run |
 | Dart: compose + parse all 20 pages | asserted `< 4000 ms` in `test/animal_library_test.dart`, printed on every run (bucket: 2–4 ms per page) |
 
 So a 500-page library is roughly 7 seconds of one-off work, ~6 MB of SVG text
@@ -287,6 +288,31 @@ All fixed; the current gate reports **0 issues across 20 pages**.
 
 ![Lion page](images/vector-animal-lion.png)
 ![Turtle page](images/vector-animal-turtle.png)
+![Panda page](images/vector-animal-panda.png)
+
+### The Dart port is the artwork, not a redraw
+
+The pages are authored in Python and shipped in Dart. To prove the two agree,
+`test/animal_library_test.dart` counts **every coordinate number in every path
+data** of each page and compares it with the number the authoring scripts
+produce:
+
+| Page | Numbers | Page | Numbers |
+| --- | --- | --- | --- |
+| lion | 1750 | horse | 1146 |
+| tiger | 1610 | cow | 1518 |
+| cat | 1566 | sheep | 1166 |
+| rabbit | 1072 | pig | 1442 |
+| giraffe | 2090 | frog | 978 |
+| panda | 1034 | duck | 988 |
+| bear | 1020 | penguin | 1254 |
+| dog | 1100 | owl | 820 |
+| deer | 1178 | fish | 1064 |
+| monkey | 1454 | turtle | 1588 |
+
+All twenty pages match exactly, so the reviewed artwork *is* what ships. (The
+byte sizes above are from the Python writer, which trims trailing zeros a little
+more aggressively; the Dart pages are ~5% larger with identical geometry.)
 
 ### Tests
 

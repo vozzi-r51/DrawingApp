@@ -696,10 +696,22 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
   String _msgEn = 'Pick a colour, then tap its number!';
   bool _done = false;
   int _praiseIndex = 0;
+  int _level = 1;
 
-  int get _total => _pattern.expand((row) => row).where((n) => n != 0).length;
+  /// Level one asks for two colours, level two for four, level three for
+  /// all five. The rest of the picture is already coloured for the child.
+  int get _maxNumber => switch (_level) {
+        1 => 2,
+        2 => 4,
+        _ => 5,
+      };
+
+  bool _isAllowed(int number) => number != 0 && number <= _maxNumber;
+
+  int get _total => _pattern.expand((row) => row).where(_isAllowed).length;
 
   void _reset() => setState(() {
+        _level = 1;
         _selected = 1;
         _filled.clear();
         _done = false;
@@ -707,7 +719,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
       });
 
   void _tapCell(int index, int number) {
-    if (number == 0 || _filled.contains(index) || _done) return;
+    if (!_isAllowed(number) || _filled.contains(index) || _done) return;
     if (number == _selected) {
       setState(() {
         _filled.add(index);
@@ -716,8 +728,16 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
             ? 'شاباش! ${_colourUr(name.$2)} کا نمبر $number ہے۔ ⭐'
             : 'Yes! ${name.$2} is number $number. ⭐';
         if (_filled.length == _total) {
-          _done = true;
           _praiseIndex++;
+          _level++;
+          if (_level > kGameLevels) {
+            _level = kGameLevels;
+            _done = true;
+          } else {
+            _filled.clear();
+            _selected = 1;
+            _msgEn = _levelUpLine(_level);
+          }
         }
       });
       if (_done) _sendPraise(widget.onPraise, _praiseIndex);
@@ -738,6 +758,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
     return _GameScaffold(
       titleEn: 'Colour by Number',
       accent: 'colour',
+      level: _level,
       friendId: 'noor',
       onReplay: _reset,
       child: Stack(
@@ -773,9 +794,11 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
                         itemBuilder: (context, index) {
                           final number = flat[index];
                           final isFilled = _filled.contains(index);
+                          // Numbers the current level does not ask for are
+                          // shown already coloured, so the job stays small.
                           final colour = number == 0
                               ? const Color(0xFFBBDEFB)
-                              : isFilled
+                              : (isFilled || !_isAllowed(number))
                                   ? _palette[number]!.$1
                                   : Colors.white;
                           return GestureDetector(
@@ -791,7 +814,7 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
                                 ),
                               ),
                               alignment: Alignment.center,
-                              child: number != 0 && !isFilled
+                              child: _isAllowed(number) && !isFilled
                                   ? Text(
                                       '$number',
                                       style: const TextStyle(
@@ -817,7 +840,8 @@ class _ColourByNumberGameState extends State<_ColourByNumberGame> {
                   spacing: 12,
                   runSpacing: 8,
                   children: [
-                    for (final entry in _palette.entries)
+                    for (final entry in _palette.entries
+                        .where((e) => e.key <= _maxNumber))
                       GestureDetector(
                         onTap: () => setState(() => _selected = entry.key),
                         child: Column(
@@ -1729,10 +1753,19 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   double _brushWidth = 8;
   bool _done = false;
   int _praiseIndex = 4;
+  int _level = 1;
   String _msgEn = 'The butterfly needs its other wing. Draw it!';
+
+  /// How visible the faint guide wing is: full, half, then gone.
+  double get _guide => switch (_level) {
+        1 => 1,
+        2 => 0.45,
+        _ => 0,
+      };
 
   void _reset() => setState(() {
         _strokes.clear();
+        _level = 1;
         _done = false;
         _msgEn = 'The butterfly needs its other wing. Draw it!';
       });
@@ -1747,14 +1780,25 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
   }
 
   void _finish() {
-    if (_strokes.every((stroke) => stroke.points.length < 2)) {
+    final drawn = _strokes.where((stroke) => stroke.points.length >= 2).length;
+    if (drawn < _level) {
       setState(() {
-        _msgEn = 'Draw a little first, then tap Done!';
+        _msgEn = isUrdu
+            ? 'ایک اور لکیر بناؤ، پہر ہو گیا دباؤ!'
+            : 'Draw a little more, then tap Done!';
       });
       return;
     }
     _praiseIndex++;
-    setState(() => _done = true);
+    if (_level < kGameLevels) {
+      setState(() {
+        _level++;
+        _strokes.clear();
+        _msgEn = _levelUpLine(_level);
+      });
+    } else {
+      setState(() => _done = true);
+    }
     _sendPraise(widget.onPraise, _praiseIndex);
   }
 
@@ -1763,6 +1807,7 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
     return _GameScaffold(
       titleEn: 'Finish the Picture',
       accent: 'draw',
+      level: _level,
       friendId: 'haroon',
       onReplay: _reset,
       child: Stack(
@@ -1810,7 +1855,10 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
                                   borderRadius: BorderRadius.circular(24),
                                   child: CustomPaint(
                                     size: size,
-                                    painter: _ButterflyPainter(_strokes),
+                                    painter: _ButterflyPainter(
+                                      _strokes,
+                                      guide: _guide,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1956,8 +2004,12 @@ class _FinishPictureGameState extends State<_FinishPictureGame> {
 /// Draws the finished left half of a butterfly, a faint guide for the
 /// right wing, the centre symmetry line and the child's own strokes.
 class _ButterflyPainter extends CustomPainter {
-  const _ButterflyPainter(this.strokes);
+  const _ButterflyPainter(this.strokes, {this.guide = 1});
+
   final List<_Stroke> strokes;
+
+  /// 1 = clear guide on the wing to copy, 0 = nothing to copy.
+  final double guide;
 
   void _wing(
     Canvas canvas,
@@ -2013,17 +2065,20 @@ class _ButterflyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
 
-    // Faint guide outline for the wing the child will draw.
-    _wing(
-      canvas,
-      size,
-      left: false,
-      spots: false,
-      paint: Paint()
-        ..color = const Color(0xFFAB47BC).withValues(alpha: 0.22)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4,
-    );
+    // Faint guide outline for the wing the child will draw. It fades as
+    // the levels go up, so older children copy less and invent more.
+    if (guide > 0) {
+      _wing(
+        canvas,
+        size,
+        left: false,
+        spots: false,
+        paint: Paint()
+          ..color = const Color(0xFFAB47BC).withValues(alpha: 0.22 * guide)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+    }
 
     // Finished left wing (filled + outlined + spots).
     _wing(

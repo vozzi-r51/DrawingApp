@@ -39,11 +39,12 @@ void main() {
 
   testWidgets('a door opens its own pages', (tester) async {
     await pump(tester, const ColourCategoriesScreen());
-    await tester.tap(find.text('Animals').first);
+    await tester.tap(find.byKey(const ValueKey('door-animals')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ColourPagesScreen), findsOneWidget);
-    expect(find.byType(InkWell), findsNWidgets(pagesFor('animals').length));
+    expect(find.byKey(const ValueKey('page-tile')),
+        findsNWidgets(pagesFor('animals').length));
   });
 
   testWidgets('a page opens the canvas with that page underneath',

@@ -6,6 +6,7 @@ import 'package:kids_drawing/canvas/drawing_canvas.dart';
 import 'package:kids_drawing/l10n.dart';
 import 'package:kids_drawing/screens/colour_categories.dart';
 import 'package:kids_drawing/screens/gallery.dart';
+import 'package:kids_drawing/screens/parent_sheet.dart';
 import 'package:kids_drawing/store/pictures.dart';
 import 'package:kids_drawing/store/settings.dart';
 
@@ -60,16 +61,16 @@ void main() {
 
   testWidgets('settings are behind the grown-up gate', (tester) async {
     await _pumpHome(tester);
-    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text(t('parent.gate')), findsOneWidget);
+    expect(find.byType(ParentGateDialog), findsOneWidget);
     expect(find.text(t('parent.language')), findsNothing);
   });
 
   testWidgets('answering the gate opens the parent area', (tester) async {
     await _pumpHome(tester);
-    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(TextButton, '1'));
@@ -83,7 +84,7 @@ void main() {
 
   testWidgets('a wrong answer keeps the gate closed', (tester) async {
     await _pumpHome(tester);
-    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(TextButton, '9'));

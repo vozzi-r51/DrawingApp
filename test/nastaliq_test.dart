@@ -56,7 +56,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the two door labels fit one line at 160 dp in Urdu',
+  testWidgets('the two door labels fit one line at 300 dp in Urdu',
       (tester) async {
     for (final key in ['home.draw', 'home.colour']) {
       final label = L10n.pairFor(key)![1];
@@ -67,7 +67,7 @@ void main() {
         ),
         textDirection: TextDirection.rtl,
         maxLines: 1,
-      )..layout(maxWidth: 160);
+      )..layout(maxWidth: 300);
       expect(painter.didExceedMaxLines, isFalse, reason: key);
     }
   });

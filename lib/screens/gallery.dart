@@ -74,6 +74,7 @@ class GalleryScreen extends StatelessWidget {
                     itemBuilder: (context, i) {
                       final picture = pictures[i];
                       return Material(
+                        key: const ValueKey('picture-tile'),
                         color: Colors.white,
                         borderRadius: Radii.rMd,
                         clipBehavior: Clip.antiAlias,

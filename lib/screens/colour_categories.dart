@@ -80,6 +80,7 @@ class _CategoryCard extends StatelessWidget {
       button: true,
       label: category.name(isUrdu),
       child: Material(
+        key: ValueKey('door-${category.id}'),
         color: Palette.paper0,
         borderRadius: Radii.rMd,
         clipBehavior: Clip.antiAlias,

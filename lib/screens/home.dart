@@ -60,6 +60,7 @@ class HomeScreen extends StatelessWidget {
               top: 0,
               right: 0,
               child: AppIconButton(
+                key: const ValueKey('settings-button'),
                 icon: Icons.settings_rounded,
                 size: 52,
                 semanticLabel: t('home.settings'),

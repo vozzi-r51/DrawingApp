@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('saved pictures appear as thumbnails', (tester) async {
     await _pumpGallery(tester, pictures: 3);
-    expect(find.byType(InkWell), findsNWidgets(3));
+    expect(find.byKey(const ValueKey('picture-tile')), findsNWidgets(3));
     expect(find.text(t('gallery.empty')), findsNothing);
   });
 
@@ -71,7 +71,7 @@ void main() {
     await _pumpGallery(tester, pictures: 1);
     expect(PicturesStore.instance.pictures.length, 1);
 
-    await tester.tap(find.byType(InkWell).first);
+    await tester.tap(find.byKey(const ValueKey('picture-tile')).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('cancelling a delete keeps the picture', (tester) async {
     await _pumpGallery(tester, pictures: 1);
-    await tester.tap(find.byType(InkWell).first);
+    await tester.tap(find.byKey(const ValueKey('picture-tile')).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));

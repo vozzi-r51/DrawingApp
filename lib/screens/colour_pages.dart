@@ -56,6 +56,7 @@ class ColourPagesScreen extends StatelessWidget {
                     button: true,
                     label: page.title(isUrdu),
                     child: Material(
+                      key: const ValueKey('page-tile'),
                       color: Colors.white,
                       borderRadius: Radii.rMd,
                       clipBehavior: Clip.antiAlias,

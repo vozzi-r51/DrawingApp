@@ -54,6 +54,6 @@ const String kBabyElephantSvg = r'''
   <path id="eye-shine-right" d="M 229.7 175.5 C 229.7 177.27 228.27 178.7 226.5 178.7 C 224.73 178.7 223.3 177.27 223.3 175.5 C 223.3 173.73 224.73 172.3 226.5 172.3 C 228.27 172.3 229.7 173.73 229.7 175.5 Z" fill="#FFFFFF" data-locked="true"/>
   <path id="balloon-string" d="M 250 336 C 296 314 328 250 338 172" fill="none" stroke="#2B2B33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" data-locked="true"/>
   <path id="balloon" d="M 338 74 C 347.33 74 359.33 77 366 84 C 372.67 91 378.33 105.67 378 116 C 377.67 126.33 370.67 139.67 364 146 C 357.33 152.33 346.67 154 338 154 C 329.33 154 318.67 152.33 312 146 C 305.33 139.67 298.33 126.33 298 116 C 297.67 105.67 303.33 91 310 84 C 316.67 77 328.67 74 338 74 Z" fill="#FF9DB1" stroke="#2B2B33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-  <path id="balloon-knot" d="M 332 154 L 344 160 L 338 168 Z" fill="#FF9DB1" stroke="#2B2B33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="balloon-knot" d="M 330 150 C 333 149 344.33 154.33 346 158 C 347.67 161.67 343 171 340 172 C 337 173 329.67 167.67 328 164 C 326.33 160.33 327 151 330 150 Z" fill="#FF9DB1" stroke="#2B2B33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
 ''';

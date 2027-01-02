@@ -108,13 +108,15 @@ void main() {
   });
 
   test('an eraser stroke lifts brush paint but never the artwork', () async {
+    // Both the stroke and the eraser live in the empty sky band at the top of
+    // the page, well clear of the sun, clouds and outlines.
     final stroke = VectorBrushStroke(colour: const Color(0xFF0000FF), width: 12)
-      ..points.addAll(const [Offset(40, 40), Offset(120, 40)]);
+      ..points.addAll(const [Offset(150, 20), Offset(300, 20)]);
     final eraser = VectorBrushStroke(
       colour: const Color(0x00000000),
-      width: 20,
+      width: 22,
       erase: true,
-    )..points.addAll(const [Offset(60, 30), Offset(60, 60)]);
+    )..points.addAll(const [Offset(200, 10), Offset(200, 30)]);
     final shot = await _render(strokes: [stroke, eraser]);
 
     // Under the eraser the sky is back…
@@ -122,8 +124,8 @@ void main() {
         .firstWhere((r) => r.id == 'sky')
         .defaultFill
         .toARGB32();
-    expect(_argbAt(shot.pixels, 400, 60, 40), sky);
+    expect(_argbAt(shot.pixels, 400, 200, 20), sky);
     // …while the brush stroke further along is still blue.
-    expect(_argbAt(shot.pixels, 400, 100, 40), 0xFF0000FF);
+    expect(_argbAt(shot.pixels, 400, 260, 20), 0xFF0000FF);
   });
 }

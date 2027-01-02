@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:kids_drawing/vector/illustrations/elephant.dart';
 import 'package:kids_drawing/vector/svg_parser.dart';
 import 'package:kids_drawing/vector/svg_path.dart';
 import 'package:kids_drawing/vector/vector_art.dart';

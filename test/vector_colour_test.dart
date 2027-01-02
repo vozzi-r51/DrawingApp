@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:kids_drawing/theme3d.dart';
-import 'package:kids_drawing/vector/vector_art.dart';
 import 'package:kids_drawing/vector/vector_art_state.dart';
 import 'package:kids_drawing/vector/vector_colour_screen.dart';
 import 'package:kids_drawing/vector/vector_gallery.dart';

@@ -304,9 +304,11 @@ const List<Island> kIslands = <Island>[
       IslandNode.page('scenery-playground'),
       IslandNode.skill('na-01'),
       IslandNode.skill('na-02'),
+      // The bench: Zimal's own story sits at the end of the garden's path,
+      // because reading it is something the app can actually record.
+      IslandNode.story('fairy-garden'),
     ],
     doors: <IslandNode>[
-      IslandNode.story('fairy-garden'),
       IslandNode.games(),
       IslandNode.studio(),
     ],

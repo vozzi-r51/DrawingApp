@@ -8,7 +8,6 @@ import 'package:kids_drawing/app_state.dart';
 import 'package:kids_drawing/art_library.dart';
 import 'package:kids_drawing/island_screen.dart';
 import 'package:kids_drawing/islands.dart';
-import 'package:kids_drawing/l10n.dart';
 import 'package:kids_drawing/skills_data.dart';
 import 'package:kids_drawing/stories_data.dart';
 import 'package:kids_drawing/world_map_screen.dart';
@@ -188,7 +187,9 @@ void main() {
       final progress = _freshProgress();
       for (final island in kIslands) {
         for (final door in island.doors) {
-          expect(door.kind.isCreativeDoor, isTrue);
+          expect(door.kind.isCreativeDoor, isTrue,
+              reason: '${island.id} has a measurable step (${door.kind}) in '
+                  'its doors; measurable content belongs on the path');
           expect(door.isDone(progress), isFalse);
         }
         expect(island.doneCount(progress), 0);

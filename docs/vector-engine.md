@@ -264,10 +264,14 @@ Measured on the authoring machine (`artwork/species2.py`, same algorithms):
 | --- | --- |
 | Compose + write SVG, all 20 pages | **0.28 s** (14 ms per page) |
 | SVG → PNG preview, all 20 pages | 0.55 s |
-| Dart: compose + parse, all 20 pages | see the run page — the suite prints it on every CI run |
+| Dart: compose + parse, all 20 pages | **32 ms** (1.6 ms per page, measured on CI) |
 | Dart: compose + parse all 20 pages | asserted `< 4000 ms` in `test/animal_library_test.dart`, printed on every run (bucket: 2–4 ms per page) |
 
-So a 500-page library is roughly 7 seconds of one-off work, ~6 MB of SVG text
+Measured from the app itself (`test/animal_library_test.dart`, printed on every
+CI run): **32 ms to compose and parse all twenty pages, 1.6 ms per page**, and
+**252 KB of SVG for the twenty pages (12.3 KB per page)**.
+
+So a 500-page library is roughly one second of one-off work, ~6 MB of SVG text
 and no assets at all — and it is cached after the first build, so opening a page
 again is free.
 

@@ -17,28 +17,41 @@ final Uint8List _onePixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
-Future<Directory> _prepare(WidgetTester tester, {int pictures = 0}) async {
+/// The folder is created in `setUp`, which runs outside the widget test's fake
+/// async zone. Real file IO inside a `testWidgets` body never completes — that
+/// is what hung the suite for twenty minutes — so anything that touches the
+/// disk goes here or inside `tester.runAsync`.
+late Directory _dir;
+
+Future<void> _pumpGallery(WidgetTester tester, {int pictures = 0}) async {
   SettingsStore.instance.resetForTest(language: 'en');
-  final dir = await Directory.systemTemp.createTemp('gallery_test');
-  addTearDown(() async {
-    PicturesStore.instance.useFilesForTest(null);
-    if (await dir.exists()) await dir.delete(recursive: true);
+  await tester.runAsync(() async {
+    for (var i = 0; i < pictures; i++) {
+      await PicturesStore.instance.save(_onePixel);
+    }
   });
-  final store = PicturesStore.instance;
-  store.useFilesForTest(await ArtworkFiles.openIn(dir));
-  for (var i = 0; i < pictures; i++) {
-    await store.save(_onePixel);
-  }
   await tester.binding.setSurfaceSize(const Size(400, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  return dir;
+  await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() async {
+    _dir = await Directory.systemTemp.createTemp('gallery_test');
+    PicturesStore.instance.useFilesForTest(await ArtworkFiles.openIn(_dir));
+  });
+
+  tearDown(() async {
+    PicturesStore.instance.useFilesForTest(null);
+    if (await _dir.exists()) await _dir.delete(recursive: true);
+  });
+
   testWidgets('an empty gallery invites the child to draw', (tester) async {
-    await _prepare(tester);
+    await _pumpGallery(tester);
     await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -48,20 +61,14 @@ void main() {
   });
 
   testWidgets('saved pictures appear as thumbnails', (tester) async {
-    await _prepare(tester, pictures: 3);
-    await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpGallery(tester, pictures: 3);
     expect(find.byType(InkWell), findsNWidgets(3));
     expect(find.text(t('gallery.empty')), findsNothing);
   });
 
   testWidgets('a picture opens and can be deleted after a confirmation',
       (tester) async {
-    await _prepare(tester, pictures: 1);
-    await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpGallery(tester, pictures: 1);
     expect(PicturesStore.instance.pictures.length, 1);
 
     await tester.tap(find.byType(InkWell).first);
@@ -79,10 +86,7 @@ void main() {
   });
 
   testWidgets('cancelling a delete keeps the picture', (tester) async {
-    await _prepare(tester, pictures: 1);
-    await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpGallery(tester, pictures: 1);
     await tester.tap(find.byType(InkWell).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

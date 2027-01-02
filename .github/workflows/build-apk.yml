@@ -120,9 +120,20 @@ jobs:
           timeout --signal=INT 540 flutter test --reporter expanded --timeout 20s 2>&1 | tee test.log
           TEST=${PIPESTATUS[0]}
           echo "test exit: $TEST"
-          # The named evidence: the expanded reporter prints one line per test
-          # as it starts ("00:07 +3: test/home_test.dart: one tap on Draw …"),
-          # so the last such line is where a hang lives.
+          # The named evidence. The expanded reporter marks a failed test with
+          # [E] on its own line and prints one line per test as it starts, so
+          # these two greps say which tests failed and where a hang lived.
+          echo "failing tests:"
+          grep -E '\[E\]' test.log | head -20
+          grep -E '\[E\]' test.log | head -12 \
+            | while IFS= read -r line; do
+              echo "::error::FAILED: $line"
+            done
+          echo "first details:"
+          grep -E 'Expected:|Actual:|TimeoutException|Which:|Bad state|overflowed|No such file' test.log \
+            | head -8 | while IFS= read -r line; do
+              echo "::error::detail: $line"
+            done
           echo "last tests started:"
           grep -E '^[0-9]{2}:[0-9]{2} ' test.log | tail -8
           if [ $TEST -eq 124 ]; then

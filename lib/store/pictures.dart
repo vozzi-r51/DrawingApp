@@ -99,14 +99,18 @@ class PicturesStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// `pic_<milliseconds since epoch>_<4 random hex>`.
+  /// `pic_<milliseconds since epoch>_<counter><4 random hex>`.
   ///
-  /// Sortable, collision-safe, and cannot overwrite an older picture even when
-  /// two saves land in the same second. Old ids were plain microsecond digits;
-  /// they still sort correctly because [_stamp] only reads the leading number.
+  /// Sortable, collision-safe, and it cannot overwrite an older picture even
+  /// when two saves land in the same millisecond — the counter alone guarantees
+  /// that, without depending on the clock being granular. Old ids were plain
+  /// microsecond digits; they still sort correctly because [_stamp] only reads
+  /// the leading number.
+  int _counter = 0;
+
   String _newId() {
     final ms = DateTime.now().millisecondsSinceEpoch;
-    final salt = DateTime.now().microsecondsSinceEpoch % 0x10000;
+    final salt = (++_counter * 7919 + DateTime.now().microsecond) % 0x10000;
     return 'pic_${ms}_${salt.toRadixString(16).padLeft(4, '0')}';
   }
 

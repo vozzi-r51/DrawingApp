@@ -18,10 +18,11 @@ Read `docs/audit-v2.md` for the audit and `docs/plan-v2.md` for the plan.
 | **Draw** | blank paper, 12 colours, brush / eraser / bucket / undo, three brush sizes, save |
 | **Colour** | seven doors (Animals, Birds, Sea, Machines, Space, Patterns, More) → 40 line-art pages, every one open from the first launch |
 | **My Pictures** | the child's own saved pictures, delete one or all (parent area) |
-| **For parents** | language (English / اردو), sound, delete all pictures, privacy policy, version |
+| **For parents** | language (English / اردو), delete all pictures, privacy policy, version |
 
-Nothing is locked. There are no scores, stars, badges, timers, streaks or daily
-jobs. No adverts, no analytics, no accounts, and the release APK asks for **no
+Nothing is locked, and the app is silent: there are no voices, no music and no
+sound switch that would control nothing. There are no scores, stars, badges,
+timers, streaks or daily jobs. No adverts, no analytics, no accounts, and the release APK asks for **no
 permission at all** — not even INTERNET.
 
 ## Build and test

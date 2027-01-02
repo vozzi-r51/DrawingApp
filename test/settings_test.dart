@@ -13,15 +13,13 @@ void main() {
     await store.load();
     expect(store.language, 'en');
     expect(store.isUrdu, isFalse);
-    expect(store.soundOn, isTrue);
   });
 
   test('a stored choice survives a restart', () async {
-    SharedPreferences.setMockInitialValues({'v2.lang': 'ur', 'v2.sound': false});
+    SharedPreferences.setMockInitialValues({'v2.lang': 'ur'});
     final store = SettingsStore.instance;
     await store.load();
     expect(store.language, 'ur');
-    expect(store.soundOn, isFalse);
 
     // Second "launch": a fresh load reads the same values back.
     await store.load();
@@ -49,13 +47,12 @@ void main() {
     expect(store.language, 'en');
   });
 
-  test('sound toggles and persists', () async {
+  test('there is no sound setting at all (D3b)', () async {
+    // Audio was removed with its assets; a switch that controls nothing would
+    // be a lie in the parent area.
     SharedPreferences.setMockInitialValues({});
-    final store = SettingsStore.instance;
-    await store.load();
-    await store.setSoundOn(false);
-    expect(store.soundOn, isFalse);
+    await SettingsStore.instance.load();
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('v2.sound'), isFalse);
+    expect(prefs.getBool('v2.sound'), isNull);
   });
 }

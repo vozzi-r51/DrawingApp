@@ -58,7 +58,7 @@ problem fastest. **Portrait only** — if a screen rotates, that is a bug.
 - [ ] The gate refuses a wrong answer and accepts 6 + 7.
 - [ ] Language → اردو: every screen flips to RTL and no English label remains.
 - [ ] Back to English: everything flips back, no restart needed.
-- [ ] Sound toggles and survives a restart.
+- [ ] The parent area has no sound switch (audio was removed with its assets).
 - [ ] Privacy policy opens and scrolls; the version matches the APK.
 
 ## 8. Urdu, on the real font

@@ -282,18 +282,23 @@ class _TodayCard extends StatelessWidget {
       builder: (context, _) {
         final next = store.nextStep;
         final island = next == null ? null : islandForSection(next.section);
-        final islandIndex = island == null ? -1 : kIslands.indexOf(island);
-        final islandOpen = island != null && islandUnlocked(islandIndex, progress);
-        final world = islandOpen ? island!.name(isUrdu) : null;
+        // Non-null only when this step really is inside a world the child can
+        // already enter. Every use below is nullable-safe: no `!`, no guess.
+        final openIsland = island != null &&
+                islandUnlocked(kIslands.indexOf(island), progress)
+            ? island
+            : null;
+        final world = openIsland == null ? null : openIsland.name(isUrdu);
 
         void open() {
           if (next == null) return;
-          if (islandOpen) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => IslandScreen(island: island!)),
-            );
-          } else {
+          final target = openIsland;
+          if (target == null) {
             onOpen(next.section);
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => IslandScreen(island: target)),
+            );
           }
         }
 
@@ -331,7 +336,7 @@ class _TodayCard extends StatelessWidget {
                             style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,
-                                color: island!.accent),
+                                color: openIsland?.accent ?? K3D.inkSoft),
                           ),
                       ],
                     ),
@@ -348,23 +353,23 @@ class _TodayCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
-                  value: islandOpen
-                      ? island!.doneCount(progress) / island.length
-                      : store.pathProgress,
+                  value: openIsland == null
+                      ? store.pathProgress
+                      : openIsland.doneCount(progress) / openIsland.length,
                   minHeight: 10,
                   backgroundColor: Colors.white,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                      islandOpen ? island!.accent : const Color(0xFF64B5F6)),
+                      openIsland?.accent ?? const Color(0xFF64B5F6)),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                islandOpen
-                    ? tIn('island.progress', {
-                        'a': island!.doneCount(progress),
-                        'b': island.length,
-                      })
-                    : '${num3(store.finishedSteps)} / ${num3(store.totalSteps)}',
+                openIsland == null
+                    ? '${num3(store.finishedSteps)} / ${num3(store.totalSteps)}'
+                    : tIn('island.progress', {
+                        'a': openIsland.doneCount(progress),
+                        'b': openIsland.length,
+                      }),
                 style: const TextStyle(fontSize: 13, color: K3D.inkSoft),
               ),
             ],

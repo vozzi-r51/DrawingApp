@@ -77,17 +77,23 @@ class PicturesStore extends ChangeNotifier {
     return picture;
   }
 
+  /// The gallery forgets the picture straight away and the file is removed
+  /// after: a child must not wait on a disk to see their choice happen, and a
+  /// file that refuses to go is swept by the next "delete all".
   Future<void> delete(String id) async {
-    await _files?.delete(id);
     _pictures.removeWhere((p) => p.id == id);
     notifyListeners();
+    await _files?.delete(id);
   }
 
   /// Used by the parent area only, after a confirmation.
   Future<void> deleteAll() async {
     final files = _files;
+    final doomed = List<Picture>.of(_pictures);
+    _pictures.clear();
+    notifyListeners();
     if (files != null) {
-      for (final picture in List<Picture>.of(_pictures)) {
+      for (final picture in doomed) {
         await files.delete(picture.id);
       }
       // Sweep anything the index never saw (an interrupted save, a stray file).
@@ -95,8 +101,6 @@ class PicturesStore extends ChangeNotifier {
         await files.delete(id);
       }
     }
-    _pictures.clear();
-    notifyListeners();
   }
 
   /// `pic_<milliseconds since epoch>_<counter><4 random hex>`.

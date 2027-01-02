@@ -130,9 +130,11 @@ jobs:
           for i, line in enumerate(lines):
               if '[E]' in line:
                   name = line.split(': ', 2)[-1]
-                  detail = ' / '.join(l.strip() for l in lines[i + 1:i + 4]
-                                      if l.strip() and not l.strip().startswith('package:'))
-                  parts.append(f'{name} :: {detail}')
+                  # The exception itself is printed just above the summary line.
+                  before = [l.strip() for l in lines[max(0, i - 14):i]
+                            if l.strip() and not l.strip().startswith('package:')
+                            and not l.strip().startswith('dart:')]
+                  parts.append(f'{name} :: ' + ' / '.join(before[-6:]))
           if not parts:
               parts = [l.strip() for l in lines[-25:] if l.strip()]
           text = ' || '.join(parts[:12])

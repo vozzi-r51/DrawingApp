@@ -328,6 +328,17 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   /// finishes the step.
   void _advanceAdventure() => PlayerStore.instance.complete(_adventureStepId);
 
+  /// A tap: a dot with the brush, an erased dot with the eraser, one stamp,
+  /// or a bucket fill. Everything a small child tries before they learn to
+  /// drag.
+  void _tap(Offset point) {
+    if (_fillMode) {
+      bucketFillAt(point);
+      return;
+    }
+    _down(point);
+  }
+
   void _down(Offset point) {
     // Finishing any real stroke moves the adventure path forward.
     _advanceAdventure();
@@ -396,19 +407,18 @@ class DrawingCanvasState extends State<DrawingCanvas> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: GestureDetector(
+                      // A drag draws a line, a tap draws a dot — and every
+                      // action is decided on release, so one touch is exactly
+                      // one action. Filling a page from a swipe, or stamping
+                      // twice because a small finger moved a millimetre, is
+                      // not something a child can understand or undo.
                       onPanStart: (d) {
                         if (!_fillMode) _down(d.localPosition);
                       },
                       onPanUpdate: (d) {
                         if (!_fillMode) _move(d.localPosition);
                       },
-                      onTapDown: (d) {
-                        if (_fillMode) {
-                          bucketFillAt(d.localPosition);
-                          return;
-                        }
-                        if (_stamp != null) _down(d.localPosition);
-                      },
+                      onTapUp: (d) => _tap(d.localPosition),
                       child: Stack(
                         fit: StackFit.expand,
                         children: [

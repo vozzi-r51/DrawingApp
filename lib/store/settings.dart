@@ -1,11 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The whole settings surface of the app: two switches and nothing else.
+/// The whole settings surface of the app: one choice and nothing else.
 ///
-/// Language and sound are the only preferences a parent can change (R7). There
-/// is no age mode, no music volume, no child profile, no streak — those were
+/// Language is the only preference a parent can change (R7). There is no age
+/// mode, no music volume, no voice, no child profile, no streak — those were
 /// part of the old product and are gone.
+///
+/// There is deliberately **no sound switch**: D3(b) removed the audio entirely
+/// (11 MB of clips, five voice packs, the music loop and the audioplayers
+/// dependency). A switch that controls nothing is a lie to a parent, so the
+/// switch went with the sound.
 ///
 /// The first launch picks the phone's own language: an Urdu phone opens in
 /// Urdu, anything else in English (owner decision D5). After that the choice
@@ -16,12 +21,9 @@ class SettingsStore extends ChangeNotifier {
   static final SettingsStore instance = SettingsStore._();
 
   static const String _langKey = 'v2.lang';
-  static const String _soundKey = 'v2.sound';
 
   /// 'en' or 'ur'.
   String language = 'en';
-
-  bool soundOn = true;
 
   bool get isUrdu => language == 'ur';
 
@@ -31,16 +33,13 @@ class SettingsStore extends ChangeNotifier {
 
   Future<void> load() async {
     String? storedLang;
-    bool? storedSound;
     try {
       final prefs = await SharedPreferences.getInstance();
       storedLang = prefs.getString(_langKey);
-      storedSound = prefs.getBool(_soundKey);
     } catch (_) {
       // A phone that refuses preferences must still open: defaults below.
     }
     language = storedLang ?? _deviceLanguage();
-    soundOn = storedSound ?? true;
     _loaded = true;
     notifyListeners();
   }
@@ -51,13 +50,6 @@ class SettingsStore extends ChangeNotifier {
     language = value;
     notifyListeners();
     await _write((prefs) => prefs.setString(_langKey, value));
-  }
-
-  Future<void> setSoundOn(bool value) async {
-    if (soundOn == value) return;
-    soundOn = value;
-    notifyListeners();
-    await _write((prefs) => prefs.setBool(_soundKey, value));
   }
 
   /// The phone's first language, limited to the two the app speaks.
@@ -80,9 +72,8 @@ class SettingsStore extends ChangeNotifier {
   }
 
   @visibleForTesting
-  void resetForTest({String language = 'en', bool soundOn = true}) {
+  void resetForTest({String language = 'en'}) {
     this.language = language;
-    this.soundOn = soundOn;
     _loaded = true;
   }
 }

@@ -220,18 +220,6 @@ class ParentSheetScreen extends StatelessWidget {
               ),
               const SizedBox(height: Space.s5),
 
-              // Sound
-              _Section(label: t('parent.sound')),
-              AppButton(
-                label: settings.soundOn ? t('parent.soundOn') : t('parent.soundOff'),
-                icon: settings.soundOn
-                    ? Icons.volume_up_rounded
-                    : Icons.volume_off_rounded,
-                expand: true,
-                onPressed: () => settings.setSoundOn(!settings.soundOn),
-              ),
-              const SizedBox(height: Space.s5),
-
               // Delete all
               _Section(label: t('gallery.title')),
               AppButton(

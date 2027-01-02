@@ -76,9 +76,6 @@ class L10n {
     'parent.gateHint': ['What is {a} + {b}?', '{a} + {b} کتنے ہیں؟'],
     'parent.gateWrong': ['Try that again', 'دوبارہ کوشش کریں'],
     'parent.language': ['Language', 'زبان'],
-    'parent.sound': ['Sound', 'آواز'],
-    'parent.soundOn': ['On', 'آن'],
-    'parent.soundOff': ['Off', 'آف'],
     'parent.policy': ['Privacy policy', 'پرائیویسی پالیسی'],
     'parent.policyBody': [
       'This app works fully offline. It has no internet permission, no adverts, '

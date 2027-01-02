@@ -188,6 +188,8 @@ String t(String key) => L10n.text(key);
 ///
 /// Ints are written in the script of the chosen language (Urdu digits in
 /// Urdu), strings are inserted as-is, so a child's own name is never mangled.
+/// An unknown key behaves like [t] and renders as an empty string; missing
+/// keys are caught by the coverage tests, not by a placeholder in the UI.
 String tIn(String key, Map<String, Object> values) {
   var text = t(key);
   values.forEach((name, value) {

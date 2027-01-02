@@ -64,10 +64,13 @@ void main() {
           contains('عائشہ'));
     });
 
-    test('an unknown key shows the key, never a crash', () async {
+    test('an unknown key renders empty, never crashes', () async {
       await _prefs();
-      expect(tIn('parents.report.notAKey', {'n': 1}),
-          'parents.report.notAKey');
+      // `t()` has always returned an empty string for a key it does not know,
+      // and screens rely on that. The guard against a *missing* key is the
+      // coverage test below, not a runtime fallback that would print
+      // 'parents.report.notAKey' in a child's face.
+      expect(tIn('parents.report.notAKey', {'n': 1}), isEmpty);
     });
   });
 
